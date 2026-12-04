@@ -7151,6 +7151,204 @@ PK_SECONDARY_NOTE = (
     "Interior notifications), Press Information Department releases and news.")
 
 
+# --- Singapore -------------------------------------------------------------
+#
+# Holidays Act 1998 Schedule; s. 4(2): a Schedule day on a Sunday makes the
+# next day that is not itself a public holiday one too. Every day of
+# 2008-2027 is the MOM list's as it states it, observed days included (the
+# list's "* The following Monday will be a public holiday" footnotes), with
+# the later releases that moved a date (#128). 2000-2007: no MOM list could be
+# retrieved, so the gold starts in 2008. 2028-2040 are provisional.
+
+SG_NOTE = (
+    "Singapore public holidays (Holidays Act 1998 Schedule; the MOM list of each year 2008-2027 with the "
+    "releases that confirmed or moved a date; Polling Day and s. 5 days), with the s. 4(2) day after a "
+    "Schedule day on a Sunday as each list states it. 2028-2040 are provisional: fixed days and estimates "
+    "(lunar 1/1 and 4/15 from the HKO tables; tabular Islamic dates; Deepavali the day before the first new "
+    "moon, IST, after 17 October)."
+)
+
+SG_SOURCES = [
+    ("Holidays Act 1998 (Singapore), ss. 4 and 5 and the Schedule (Singapore Statutes Online)",
+     "https://web.archive.org/web/20250130154313/https://sso.agc.gov.sg/Act/HA1998",
+     "s. 4(1): the days in the Schedule are public holidays. s. 4(2): if any day in the Schedule falls on a "
+     "Sunday, the day next following not being itself a public holiday is a public holiday. s. 5: the "
+     "President may declare additional days by notification in the Gazette."),
+    ("MOM yearly press releases: Singapore Public Holidays 2008-2019 (web.archive.org copies)",
+     "https://web.archive.org/web/20180409051229/http://www.mom.gov.sg:80/newsroom/press-releases/2018/0404-public-holidays-for-2019",
+     "The lists of 29 Mar 2007 (2008), 21 Feb 2008 (2009), 8 Jun 2009 (2010), 21 Apr 2010 (2011), 4 Apr 2011 "
+     "(2012), 9 Apr 2012 (2013), 10 Apr 2013 (2014), 8 Apr 2014 (2015), 5 Apr 2016 (2017), 5 Apr 2017 (2018) "
+     "and 4 Apr 2018 (2019); 2016 from the MOM public holidays page (snapshot 1 Dec 2015)."),
+    ("MOM: changes of the Deepavali date (Hindu Endowments Board / Hindu Advisory Board)",
+     "https://web.archive.org/web/20160608121336/http://www.mom.gov.sg:80/newsroom/press-releases/2009/change-of-2009-deepavali-date",
+     "2008: 27 Oct, not 28 Oct (26 Apr 2008). 2009: 17 Oct, not 15 Nov, so 16 Nov is no holiday (10 Feb 2009). "
+     "2013: 2 Nov, not 3 Nov, so 4 Nov is no holiday (10 Apr 2013 release). 2014: 22 Oct, not 23 Oct "
+     "(8 Apr 2014 release)."),
+    ("MOM yearly press releases: Public Holidays for 2020-2027",
+     "https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027",
+     "8 Apr 2019 (2020), 24 Jun 2020 (2021), 6 Apr 2021 and the Muis revision of 21 Oct 2021 (2022: Hari Raya "
+     "Puasa 3 May, Hari Raya Haji 10 Jul), 8 Apr 2022 and the Vesak revision of 29 Sep 2022 (2023: 2 Jun), "
+     "24 May 2023 (2024), 5 Aug 2024 (2025), 16 Jun 2025 (2026), 18 Jun 2026 (2027)."),
+    ("Polling Day and s. 5 days",
+     "https://web.archive.org/web/20150518000607/http://www.mom.gov.sg:80/newsroom/press-releases/2015/sg50-public-holiday-on-7-august-2015",
+     "SG50 Public Holiday 7 Aug 2015 (14 Mar 2015). Polling Day (Parliamentary Elections Act s. 35, "
+     "Presidential Elections Act s. 17): 7 May and 27 Aug 2011 (Elections Department), 11 Sep 2015 "
+     "(MOM 25 Aug 2015), 10 Jul 2020 (MOM 24 Jun 2020), 1 Sep 2023 (MOM 22 Aug 2023), 3 May 2025 "
+     "(MOM 15 Apr 2025)."),
+]
+
+SG_FIXED = [((1, 1), "New Year's Day"), ((5, 1), "Labour Day"), ((8, 9), "National Day"),
+            ((12, 25), "Christmas Day")]
+
+# year: [(date, name)] as each MOM list gives them, the s. 4(2) days included.
+SG_LISTS = {
+    2008: "2008-02-07 Chinese New Year|2008-02-08 Chinese New Year|2008-05-19 Vesak Day|2008-10-01 Hari Raya Puasa|2008-10-27 Deepavali|2008-12-08 Hari Raya Haji",
+    2009: "2009-01-26 Chinese New Year|2009-01-27 Chinese New Year|2009-05-09 Vesak Day|2009-08-10 National Day (s. 4(2))|2009-09-20 Hari Raya Puasa|2009-09-21 Hari Raya Puasa (s. 4(2))|2009-10-17 Deepavali|2009-11-27 Hari Raya Haji",
+    2010: "2010-02-14 Chinese New Year|2010-02-15 Chinese New Year|2010-02-16 Chinese New Year (s. 4(2))|2010-05-28 Vesak Day|2010-09-10 Hari Raya Puasa|2010-11-05 Deepavali|2010-11-17 Hari Raya Haji",
+    2011: "2011-02-03 Chinese New Year|2011-02-04 Chinese New Year|2011-05-02 Labour Day (s. 4(2))|2011-05-07 Polling Day|2011-05-17 Vesak Day|2011-08-27 Polling Day|2011-08-30 Hari Raya Puasa|2011-10-26 Deepavali|2011-11-06 Hari Raya Haji|2011-11-07 Hari Raya Haji (s. 4(2))|2011-12-26 Christmas Day (s. 4(2))",
+    2012: "2012-01-02 New Year's Day (s. 4(2))|2012-01-23 Chinese New Year|2012-01-24 Chinese New Year|2012-05-05 Vesak Day|2012-08-19 Hari Raya Puasa|2012-08-20 Hari Raya Puasa (s. 4(2))|2012-10-26 Hari Raya Haji|2012-11-13 Deepavali",
+    2013: "2013-02-10 Chinese New Year|2013-02-11 Chinese New Year|2013-02-12 Chinese New Year (s. 4(2))|2013-05-24 Vesak Day|2013-08-08 Hari Raya Puasa|2013-10-15 Hari Raya Haji|2013-11-02 Deepavali",
+    2014: "2014-01-31 Chinese New Year|2014-02-01 Chinese New Year|2014-05-13 Vesak Day|2014-07-28 Hari Raya Puasa|2014-10-05 Hari Raya Haji|2014-10-06 Hari Raya Haji (s. 4(2))|2014-10-22 Deepavali",
+    2015: "2015-02-19 Chinese New Year|2015-02-20 Chinese New Year|2015-06-01 Vesak Day|2015-07-17 Hari Raya Puasa|2015-08-07 SG50 Public Holiday|2015-08-10 National Day (s. 4(2))|2015-09-11 Polling Day|2015-09-24 Hari Raya Haji|2015-11-10 Deepavali",
+    2016: "2016-02-08 Chinese New Year|2016-02-09 Chinese New Year|2016-05-02 Labour Day (s. 4(2))|2016-05-21 Vesak Day|2016-07-06 Hari Raya Puasa|2016-09-12 Hari Raya Haji|2016-10-29 Deepavali|2016-12-26 Christmas Day (s. 4(2))",
+    2017: "2017-01-02 New Year's Day (s. 4(2))|2017-01-28 Chinese New Year|2017-01-29 Chinese New Year|2017-01-30 Chinese New Year (s. 4(2))|2017-05-10 Vesak Day|2017-06-25 Hari Raya Puasa|2017-06-26 Hari Raya Puasa (s. 4(2))|2017-09-01 Hari Raya Haji|2017-10-18 Deepavali",
+    2018: "2018-02-16 Chinese New Year|2018-02-17 Chinese New Year|2018-05-29 Vesak Day|2018-06-15 Hari Raya Puasa|2018-08-22 Hari Raya Haji|2018-11-06 Deepavali",
+    2019: "2019-02-05 Chinese New Year|2019-02-06 Chinese New Year|2019-05-19 Vesak Day|2019-05-20 Vesak Day (s. 4(2))|2019-06-05 Hari Raya Puasa|2019-08-11 Hari Raya Haji|2019-08-12 Hari Raya Haji (s. 4(2))|2019-10-27 Deepavali|2019-10-28 Deepavali (s. 4(2))",
+    2020: "2020-01-25 Chinese New Year|2020-01-26 Chinese New Year|2020-01-27 Chinese New Year (s. 4(2))|2020-05-07 Vesak Day|2020-05-24 Hari Raya Puasa|2020-05-25 Hari Raya Puasa (s. 4(2))|2020-07-10 Polling Day|2020-07-31 Hari Raya Haji|2020-08-10 National Day (s. 4(2))|2020-11-14 Deepavali",
+    2021: "2021-02-12 Chinese New Year|2021-02-13 Chinese New Year|2021-05-13 Hari Raya Puasa|2021-05-26 Vesak Day|2021-07-20 Hari Raya Haji|2021-11-04 Deepavali",
+    2022: "2022-02-01 Chinese New Year|2022-02-02 Chinese New Year|2022-05-02 Labour Day (s. 4(2))|2022-05-03 Hari Raya Puasa|2022-05-15 Vesak Day|2022-05-16 Vesak Day (s. 4(2))|2022-07-10 Hari Raya Haji|2022-07-11 Hari Raya Haji (s. 4(2))|2022-10-24 Deepavali|2022-12-26 Christmas Day (s. 4(2))",
+    2023: "2023-01-02 New Year's Day (s. 4(2))|2023-01-22 Chinese New Year|2023-01-23 Chinese New Year|2023-01-24 Chinese New Year (s. 4(2))|2023-04-22 Hari Raya Puasa|2023-06-02 Vesak Day|2023-06-29 Hari Raya Haji|2023-09-01 Polling Day|2023-11-12 Deepavali|2023-11-13 Deepavali (s. 4(2))",
+    2024: "2024-02-10 Chinese New Year|2024-02-11 Chinese New Year|2024-02-12 Chinese New Year (s. 4(2))|2024-04-10 Hari Raya Puasa|2024-05-22 Vesak Day|2024-06-17 Hari Raya Haji|2024-10-31 Deepavali",
+    2025: "2025-01-29 Chinese New Year|2025-01-30 Chinese New Year|2025-03-31 Hari Raya Puasa|2025-05-03 Polling Day|2025-05-12 Vesak Day|2025-06-07 Hari Raya Haji|2025-10-20 Deepavali",
+    2026: "2026-02-17 Chinese New Year|2026-02-18 Chinese New Year|2026-03-21 Hari Raya Puasa|2026-05-27 Hari Raya Haji|2026-05-31 Vesak Day|2026-06-01 Vesak Day (s. 4(2))|2026-08-10 National Day (s. 4(2))|2026-11-08 Deepavali|2026-11-09 Deepavali (s. 4(2))",
+    2027: "2027-02-06 Chinese New Year|2027-02-07 Chinese New Year|2027-02-08 Chinese New Year (s. 4(2))|2027-03-10 Hari Raya Puasa|2027-05-17 Hari Raya Haji|2027-05-20 Vesak Day|2027-10-28 Deepavali",
+}
+SG_FIRST_LIST, SG_LAST_LIST = 2008, 2027
+
+
+def sg_fixed(year: int) -> list[tuple[date, str]]:
+    return ([(date(year, m, d), n) for (m, d), n in SG_FIXED]
+            + [(easter_western(year) - timedelta(days=2), "Good Friday")])
+
+
+def sg_listed(year: int) -> list[tuple[date, str]]:
+    listed = [(date.fromisoformat(x[:10]), x[11:]) for x in SG_LISTS[year].split("|")]
+    return sg_fixed(year) + listed
+
+
+def sg_estimated(year: int) -> list[tuple[date, str]]:
+    """The Schedule days of a year no list covers, and their s. 4(2) days."""
+    cny = hk_lunar(year, 1, 1)
+    days = sg_fixed(year) + [(cny, "Chinese New Year"), (cny + timedelta(days=1), "Chinese New Year"),
+                             (hk_lunar(year, 4, 15), "Vesak Day (estimated)"),
+                             (my_deepavali_estimate(year), "Deepavali (estimated)")]
+    for m, d, name in ((10, 1, "Hari Raya Puasa (estimated)"), (12, 10, "Hari Raya Haji (estimated)")):
+        days += [(x, name) for x in islamic_dates_in_year(year, m, d)]
+    taken = {d for d, _ in days}
+    extra = []
+    for d, name in sorted(days):
+        if d.weekday() == 6:
+            n = d + timedelta(days=1)
+            while n in taken:
+                n += timedelta(days=1)
+            taken.add(n)
+            extra.append((n, f"{name} (s. 4(2))"))
+    return days + extra
+
+
+def sg_holidays(year: int) -> list[tuple[date, str]]:
+    days = sg_listed(year) if year in SG_LISTS else sg_estimated(year)
+    return [(d, n) for d, n in days if d.year == year]
+
+
+# --- Malaysia: Federal Territory of Kuala Lumpur (MY-KUL) ---------------
+#
+# The federal days of MY_LISTS and the Federal Territory days of Act 369
+# s. 9(2) in the WP Kuala Lumpur column of each JPM table: New Year's Day,
+# Hari Wilayah Persekutuan (1 February), Thaipusam (2008 by the Prime
+# Minister's declaration, the tables from 2009), Nuzul Al-Quran (2014 by the
+# Government's decision, the tables from 2015), and P.U.(B) 471/2013 (3
+# February 2014). A holiday on a Sunday gives the next day that is not one
+# (s. 3, as the tables apply it to Federal Territory days); two holidays on one
+# Sunday give one day (2026). Bursa Malaysia closes on these days (#129).
+
+MY_KUL_NOTE = (
+    "Public holidays of the Federal Territory of Kuala Lumpur: the federal days of the MY gold and the Federal "
+    "Territory days (Act 369 s. 9(2)) of the WP Kuala Lumpur column of each JPM table 2008-2027, with the s. 3 "
+    "replacement of a Sunday holiday. 2028 onward has no list and is not in this gold."
+)
+
+MY_KUL_SOURCES = MY_SOURCES + [
+    ("Holidays Act 1951 (Act 369) s. 9(2): Federal Territory public holidays",
+     "https://web.archive.org/web/2024id_/http://www.kabinet.gov.my/bkpp/pdf/akta_warta/1951_12_31_act369.pdf",
+     "The Minister may appoint a day to be observed as a Federal Territory public holiday in the Federal "
+     "Territory."),
+    ("JPM / BKPP Jadual Hari Kelepasan Am Persekutuan dan Negeri 2008-2027: the WP Kuala Lumpur column",
+     "https://web.archive.org/web/20100816063617id_/http://www.kabinet.gov.my/pdf/persekutuan_negeri2009.pdf",
+     "Tahun Baharu and Hari Wilayah Persekutuan every year; Hari Thaipusam from 2009; Hari Nuzul Al-Quran from "
+     "2015. The 2017-2019 tables are scans and the 2025-2027 marks are lost in text: their dates are the "
+     "tables' rows, matched by Bursa Malaysia's closures."),
+    ("Prime Minister's declaration of Thaipusam 2008 as a holiday in Kuala Lumpur and Putrajaya (20 January 2008)",
+     "https://www.hinduismtoday.com/hpi/?p=6547",
+     "Thaipusam, Wednesday 23 January 2008, a holiday in Kuala Lumpur and Putrajaya."),
+    ("P.U.(B) 471/2013: 3 February 2014 a Federal Territory public holiday in Kuala Lumpur and Putrajaya",
+     "https://web.archive.org/web/20140124095513/http://www.kabinet.gov.my:80/images/stories/kelepasanam/Pub2013_471_472.pdf",
+     "For 2014 only (Hari Wilayah Persekutuan on Saturday 1 February, the second day of Chinese New Year)."),
+    ("P.U.(B) 618/2021: 3 December 2021 a Federal Territory public holiday in Kuala Lumpur and Putrajaya",
+     "https://web.archive.org/web/20221208142318/https://www.kabinet.gov.my/bkpp/pdf/akta_warta/20211202_PUB_618.pdf",
+     "For 2021 only (Bursa Malaysia closed on it)."),
+    ("Bursa Malaysia holidays 2014: Nuzul Al-Quran 15 July closed",
+     "https://web.archive.org/web/20140806184651/http://www.bursamalaysia.com/corporate/about-us/holidays/",
+     "Nuzul Al-Quran a Federal Territory holiday from 2014 (the JPM 2014 table, printed in 2013, does not mark it)."),
+    ("Malay Mail, 8 January 2026: replacement holiday on 2 February in Kuala Lumpur, Putrajaya and Labuan",
+     "https://www.malaymail.com/news/malaysia/2026/01/08/civil-servants-in-kl-putrajaya-and-labuan-to-get-replacement-holiday-on-feb-2/204706",
+     "Thaipusam and Hari Wilayah Persekutuan both on Sunday 1 February 2026: one replacement day."),
+]
+
+MY_KUL_DAYS = {
+    2008: ["2008-01-23 Hari Thaipusam"], 2009: ["2009-02-08 Hari Thaipusam"], 2010: ["2010-01-30 Hari Thaipusam"],
+    2011: ["2011-01-20 Hari Thaipusam"], 2012: ["2012-02-07 Hari Thaipusam"], 2013: ["2013-01-27 Hari Thaipusam"],
+    2014: ["2014-01-17 Hari Thaipusam", "2014-02-03 Hari kelepasan am Wilayah Persekutuan",
+           "2014-07-15 Hari Nuzul Al-Quran"],
+    2015: ["2015-02-03 Hari Thaipusam", "2015-07-04 Hari Nuzul Al-Quran"],
+    2016: ["2016-01-24 Hari Thaipusam", "2016-06-22 Hari Nuzul Al-Quran"],
+    2017: ["2017-02-09 Hari Thaipusam", "2017-06-12 Hari Nuzul Al-Quran"],
+    2018: ["2018-01-31 Hari Thaipusam", "2018-06-02 Hari Nuzul Al-Quran"],
+    2019: ["2019-01-21 Hari Thaipusam", "2019-05-22 Hari Nuzul Al-Quran"],
+    2020: ["2020-02-08 Hari Thaipusam", "2020-05-10 Hari Nuzul Al-Quran"],
+    2021: ["2021-01-28 Hari Thaipusam", "2021-04-29 Hari Nuzul Al-Quran",
+           "2021-12-03 Hari kelepasan am Wilayah Persekutuan"],
+    2022: ["2022-01-18 Hari Thaipusam", "2022-04-19 Hari Nuzul Al-Quran"],
+    2023: ["2023-02-05 Hari Thaipusam", "2023-04-08 Hari Nuzul Al-Quran"],
+    2024: ["2024-01-25 Hari Thaipusam", "2024-03-28 Hari Nuzul Al-Quran"],
+    2025: ["2025-02-11 Hari Thaipusam", "2025-03-18 Hari Nuzul Al-Quran"],
+    2026: ["2026-02-01 Hari Thaipusam", "2026-03-07 Hari Nuzul Al-Quran"],
+    2027: ["2027-01-22 Hari Thaipusam", "2027-02-24 Hari Nuzul Al-Quran"],
+}
+
+
+def my_kul_nominal(year: int) -> list[tuple[date, str]]:
+    fed = [(date.fromisoformat(d), n) for d, n in MY_LISTS[year]["days"]]
+    kl = [(date(year, 1, 1), "Tahun Baharu"), (date(year, 2, 1), "Hari Wilayah Persekutuan")]
+    kl += [(date.fromisoformat(x[:10]), x[11:]) for x in MY_KUL_DAYS[year]]
+    return fed + kl
+
+
+def my_kul_holidays(year: int) -> list[tuple[date, str]]:
+    days = my_kul_nominal(year)
+    taken = {d for d, _ in days}
+    extra = []
+    for d in sorted({d for d, _ in days}):
+        if d.weekday() == 6:
+            n = d + timedelta(days=1)
+            while n in taken:
+                n += timedelta(days=1)
+            taken.add(n)
+            extra.append((n, "Cuti (Akta 369 s. 3)"))
+    # 31 December of the year before on a Sunday: none in 2007-2026 is a holiday.
+    return days + [x for x in extra if x[0].year == year]
+
+
 # --- registry and writer --------------------------------------------------
 
 COUNTRIES = {
@@ -7166,6 +7364,11 @@ COUNTRIES = {
                python=lambda years: __import__("holidays").PH(years=years)),
     "MY": dict(name="Malaysia", first=MY_FIRST_LIST, build=my_holidays, sources=MY_SOURCES, note=MY_NOTE,
                python=lambda years: __import__("holidays").MY(years=years)),
+    "SG": dict(name="Singapore", first=SG_FIRST_LIST, build=sg_holidays, sources=SG_SOURCES, note=SG_NOTE,
+               python=lambda years: __import__("holidays").SG(years=years)),
+    "MY-KUL": dict(name="Malaysia, Federal Territory of Kuala Lumpur", first=MY_FIRST_LIST, last=MY_LAST_LIST,
+                   build=my_kul_holidays, sources=MY_KUL_SOURCES, note=MY_KUL_NOTE, file="my-kul-holiday-gold.sexp",
+                   python=lambda years: __import__("holidays").MY(years=years, subdiv="14")),
     "VN": dict(name="Vietnam", build=vn_holidays, working=vn_working_days, working_label="làm bù",
                sources=VN_SOURCES, note=VN_NOTE,
                python=lambda years: __import__("holidays").VN(years=years),

@@ -68,11 +68,6 @@
         ((contains-p "වෙසක්" name) "Vesak Poya")
         (t "Poya Day")))
 
-(defun sg-match-p (name)
-  (or (contains-p "Vesak" name)
-      (contains-p "Deepavali" name)
-      (contains-p "Hari Raya" name)))
-
 (write-gazette
  (merge-pathnames "data/lk/poya-days.sexp" *repo-root*)
  ";;;; Sri Lanka gazetted Poya / Vesak / Deepavali (from MOE circulars; corpus 2000–2040)."
@@ -80,12 +75,8 @@
  "Gazetted public holiday"
  "https://www.documents.gov.lk/")
 
-(write-gazette
- (merge-pathnames "data/sg/gazette-holidays.sexp" *repo-root*)
- ";;;; Singapore MOM gazetted holidays (Vesak, Deepavali, Hari Raya). Corpus 2000–2040."
- (year-blocks (country-days "SG") #'sg-match-p #'identity)
- "MOM gazetted public holiday"
- "https://www.mom.gov.sg/employment-practices/public-holidays")
+;; Singapore: data/sg/holidays.sexp holds the MOM lists themselves (#128),
+;; not an extract of the corpus.
 
-(format t "~&Wrote LK and SG gazette corpora~%")
+(format t "~&Wrote the LK gazette corpus~%")
 (uiop:quit 0)

@@ -65,8 +65,10 @@ Since 0.12.0 a calendar found by code carries every year of its data file. Befor
 | `HR`, `SI`, `SK`, `CZ`, `HU`, `PL` | `data/{hr,si,sk,cz,hu,pl}/holidays.sexp`, `…/statutes.sexp` | HU: every munkarend transfer 2001–2026 (rest days and working Saturdays); SI 14 Aug 2023, SK 30 Oct 2018, PL 12 Nov 2018; the acts by era, with `:issued` / `:published` |
 | `IT`, `NL`, `DE`, `IE`, `PT`, `TARGET` | `data/{it,nl,de,ie,pt,target}/holidays.sexp`, `…/statutes.sexp` | One-off days by statute or decision (IT 17 Mar 2011, DE Reformationstag 2017, IE prescribed days 1999/2001/2022, TARGET 31 Dec 1999/2001), with `:issued` / `:published`; the acts by era |
 | `ID`, `PH`, `KR`, `MY` | `data/{id,ph,kr,my}/…` | SKB days, proclamations, 임시공휴일, JPM lists |
+| `MY-KUL` | `data/my/holidays.sexp`, `data/my/kul.sexp` | the federal JPM lists plus the WP Kuala Lumpur column 2008–2027 (Thaipusam, Nuzul Al-Quran, one-off s. 9(2) days) |
+| `SG` | `data/sg/holidays.sexp` | the MOM yearly lists 2008–2027 (CNY, Vesak, Hari Raya, Deepavali, Polling Day, SG50), with `:authority` / `:uri` |
 | `TH`, `TH-BANK` | `data/th/government.sexp`, `data/th/bank.sexp` | Cabinet special days 2000–2026, BOT lists 2000–2027 (with `:issued` / `:published`) |
-| `NP`, `KH`, `SG` | `data/{np,kh,sg}/gazette-holidays.sexp` | gazetted festival blocks |
+| `NP`, `KH` | `data/{np,kh}/gazette-holidays.sexp` | gazetted festival blocks |
 | `CL` | `data/cl/transfers.sexp` | one-off laws only (census days, 2004, 2010, 2022); the Fiestas Patrias days and 2 January are rules |
 | `CO` | `data/co/transfers.sexp` | nothing: the file is empty, since Colombia decrees no "puentes" |
 

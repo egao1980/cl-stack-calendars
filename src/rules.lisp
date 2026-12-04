@@ -84,6 +84,10 @@
      :implements (:substitute-next)
      :authority ("Кодекс на труда чл. 154, ал. 2 (ДВ бр. 105 от 30.12.2016, в сила от 01.01.2017) — когато официалните празници, с изключение на Великденските празници, съвпадат със събота и/или неделя, първият или първите два работни дни след тях са неприсъствени")
      :uri ("https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=110584"))
+    (:sg-holidays-act-s-4-2
+     :implements (:sunday-next)
+     :authority ("Holidays Act 1998 (Singapore) s. 4(2) — if any day specified in the Schedule falls on a Sunday, the day next following not being itself a public holiday is declared a public holiday; the Sunday stays one (s. 4(1)). Polling Day and s. 5 days are not Schedule days")
+     :uri ("https://sso.agc.gov.sg/Act/HA1998" "https://web.archive.org/web/20250130154313/https://sso.agc.gov.sg/Act/HA1998"))
     (:lv-holidays-law-art-1
      :implements (:substitute-next)
      :authority ("Likums \"Par svētku, atceres un atzīmējamām dienām\" 1. panta trešā daļa (no 26.06.2007; Dziesmu un deju svētku noslēguma diena no 22.10.2014) — ja svētku dienas 4. maijs un 18. novembris iekrīt sestdienā vai svētdienā, nākamo darbdienu nosaka par brīvdienu")
@@ -257,6 +261,7 @@ accounting period (so a Saturday New Year's Day leaves Dec 31 open)."
     (:mw-cap-18-05-s-4 :next-weekday)
     (:bg-kt-154-2 :substitute-next)
     (:lv-holidays-law-art-1 :substitute-next)
+    (:sg-holidays-act-s-4-2 :sunday-next)
     (otherwise observed)))
 
 (defun ru-new-year-holiday-block-p (date)

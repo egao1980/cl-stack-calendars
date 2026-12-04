@@ -139,7 +139,7 @@ against a different data root."
                  *th-lunar*
                  *bd-holidays*
                  *pk-holidays*
-                 *np-gazette* *lk-poya* *sg-gazette* *kh-gazette*
+                 *np-gazette* *lk-poya* *sg-lists* *my-kul* *kh-gazette*
                  *co-transfers* *cl-transfers* *ar-transfers*))
     (when (boundp sym)
       (setf (symbol-value sym) nil)))

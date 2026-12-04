@@ -238,6 +238,7 @@
    #:kr-transfers-for-year
    #:myanmar-holidays-calendar
    #:malaysia-holidays-calendar
+   #:kuala-lumpur-holidays-calendar
    #:my-transfers
    #:my-notice-for-year
    #:my-transfers-for-year
@@ -373,9 +374,12 @@
    #:kh-gazette
    #:kh-gazette-for-year
    #:kh-gazette-transfers-for-year
-   #:sg-gazette
-   #:sg-gazette-for-year
-   #:sg-gazette-transfers-for-year
+   #:sg-lists
+   #:sg-notice-for-year
+   #:sg-transfers-for-year
+   #:sg-estimated-year-p
+   #:sg-provisional-year-p
+   #:sg-vesak-estimate
 
    ;; corpus-inferred territory starters
    #:infer-rules-from-corpus
@@ -464,6 +468,9 @@
    #:my-estimated-year-p
    #:my-deepavali-estimate
    #:my-wesak-estimate
+   #:my-thaipusam-estimate
+   #:my-kul-estimated-year-p
+   #:my-kul-notice-for-year
    #:vn-provisional-year-p
    #:vn-notice-for-year
    #:vn-tet-days

@@ -5,21 +5,22 @@
 ;;;; (DT/AM) do not apply (SGX-DT trades on most SG holidays). Closures therefore follow the
 ;;;; Singapore gazetted public holidays (MOM press releases 2020-2027 = per-year evidence),
 ;;;; with Sunday holidays observed on the following Monday (MOM footnote "*The following
-;;;; Monday will be a public holiday"). 2000-2019: base SG with the caveats in :gaps.
+;;;; Monday will be a public holiday"). 2000-2019: base SG, which holds the MOM lists of 2008-2019
+;;;; with their s. 4(2) Mondays (data/sg/holidays.sexp, #128) and estimates for 2000-2007.
 ;;;; Half days: eves of CNY / Christmas / New Year on trading days; see XSES-hours.md.
 
 (:name "XSES"
  :title "Singapore Exchange securities market trading days"
  :authority "Singapore gazetted public holidays (MOM yearly press releases); SGX Regulatory Notice 8.2.1 (market phases, half-day trading)" :authority-uri "https://rulebook.sgx.com/node/1771"
  :bases ((:calendar "SG" :from nil :to (2019 12 31)
-          :authority "ASSUMPTION for 2000-2019: no SGX or MOM yearly list retrieved; SG civil corpus used. KNOWN DEFECTS of the SG corpus vs ec (see :gaps): missing Sunday->Monday observed days and several lunar dates one day off."))
+          :authority "ASSUMPTION that SGX closed on every Singapore public holiday 2000-2019 (no SGX yearly list retrieved). SG holds the MOM yearly lists 2008-2019 with the Holidays Act s. 4(2) Mondays; 2000-2007 are estimates (see :gaps)."))
  :rules ((:fixed "New Year's Day" 1 1 :observed :sunday-to-monday :authority "MOM Public Holidays 2020-2027 (e.g. 1 Jan 2023* Sunday, following Monday a public holiday) https://www.mom.gov.sg/newsroom/press-releases/2022/0408-public-holidays-for-2023")
          (:easter "Good Friday" -2 :authority "MOM Public Holidays 2020-2027 https://www.mom.gov.sg/newsroom/press-releases/2024/0805-public-holidays-for-2025")
          (:fixed "Labour Day" 5 1 :observed :sunday-to-monday :authority "MOM Public Holidays 2022 (1 May 2022* Sunday) https://www.mom.gov.sg/newsroom/press-releases/2021/1021-revised-dates-for-hari-raya-puasa-and--hari-raya-haji-public-holidays-in-2022")
          (:fixed "National Day" 8 9 :observed :sunday-to-monday :authority "MOM Public Holidays 2020 / 2026 (9 Aug Sunday; Monday 10 Aug a public holiday) https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026")
          (:fixed "Christmas Day" 12 25 :observed :sunday-to-monday :authority "MOM Public Holidays 2022 (25 Dec 2022* Sunday) https://www.mom.gov.sg/newsroom/press-releases/2021/0406-public-holidays-2022"))
  :gaps (
-   (:years "2000-2019" :note "No SGX yearly securities calendar and no MOM yearly press release retrieved (MOM newsroom URLs for the 2018 and 2019 lists 404; older releases not on mom.gov.sg; web.archive.org unreachable). The SG civil corpus disagrees with ec on: 2000-02-07 (CNY observed), 2000-05-18 (Vesak), 2001-03-06 (Haji; corpus 03-05), 2001-12-17 (Puasa observed), 2002-02-22 (corpus Haji; ec open, 23 Feb Sat), 2002-12-06 (Puasa; corpus 12-05), 2003-02-03, 2003-02-12 (Haji; corpus 02-11), 2003-10-24 (Deepavali; corpus 10-23), 2004-02-02, 2004-11-15, 2005-05-02, 2005-12-26, 2006-01-02, 2006-01-31, 2006-10-24 (Puasa; corpus 10-23), 2007-01-02, 2007-02-20, 2009-08-10, 2009-09-21, 2010-02-16, 2010-11-17 (Haji; corpus 11-16), 2011-05-02, 2011-11-07, 2011-12-26, 2012-01-02, 2012-08-20, 2013-02-12, 2013-11-04 (corpus Deepavali; ec open), 2014-10-06, 2015-08-07, 2015-08-10, 2015-09-11, 2015-09-24 (Haji; corpus 09-23), 2016-05-02, 2016-09-12, 2016-12-26, 2017-01-02, 2017-01-30, 2017-06-26, 2018-08-22 (Haji; corpus 08-21), 2019-06-05 (Puasa; corpus 06-04), 2019-08-12. ec's pattern (observed Mondays, MUIS dates) matches the MOM lists in 2020-2026 exactly, so ec is the better guess for 2000-2019, but none of these is verified against an SGX or MOM document.")
+   (:years "2000-2007" :note "No SGX list and no MOM list retrieved (the MOM releases of 1999-2006 are not archived; the NAS copies refuse automated access). Base SG estimates the lunar and Islamic days. It agrees with exchange_calendars XSES on every weekday 2008-2019 and differs in 2000-2007 only on 2000-12-28 (ec 12-27, Hari Raya Puasa), 2003-11-26 (ec 11-25, Hari Raya Puasa) and 2007-11-09 (ec 11-08, Deepavali). 2008-2019: MOM lists (web.archive.org), no gap.")
    (:years "2028" :note "MOM publishes the 2028 list around mid-2027; not yet available."))
  :notices (
    (:title "MOM: Public Holidays for 2020 (SGX securities market closes on Singapore gazetted public holidays)" :year 2020

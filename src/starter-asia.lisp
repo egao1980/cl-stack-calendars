@@ -449,6 +449,62 @@ UTC+8, a leap month included) on or after 3 May. The listed Wesak of
         when (= 15 (nth-value 3 (lunisolar-from-fixed rd :location +beijing+)))
           return (date-from-rd rd)))
 
+(defparameter *lunar-longitude-terms*
+  '((0 0 1 0 6288774) (2 0 -1 0 1274027) (2 0 0 0 658314) (0 0 2 0 213618)
+    (0 1 0 0 -185116) (0 0 0 2 -114332) (2 0 -2 0 58793) (2 -1 -1 0 57066)
+    (2 0 1 0 53322) (2 -1 0 0 45758) (0 1 -1 0 -40923) (1 0 0 0 -34720)
+    (0 1 1 0 -30383) (2 0 0 -2 15327) (0 0 1 2 -12528) (0 0 1 -2 10980)
+    (4 0 -1 0 10675) (0 0 3 0 10034) (4 0 -2 0 8548) (2 1 -1 0 -7888)
+    (2 1 0 0 -6766) (1 0 -1 0 -5163) (1 1 0 0 4987) (2 -1 1 0 4036)
+    (2 0 2 0 3994) (4 0 0 0 3861) (2 0 -3 0 3665) (0 1 -2 0 -2689)
+    (2 0 -1 2 -2602) (2 -1 -2 0 2390) (1 0 1 0 -2348) (2 -2 0 0 2236)
+    (0 1 2 0 -2120) (0 2 0 0 -2069))
+  "The largest periodic terms of the Moon's longitude (Meeus, Astronomical
+Algorithms, 2nd ed., table 47.A): D M M' F and the coefficient in 1e-6 degrees.")
+
+(defun %lunar-longitude (moment)
+  "The Moon's geocentric tropical longitude in degrees at RD MOMENT (UT), from
+the terms of *LUNAR-LONGITUDE-TERMS*: within about 0.05 degrees, enough to
+tell which nakshatra (13 1/3 degrees) the Moon is in on most days."
+  (let* ((c (/ (cl:- moment (cl:+ (date-rd (make-date 2000 1 1)) 0.5d0)) 36525d0))
+         (l (cl:+ 218.3164477d0 (* 481267.88123421d0 c)))
+         (d (cl:+ 297.8501921d0 (* 445267.1114034d0 c)))
+         (m (cl:+ 357.5291092d0 (* 35999.0502909d0 c)))
+         (mp (cl:+ 134.9633964d0 (* 477198.8675055d0 c)))
+         (f (cl:+ 93.2720950d0 (* 483202.0175233d0 c)))
+         (e (cl:- 1 (* 0.002516d0 c)))
+         (sum 0d0))
+    (loop for (cd cm cmp cf coef) in *lunar-longitude-terms*
+          do (incf sum (* coef (expt e (abs cm))
+                          (sin (* (/ pi 180d0)
+                                  (cl:+ (* cd d) (* cm m) (* cmp mp) (* cf f)))))))
+    (mod (cl:+ l (/ sum 1d6)) 360d0)))
+
+(defun %lahiri-ayanamsa (moment)
+  "Lahiri ayanamsa in degrees at RD MOMENT: 23.853 at J2000, 50.29\" a year."
+  (cl:+ 23.853d0 (* (/ (cl:- moment (date-rd (make-date 2000 1 1))) 365.25d0)
+                    (/ 50.29d0 3600))))
+
+(defun my-thaipusam-estimate (year)
+  "Thaipusam for a year with no list: the first day of the Tamil month Thai
+(the Sun's sidereal longitude, Lahiri, at least 271 degrees) on which the
+Moon is in Pusam (Pushya, 93 1/3 to 106 2/3 degrees sidereal) at 01:00 UT,
+sunrise in Tamil Nadu; when the Moon passes Pusam between two sunrises, the
+day it does so. It matches 17 of the listed dates 2008-2027 and is a day late
+in the other three (2017, 2024, 2027)."
+  (flet ((sidereal (fn moment)
+           (mod (cl:- (funcall fn moment) (%lahiri-ayanamsa moment)) 360d0)))
+    (loop with start = (/ 280d0 3) and end = (/ 320d0 3)
+          for rd from (date-rd (make-date year 1 1)) below (date-rd (make-date year 3 1))
+          for moment = (cl:+ rd (/ 1d0 24))
+          for sun = (sidereal #'solar-longitude moment)
+          for moon = (sidereal #'%lunar-longitude moment)
+          for next = (sidereal #'%lunar-longitude (cl:+ moment 1))
+          when (and (cl:<= 271d0 sun) (cl:< sun 300d0)
+                    (or (and (cl:<= start moon) (cl:< moon end))
+                        (and (cl:< moon start) (cl:<= end next) (cl:< next 180d0))))
+            return (date-from-rd rd))))
+
 (defun my-agong-birthday-estimate (year)
   "The Agong's birthday for a year with no list: the first Saturday of June
 before 2017 (every list 2008-2016), the first Monday of June from 2021 (every
@@ -492,24 +548,18 @@ weekday give no extra day (JPM, 31 July 2024)."
 
 (defvar *np-gazette* nil)
 (defvar *lk-poya* nil)
-(defvar *sg-gazette* nil)
 
 (defun np-gazette () (or *np-gazette* (setf *np-gazette* (load-gazette-corpus (data-path "np/gazette-holidays.sexp")))))
 (defun lk-poya () (or *lk-poya* (setf *lk-poya* (load-gazette-corpus (data-path "lk/poya-days.sexp")))))
-(defun sg-gazette () (or *sg-gazette* (setf *sg-gazette* (load-gazette-corpus (data-path "sg/gazette-holidays.sexp")))))
 
 (defun np-gazette-for-year (year) (gazette-corpus-for-year (np-gazette) year))
 (defun lk-poya-for-year (year) (gazette-corpus-for-year (lk-poya) year))
-(defun sg-gazette-for-year (year) (gazette-corpus-for-year (sg-gazette) year))
 
 (defun np-gazette-transfers-for-year (year)
   (gazette-transfers-for-year (np-gazette) year))
 
 (defun lk-poya-transfers-for-year (year)
   (gazette-transfers-for-year (lk-poya) year))
-
-(defun sg-gazette-transfers-for-year (year)
-  (gazette-transfers-for-year (sg-gazette) year))
 
 ;;; --- South Korea: 대체공휴일 (규정 제3조) and 선거일 (공직선거법 제34조) ---
 
@@ -762,6 +812,67 @@ day before or after is a 공휴일 (②)."
    :from 1972
    :authority "Act 369 First Schedule — Deepavali (not a Sarawak holiday); the JPM list date 2008-2027, estimate (MY-DEEPAVALI-ESTIMATE) otherwise"))
 
+;;; Malaysia — Federal Territory of Kuala Lumpur (MY-KUL): the federal days
+;;; and the Federal Territory days of Holidays Act 1951 s. 9(2).
+
+(defun load-my-kul (&optional (path (data-path "my/kul.sexp")))
+  "Return alist YEAR → (:authority A :uri U :moveable … :transfers …) from the
+WP Kuala Lumpur column of each year's JPM table (data/my/kul.sexp): :MOVEABLE
+an alist KIND → dates (:THAIPUSAM, :NUZUL-AL-QURAN), :TRANSFERS the one-off
+Federal Territory days."
+  (mapcar
+   (lambda (block)
+     (let ((auth (getf block :authority)))
+       (cons (getf block :year)
+             (list :authority auth
+                   :uri (getf block :uri)
+                   :moveable (mapcar (lambda (entry)
+                                       (cons (car entry)
+                                             (mapcar (lambda (d) (apply #'make-date d)) (cdr entry))))
+                                     (getf block :moveable))
+                   :transfers (mapcar (lambda (e) (make-extra-day-transfer e auth))
+                                      (getf block :holidays))))))
+   (read-data-form path)))
+
+(defvar *my-kul* nil)
+
+(defun my-kul ()
+  (or *my-kul* (setf *my-kul* (load-my-kul))))
+
+(defun my-kul-notice-for-year (year)
+  (cdr (assoc year (my-kul))))
+
+(defun my-kul-estimated-year-p (year)
+  "True when data/my/kul.sexp has no list for YEAR: its Thaipusam and Nuzul
+Al-Quran are estimates (MY-THAIPUSAM-ESTIMATE, tabular 17 Ramadan)."
+  (null (my-kul-notice-for-year year)))
+
+(defun my-kul-moveable (year kind estimate)
+  (if (my-kul-estimated-year-p year)
+      (funcall estimate)
+      (cdr (assoc kind (getf (my-kul-notice-for-year year) :moveable)))))
+
+(define-calendar kuala-lumpur-holidays-calendar (:register "MY-KUL" :constructor kuala-lumpur-holidays-calendar
+                                                 :weekend-days '(6 7)
+                                                 :observance-pass my-cuti-ganti-pass)
+  ;; Only the Federal Territory days: KUALA-LUMPUR-HOLIDAYS-CALENDAR adds the
+  ;; federal rules of MALAYSIA-HOLIDAYS-CALENDAR. Act 369 s. 9(2): the
+  ;; Minister appoints Federal Territory public holidays; the JPM tables list
+  ;; them in the WP Kuala Lumpur column, and replace one on a Sunday by the
+  ;; next day as s. 3 does (MY-CUTI-GANTI-PASS).
+  (:fixed "Tahun Baharu" 1 1 :from 1974
+   :authority "Act 369 s. 9(2) — New Year's Day, a Federal Territory holiday (JPM tables 2007-2027, WP Kuala Lumpur column)")
+  (:fixed "Hari Wilayah Persekutuan" 2 1 :from 1974
+   :authority "Act 369 s. 9(2) — Federal Territory Day, 1 February (Kuala Lumpur a Federal Territory from 1 February 1974; JPM tables 2007-2027)")
+  (:computed "Hari Thaipusam"
+             (lambda (y) (my-kul-moveable y :thaipusam (lambda () (list (my-thaipusam-estimate y)))))
+   :from 2008
+   :authority "Act 369 s. 9(2) — Thaipusam in Kuala Lumpur: the Prime Minister's declaration of 20 January 2008, the JPM tables from 2009; the table's date 2008-2027, estimate (MY-THAIPUSAM-ESTIMATE) otherwise")
+  (:computed "Hari Nuzul Al-Quran"
+             (lambda (y) (my-kul-moveable y :nuzul-al-quran (lambda () (islamic-date-in-gregorian-year y 9 17))))
+   :from 2014
+   :authority "Act 369 s. 9(2) — Nuzul Al-Quran (17 Ramadan) in the Federal Territories from 2014 (the Government's decision; JPM tables from 2015); the table's date 2014-2027, tabular estimate otherwise"))
+
 ;;; --- Taiwan: 調整放假 / 補行上班 and 補假 ----------------------------------
 
 (defun load-tw-adjustments (&optional (path (data-path "tw/adjustments.sexp")))
@@ -1001,6 +1112,26 @@ year's. MY-ESTIMATED-YEAR-P years estimate the moveable days; years after
                     (my-transfers-for-year year)
                     (all-block-transfers (my-transfers))))))
     (make-instance 'malaysia-holidays-calendar :transfers tr)))
+
+(defun kuala-lumpur-holidays-calendar (&key year transfers)
+  "Public holidays of the Federal Territory of Kuala Lumpur: the federal days of
+MALAYSIA-HOLIDAYS-CALENDAR (with its s. 8 additional days) and the Federal
+Territory days of Act 369 s. 9(2): New Year's Day, Hari Wilayah Persekutuan,
+Thaipusam (from 2008) and Nuzul Al-Quran (from 2014), at the dates of the JPM
+tables 2008-2027 (data/my/kul.sexp) and the one-off s. 9(2) days, with the
+s. 3 replacement of a Sunday holiday. Without YEAR, every year of both files
+applies (the registered \"MY-KUL\" calendar); with YEAR, only that year's.
+Bursa Malaysia (XKLS) closes on these days."
+  (let ((tr (or transfers
+                (if year
+                    (append (my-transfers-for-year year)
+                            (transfers-touching-year (my-kul) year))
+                    (append (all-block-transfers (my-transfers))
+                            (all-block-transfers (my-kul)))))))
+    (make-instance 'kuala-lumpur-holidays-calendar
+                   :rules (append (calendar-rules (make-instance 'malaysia-holidays-calendar))
+                                  (calendar-rules (make-instance 'kuala-lumpur-holidays-calendar)))
+                   :transfers tr)))
 (defun taiwan-holidays-calendar (&key year transfers working-days)
   "ROC government-office days off (行政機關放假日) with the 調整放假 and
 補行上班 of data/tw/adjustments.sexp. Without YEAR, every year in the file

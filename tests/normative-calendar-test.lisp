@@ -545,14 +545,14 @@ Wednesday 16 (Cabinet overview 2568). Saturday 12 April is no holiday (#40)."
     (ok (holiday-p cal (make-date 2024 5 22))) ; Visak Bochea
     (ng (holiday-p (make-instance 'cambodia-holidays-calendar) (make-date 2024 5 22)))))
 
-(deftest sg-gazette-vesak-deepavali-2025
-  (ok (sg-gazette-for-year 2025))
-  (let ((cal (singapore-holidays-calendar :year 2025))
-        (bare (make-instance 'singapore-holidays-calendar)))
+(deftest sg-mom-list-vesak-deepavali-2025
+  (ok (sg-notice-for-year 2025))
+  (ng (sg-estimated-year-p 2025))
+  (let ((cal (singapore-holidays-calendar :year 2025)))
     (ok (holiday-p cal (make-date 2025 5 12))) ; Vesak
     (ok (holiday-p cal (make-date 2025 10 20))) ; Deepavali
-    (ng (holiday-p bare (make-date 2025 5 12)))
-    (ng (holiday-p bare (make-date 2025 10 20)))))
+    (ok (holiday-p cal (make-date 2025 5 3))) ; Polling Day
+    (ng (holiday-p cal (make-date 2025 5 5)))))
 
 (deftest india-dopt-backfill-2015
   (ok (in-dopt-for-year 2015))
