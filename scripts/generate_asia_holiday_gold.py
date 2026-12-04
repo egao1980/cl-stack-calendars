@@ -7155,13 +7155,14 @@ PK_SECONDARY_NOTE = (
 #
 # Holidays Act 1998 Schedule; s. 4(2): a Schedule day on a Sunday makes the
 # next day that is not itself a public holiday one too. Every day of
-# 2008-2027 is the MOM list's as it states it, observed days included (the
+# 2000-2027 is the MOM list's as it states it, observed days included (the
 # list's "* The following Monday will be a public holiday" footnotes), with
-# the later releases that moved a date (#128). 2000-2007: no MOM list could be
-# retrieved, so the gold starts in 2008. 2028-2040 are provisional.
+# the later releases that moved a date (#128). 2000-2007 are the releases of
+# 1999-2006 on the old MOM site (web.archive.org, #154). 2028-2040 are
+# provisional.
 
 SG_NOTE = (
-    "Singapore public holidays (Holidays Act 1998 Schedule; the MOM list of each year 2008-2027 with the "
+    "Singapore public holidays (Holidays Act 1998 Schedule; the MOM list of each year 2000-2027 with the "
     "releases that confirmed or moved a date; Polling Day and s. 5 days), with the s. 4(2) day after a "
     "Schedule day on a Sunday as each list states it. 2028-2040 are provisional: fixed days and estimates "
     "(lunar 1/1 and 4/15 from the HKO tables; tabular Islamic dates; Deepavali the day before the first new "
@@ -7174,6 +7175,14 @@ SG_SOURCES = [
      "s. 4(1): the days in the Schedule are public holidays. s. 4(2): if any day in the Schedule falls on a "
      "Sunday, the day next following not being itself a public holiday is a public holiday. s. 5: the "
      "President may declare additional days by notification in the Gazette."),
+    ("MOM yearly press releases: Singapore Public Holidays 2000-2007 (web.archive.org copies of the old MOM site)",
+     "https://web.archive.org/web/20071020124933/http://www.mom.gov.sg/publish/momportal/en/press_room/press_releases/1999/19990520-SingaporePublicHolidays.html",
+     "The lists of 20 May 1999 (2000: Hari Raya Puasa 8 Jan and 27 Dec), 3 May 2000 (2001), 29 Dec 2000 (2002), "
+     "4 Mar 2002 (2003), 11 Apr 2003 (2004), 16 Apr 2004 (2005), 1 Apr 2005 (2006: Hari Raya Haji 10 Jan and "
+     "31 Dec, so Tue 2 Jan 2007) and 15 Mar 2006 (2007); Deepavali 2002: 4 Nov, not 3 Nov (4 Mar 2002); 2003: "
+     "24 Oct, not 23 Oct (11 Apr 2003); 2006 (21 Oct) and 2007 (8 Nov) confirmed by the Hindu Endowments Board "
+     "(MOM public holidays pages, Dec 2006 and Nov 2007). Polling Day Sat 3 Nov 2001 (Elections Department "
+     "statement) and Sat 6 May 2006 (MOM 27 Apr 2006)."),
     ("MOM yearly press releases: Singapore Public Holidays 2008-2019 (web.archive.org copies)",
      "https://web.archive.org/web/20180409051229/http://www.mom.gov.sg:80/newsroom/press-releases/2018/0404-public-holidays-for-2019",
      "The lists of 29 Mar 2007 (2008), 21 Feb 2008 (2009), 8 Jun 2009 (2010), 21 Apr 2010 (2011), 4 Apr 2011 "
@@ -7202,6 +7211,14 @@ SG_FIXED = [((1, 1), "New Year's Day"), ((5, 1), "Labour Day"), ((8, 9), "Nation
 
 # year: [(date, name)] as each MOM list gives them, the s. 4(2) days included.
 SG_LISTS = {
+    2000: "2000-01-08 Hari Raya Puasa|2000-02-05 Chinese New Year|2000-02-06 Chinese New Year|2000-02-07 Chinese New Year (s. 4(2))|2000-03-16 Hari Raya Haji|2000-05-18 Vesak Day|2000-10-26 Deepavali|2000-12-27 Hari Raya Puasa",
+    2001: "2001-01-24 Chinese New Year|2001-01-25 Chinese New Year|2001-03-06 Hari Raya Haji|2001-05-07 Vesak Day|2001-11-03 Polling Day|2001-11-14 Deepavali|2001-12-16 Hari Raya Puasa|2001-12-17 Hari Raya Puasa (s. 4(2))",
+    2002: "2002-02-12 Chinese New Year|2002-02-13 Chinese New Year|2002-02-23 Hari Raya Haji|2002-05-26 Vesak Day|2002-05-27 Vesak Day (s. 4(2))|2002-11-04 Deepavali|2002-12-06 Hari Raya Puasa",
+    2003: "2003-02-01 Chinese New Year|2003-02-02 Chinese New Year|2003-02-03 Chinese New Year (s. 4(2))|2003-02-12 Hari Raya Haji|2003-05-15 Vesak Day|2003-10-24 Deepavali|2003-11-25 Hari Raya Puasa",
+    2004: "2004-01-22 Chinese New Year|2004-01-23 Chinese New Year|2004-02-01 Hari Raya Haji|2004-02-02 Hari Raya Haji (s. 4(2))|2004-06-02 Vesak Day|2004-11-11 Deepavali|2004-11-14 Hari Raya Puasa|2004-11-15 Hari Raya Puasa (s. 4(2))",
+    2005: "2005-01-21 Hari Raya Haji|2005-02-09 Chinese New Year|2005-02-10 Chinese New Year|2005-05-02 Labour Day (s. 4(2))|2005-05-22 Vesak Day|2005-05-23 Vesak Day (s. 4(2))|2005-11-01 Deepavali|2005-11-03 Hari Raya Puasa|2005-12-26 Christmas Day (s. 4(2))",
+    2006: "2006-01-02 New Year's Day (s. 4(2))|2006-01-10 Hari Raya Haji|2006-01-29 Chinese New Year|2006-01-30 Chinese New Year|2006-01-31 Chinese New Year (s. 4(2))|2006-05-06 Polling Day|2006-05-12 Vesak Day|2006-10-21 Deepavali|2006-10-24 Hari Raya Puasa|2006-12-31 Hari Raya Haji",
+    2007: "2007-01-02 Hari Raya Haji (s. 4(2))|2007-02-18 Chinese New Year|2007-02-19 Chinese New Year|2007-02-20 Chinese New Year (s. 4(2))|2007-05-31 Vesak Day|2007-10-13 Hari Raya Puasa|2007-11-08 Deepavali|2007-12-20 Hari Raya Haji",
     2008: "2008-02-07 Chinese New Year|2008-02-08 Chinese New Year|2008-05-19 Vesak Day|2008-10-01 Hari Raya Puasa|2008-10-27 Deepavali|2008-12-08 Hari Raya Haji",
     2009: "2009-01-26 Chinese New Year|2009-01-27 Chinese New Year|2009-05-09 Vesak Day|2009-08-10 National Day (s. 4(2))|2009-09-20 Hari Raya Puasa|2009-09-21 Hari Raya Puasa (s. 4(2))|2009-10-17 Deepavali|2009-11-27 Hari Raya Haji",
     2010: "2010-02-14 Chinese New Year|2010-02-15 Chinese New Year|2010-02-16 Chinese New Year (s. 4(2))|2010-05-28 Vesak Day|2010-09-10 Hari Raya Puasa|2010-11-05 Deepavali|2010-11-17 Hari Raya Haji",
@@ -7223,7 +7240,7 @@ SG_LISTS = {
     2026: "2026-02-17 Chinese New Year|2026-02-18 Chinese New Year|2026-03-21 Hari Raya Puasa|2026-05-27 Hari Raya Haji|2026-05-31 Vesak Day|2026-06-01 Vesak Day (s. 4(2))|2026-08-10 National Day (s. 4(2))|2026-11-08 Deepavali|2026-11-09 Deepavali (s. 4(2))",
     2027: "2027-02-06 Chinese New Year|2027-02-07 Chinese New Year|2027-02-08 Chinese New Year (s. 4(2))|2027-03-10 Hari Raya Puasa|2027-05-17 Hari Raya Haji|2027-05-20 Vesak Day|2027-10-28 Deepavali",
 }
-SG_FIRST_LIST, SG_LAST_LIST = 2008, 2027
+SG_FIRST_LIST, SG_LAST_LIST = 2000, 2027
 
 
 def sg_fixed(year: int) -> list[tuple[date, str]]:

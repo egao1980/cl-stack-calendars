@@ -115,7 +115,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | SA | normative | — | — | — | — | — | — | — | — |
 | SD | normative | — | — | — | — | — | — | — | — |
 | SE | normative | yes | nationwide | 2000–2040 | — | — | — | — | 2: Lag (1989:253) om allmänna helgdagar |
-| SG | normative | — | nationwide | 2008–2040 | — | — | 2028 | — | 5: Holidays Act 1998 (Singapore), ss. 4 and 5 and the Schedule (Singapor… |
+| SG | normative | — | nationwide | 2000–2040 | — | — | 2028 | — | 6: Holidays Act 1998 (Singapore), ss. 4 and 5 and the Schedule (Singapor… |
 | SI | normative | yes | nationwide | 2000–2040 | — | — | — | — | 4: Zakon o praznikih in dela prostih dnevih v Republiki Sloveniji, uradn… |
 | SK | normative | yes | nationwide | 2000–2040 | — | — | — | — | 5: Zákon č. 241/1993 Z. z. o štátnych sviatkoch, dňoch pracovného pokoja… |
 | SL | normative | — | — | — | — | — | — | — | — |
@@ -179,7 +179,7 @@ For each gold year that has an official list (not provisional, not :estimated), 
 | PH | primary | 2001–2026 | -1 d: 6, 0 d: 14, +1 d: 6 | 54% |
 | PK | primary | 2022–2026 | -1 d: 2, 0 d: 3 | 60% |
 | PK | secondary | 2004–2021 | -3 d: 1, -2 d: 2, -1 d: 4, 0 d: 9, +1 d: 2 | 50% |
-| SG | primary | 2008–2027 | -1 d: 7, 0 d: 12, +1 d: 1 | 60% |
+| SG | primary | 2000–2027 | -1 d: 9, 0 d: 18, +1 d: 1 | 64% |
 
 ## Exchanges
 
