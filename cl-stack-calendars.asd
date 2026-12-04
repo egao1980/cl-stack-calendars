@@ -1,9 +1,9 @@
 (defsystem "cl-stack-calendars"
-  :version "0.51.0"
+  :version "0.51.1"
   :description "Holiday and trading calendars for cl-stack (business days, sessions, versioned as-of)"
   :author "egao1980"
   :license "MIT"
-  :depends-on ((:version "datetime-protocol" "0.4.0") (:version "datetime-protocol/calendars" "0.4.0") "cl-stack-pathlib")
+  :depends-on ((:version "datetime-protocol" "0.5.0") (:version "datetime-protocol/calendars" "0.5.0") "cl-stack-pathlib")
 
   :serial t
   :pathname "src"
