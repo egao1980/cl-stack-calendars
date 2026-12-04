@@ -794,9 +794,9 @@
   :source "https://nsearchives.nseindia.com/content/circulars/cmtr11733.htm")
  ;; XSES
  ;;;; XSES: dates where SGX sources disagree with exchange_calendars (gold).
- ;;;; Closures 2008-2026: the MOM lists (base SG to 2019) agree with ec exactly (no rows). 2000-2007: SG
- ;;;; estimates differ from ec on 2000-12-28, 2003-11-26 and 2007-11-09, not resolved by any source
- ;;;; (see XSES.sexp :gaps).
+ ;;;; Closures 2000-2026: the MOM lists (base SG to 2019) agree with ec exactly (no rows). The 2000-2007
+ ;;;; estimates that differed (2000-12-28, 2003-11-26, 2007-11-09) gave way to the MOM lists in 0.51.2 (#154):
+ ;;;; Hari Raya Puasa 27 Dec 2000 and 25 Nov 2003, Deepavali 8 Nov 2007, as ec has them.
 
  (:mic "XSES" :kind :hours :from (2000 1 3) :to (2011 7 29) :gold ((9 0) nil nil (17 0)) :ours ((9 0) (12 30) (14 0) (17 0))
   :why "SGX RN 8.2.1 (effective up to 31 Jul 2011): morning 09:00-12:30, afternoon 14:00-17:00; ec has no break" :source "https://rulebook.sgx.com/node/1771/revisions/1771/view")

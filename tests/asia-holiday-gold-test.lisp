@@ -1028,10 +1028,10 @@ circulars, PID releases and news, with the weekend of each era."
 (defparameter *sg-holiday-gold* (load-holiday-gold "SG"))
 
 (deftest sg-holiday-gold-fixture-shape
-  (%check-holiday-gold-shape *sg-holiday-gold* "SG" :from 2008))
+  (%check-holiday-gold-shape *sg-holiday-gold* "SG" :from 2000))
 
 (deftest sg-registered-calendar-matches-gold
-  "find-calendar \"SG\" holds the days of every MOM list 2008–2027 with the
+  "find-calendar \"SG\" holds the days of every MOM list 2000–2027 with the
 s. 4(2) Mondays, and the estimates of 2028–2040."
   (let ((sg (find-calendar "SG")))
     (%report-holiday-gold "SG" (%holiday-gold-mismatches *sg-holiday-gold* (constantly sg)))))
@@ -1057,9 +1057,30 @@ s. 4(2) Mondays, and the estimates of 2028–2040."
       (ok (holiday 2025 5 3) "Polling Day 2025")
       (ng (holiday 2025 5 5) "Polling Day is not a Schedule day: no s. 4(2) day"))))
 
+(deftest sg-issue-154-days
+  "2000–2007 from the MOM releases of 1999–2006 (#154)."
+  (let ((sg (find-calendar "SG")))
+    (flet ((holiday (y m d) (holiday-p sg (make-date y m d))))
+      (ok (holiday 2000 1 8) "Hari Raya Puasa twice in 2000: 8 January")
+      (ok (holiday 2000 12 27) "and 27 December")
+      (ng (holiday 2000 12 28))
+      (ok (holiday 2003 11 25) "Hari Raya Puasa 2003 on 25 November")
+      (ng (holiday 2003 11 26))
+      (ok (holiday 2002 11 4) "Deepavali 2002 moved to Monday 4 November")
+      (ok (holiday 2003 10 24) "Deepavali 2003 moved to 24 October")
+      (ng (holiday 2003 10 23))
+      (ok (holiday 2007 11 8) "Deepavali 2007 on 8 November")
+      (ng (holiday 2007 11 9))
+      (ok (holiday 2006 12 31) "Hari Raya Haji twice in 2006")
+      (ok (holiday 2007 1 2) "s. 4(2): Hari Raya Haji on Sunday 31 Dec 2006, 1 Jan a holiday, so Tuesday")
+      (ok (holiday 2006 1 31) "CNY day 1 on Sunday 29 Jan 2006: the Tuesday")
+      (ok (holiday 2001 11 3) "Polling Day 2001")
+      (ok (holiday 2006 5 6) "Polling Day 2006")
+      (ng (sg-estimated-year-p 2000)))))
+
 (deftest sg-estimators-match-the-lists
-  "The CNY engine and lunar 4/15 match every MOM list 2008–2027."
-  (loop for y from 2008 to 2027
+  "The CNY engine and lunar 4/15 match every MOM list 2000–2027."
+  (loop for y from 2000 to 2027
         for moveable = (getf (sg-notice-for-year y) :moveable)
         do (ok (= (date-rd (chinese-new-year-date y))
                   (date-rd (first (cdr (assoc :cny moveable)))))

@@ -9,15 +9,102 @@
 ;;;; :holidays are the other public holidays of the year: Polling Day
 ;;;; (Parliamentary Elections Act s. 35, Presidential Elections Act s. 17) and
 ;;;; days the President declares under Holidays Act s. 5 (SG50, 2015).
-;;;; Coverage: 2008-2027. No MOM list of 2000-2007 could be retrieved: the
-;;;; National Archives copies (nas.gov.sg archivesonline 2000050303,
-;;;; 2003041102, 2004041601) refuse automated access, so those years estimate.
+;;;; Coverage: 2000-2027. 2000-2007 are the MOM releases of 1999-2006 as the
+;;;; old MOM site served them (web.archive.org copies of mom.gov.sg/publish/
+;;;; momportal/en/press_room and /general), with the National Archives ids
+;;;; where they exist (#154); Polling Day 2001 is from the Elections
+;;;; Department's statement.
 ;;;; Before 0.51.0 this directory held gazette-holidays.sexp: an extract of the
 ;;;; date-holidays corpus (data/countries/SG.sexp) labelled as MOM, with
 ;;;; computed Hari Raya days a day off the Muis dates and Deepavali dates taken
 ;;;; before the almanac confirmed them (#128).
 
 (
+ (:year 2000
+  :authority "MOM press release, Singapore Public Holidays Year 2000 (20 May 1999): Hari Raya Puasa twice, 8 January and 27 December 2000; Deepavali 26 October by the calculated formula, no later change released (MOM press release index 1999-2000). Same text in the National Archives copy (NAS 1999200502): https://web.archive.org/web/20220419171910/https://www.nas.gov.sg/archivesonline/data/pdfdoc/1999200502.htm"
+  :uri "https://web.archive.org/web/20071020124933/http://www.mom.gov.sg/publish/momportal/en/press_room/press_releases/1999/19990520-SingaporePublicHolidays.html"
+  :issued (1999 5 20)
+  :moveable ((:hari-raya-puasa (2000 1 8) (2000 12 27))
+             (:cny (2000 2 5) (2000 2 6))
+             (:hari-raya-haji (2000 3 16))
+             (:vesak (2000 5 18))
+             (:deepavali (2000 10 26)))
+  :holidays ())
+ (:year 2001
+  :authority "MOM press release, Singapore Public Holidays for the Year 2001 (3 May 2000; NAS 2000050303); Deepavali 14 November by calculation, no later change released (MOM press release index 2000-2001); Polling Day Saturday 3 November 2001 (Parliamentary Elections Act s. 35): Singapore Government Statement, General Election (Elections Department), https://www.eld.gov.sg/press/2001/General%20Election.pdf"
+  :uri "https://web.archive.org/web/20071020081541/http://www.mom.gov.sg/publish/momportal/en/press_room/press_releases/2000/20000503-SingaporePublicHolidaysForTheYear2001.html"
+  :issued (2000 5 3)
+  :moveable ((:cny (2001 1 24) (2001 1 25))
+             (:hari-raya-haji (2001 3 6))
+             (:vesak (2001 5 7))
+             (:deepavali (2001 11 14))
+             (:hari-raya-puasa (2001 12 16)))
+  :holidays (((2001 11 3) "Polling Day")))
+ (:year 2002
+  :authority "MOM press release, Singapore Public Holidays for the Year 2002 (29 December 2000); MOM, Change of Date for Deepavali in Year 2002 (4 March 2002): 4 November (Monday), not 3 November (Sunday)"
+  :uri "https://web.archive.org/web/20071020090742/http://www.mom.gov.sg/publish/momportal/en/press_room/press_releases/2000/20001229-SingaporePublicHolidaysForTheYear2002.html"
+  :revision-uri "https://web.archive.org/web/20071020095123/http://www.mom.gov.sg/publish/momportal/en/press_room/press_releases/2002/20020304-ChangeOfDateForDeepavali.html"
+  :issued (2000 12 29)
+  :moveable ((:cny (2002 2 12) (2002 2 13))
+             (:hari-raya-haji (2002 2 23))
+             (:vesak (2002 5 26))
+             (:deepavali (2002 11 4))
+             (:hari-raya-puasa (2002 12 6)))
+  :holidays ())
+ (:year 2003
+  :authority "MOM press release, Singapore Public Holidays for the Year 2003 (4 March 2002); MOM, Change of Date for Deepavali in Year 2003 (11 April 2003; NAS 2003041101): 24 October (Friday), not 23 October (Thursday). Hari Raya Puasa 25 November as listed"
+  :uri "https://web.archive.org/web/20071020101126/http://www.mom.gov.sg/publish/momportal/en/press_room/press_releases/2002/20020304-SingaporePublicHolidays.html"
+  :revision-uri "https://web.archive.org/web/20071021003901/http://www.mom.gov.sg/publish/momportal/en/press_room/press_releases/2003/20030411-ChangeOfDateForDeepavaliInYear2003.html"
+  :issued (2002 3 4)
+  :moveable ((:cny (2003 2 1) (2003 2 2))
+             (:hari-raya-haji (2003 2 12))
+             (:vesak (2003 5 15))
+             (:deepavali (2003 10 24))
+             (:hari-raya-puasa (2003 11 25)))
+  :holidays ())
+ (:year 2004
+  :authority "MOM press release, Singapore Public Holidays for the Year 2004 (11 April 2003; NAS 2003041102); no later change released (MOM press release index 2003-2004)"
+  :uri "https://web.archive.org/web/20071021003741/http://www.mom.gov.sg/publish/momportal/en/press_room/press_releases/2003/20030411-SingaporePublicHolidaysForTheYear2004.html"
+  :issued (2003 4 11)
+  :moveable ((:cny (2004 1 22) (2004 1 23))
+             (:hari-raya-haji (2004 2 1))
+             (:vesak (2004 6 2))
+             (:deepavali (2004 11 11))
+             (:hari-raya-puasa (2004 11 14)))
+  :holidays ())
+ (:year 2005
+  :authority "MOM press release, Singapore Public Holidays for the Year 2005 (16 April 2004; NAS 2004041601, https://web.archive.org/web/20160616083501/http://www.nas.gov.sg:80/archivesonline/data/pdfdoc/2004041601-MOM.pdf); Deepavali 1 November unchanged on the MOM Public Holidays page of 13 October 2005"
+  :uri "https://web.archive.org/web/20071020153621/http://www.mom.gov.sg/publish/momportal/en/press_room/press_releases/2004/20040416-SingaorePublicHolidaysForTheYear2005.html"
+  :revision-uri "https://web.archive.org/web/20051013071127/http://www.mom.gov.sg:80/PublicHolidays/"
+  :issued (2004 4 16)
+  :moveable ((:hari-raya-haji (2005 1 21))
+             (:cny (2005 2 9) (2005 2 10))
+             (:vesak (2005 5 22))
+             (:deepavali (2005 11 1))
+             (:hari-raya-puasa (2005 11 3)))
+  :holidays ())
+ (:year 2006
+  :authority "MOM press release, Singapore Public Holidays for the Year 2006 (1 April 2005): Hari Raya Haji twice, 10 January and 31 December 2006 (the Tuesday 2 January 2007 a public holiday); MOM, 2006 Public Holidays page: Deepavali 21 October confirmed by the Hindu Endowments Board; MOM, Polling Day - 6 May 2006 (27 April 2006): Saturday 6 May 2006 a public holiday (Parliamentary Elections Act s. 35), https://web.archive.org/web/20070104180355/http://www.mom.gov.sg:80/publish/momportal/en/press_room/press_releases/2006/20060427-PollingDay6May2006.html"
+  :uri "https://web.archive.org/web/20061022172508/http://www.mom.gov.sg:80/publish/momportal/en/press_room/press_releases/2005/20050401-SingaporePublicHolidaysfortheYear2006.html"
+  :revision-uri "https://web.archive.org/web/20061215054844/http://www.mom.gov.sg:80/publish/momportal/en/general/Public_holidays_2006.html"
+  :issued (2005 4 1)
+  :moveable ((:hari-raya-haji (2006 1 10) (2006 12 31))
+             (:cny (2006 1 29) (2006 1 30))
+             (:vesak (2006 5 12))
+             (:deepavali (2006 10 21))
+             (:hari-raya-puasa (2006 10 24)))
+  :holidays (((2006 5 6) "Polling Day")))
+ (:year 2007
+  :authority "MOM press release, Singapore Public Holidays 2007 (15 March 2006); MOM, 2007 Public Holidays page (and its iCalendar file): Deepavali 8 November confirmed by the Hindu Endowments Board"
+  :uri "https://web.archive.org/web/20061025062241/http://www.mom.gov.sg:80/publish/momportal/en/press_room/press_releases/2006/20060315_Singaporepublicholidays2007.html"
+  :revision-uri "https://web.archive.org/web/20071110134537/http://www.mom.gov.sg:80/publish/momportal/en/general/Public_holidays_2007.htm"
+  :issued (2006 3 15)
+  :moveable ((:cny (2007 2 18) (2007 2 19))
+             (:vesak (2007 5 31))
+             (:hari-raya-puasa (2007 10 13))
+             (:deepavali (2007 11 8))
+             (:hari-raya-haji (2007 12 20)))
+  :holidays ())
  (:year 2008
   :authority "MOM press release, Singapore Public Holidays for the Year 2008 (29 March 2007); MOM, Change of Date of Deepavali for 2008 (26 April 2008): 27 October, not 28 October"
   :uri "https://web.archive.org/web/20170519043500/http://www.mom.gov.sg:80/newsroom/press-releases/2007/singapore-public-holidays-for-the-year-2008"
