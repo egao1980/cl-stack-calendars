@@ -16,6 +16,7 @@
     ("TH-BANK" thailand-bank-holidays-calendar)
     ("KR" south-korea-holidays-calendar)
     ("MY" malaysia-holidays-calendar)
+    ("MY-KUL" kuala-lumpur-holidays-calendar)
     ("NP" nepal-holidays-calendar)
     ("BD" bangladesh-holidays-calendar)
     ("PK" pakistan-holidays-calendar)

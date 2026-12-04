@@ -1022,3 +1022,91 @@ circulars, PID releases and news, with the weekend of each era."
               (ok (getf row (if (eq key :issued) :issued-uri :published-uri))
                   (format nil "~a ~s cited" label key))
               (ok (getf row :dates-note) (format nil "~a ~s NIL with a note" label key))))))))
+
+;;; --- Singapore (#128) ------------------------------------------------------
+
+(defparameter *sg-holiday-gold* (load-holiday-gold "SG"))
+
+(deftest sg-holiday-gold-fixture-shape
+  (%check-holiday-gold-shape *sg-holiday-gold* "SG" :from 2008))
+
+(deftest sg-registered-calendar-matches-gold
+  "find-calendar \"SG\" holds the days of every MOM list 2008–2027 with the
+s. 4(2) Mondays, and the estimates of 2028–2040."
+  (let ((sg (find-calendar "SG")))
+    (%report-holiday-gold "SG" (%holiday-gold-mismatches *sg-holiday-gold* (constantly sg)))))
+
+(deftest sg-year-calendars-match-gold
+  (%report-holiday-gold "SG :year"
+                        (%holiday-gold-mismatches *sg-holiday-gold*
+                                                  (lambda (y) (singapore-holidays-calendar :year y)))))
+
+(deftest sg-issue-128-days
+  (let ((sg (find-calendar "SG")))
+    (flet ((holiday (y m d) (holiday-p sg (make-date y m d))))
+      (ok (holiday 2023 1 24) "CNY day 1 on a Sunday: s. 4(2) gives the Tuesday after CNY day 2")
+      (ok (holiday 2022 5 2) "Labour Day on a Sunday")
+      (ok (holiday 2019 10 28) "Deepavali on a Sunday")
+      (ok (holiday 2026 6 1) "Vesak on a Sunday")
+      (ok (holiday 2009 10 17) "Deepavali 2009 moved to 17 October")
+      (ng (holiday 2009 11 16) "no Deepavali replacement in November 2009")
+      (ok (holiday 2013 11 2) "Deepavali 2013 on 2 November")
+      (ng (holiday 2013 11 4))
+      (ok (holiday 2021 5 26) "Vesak 2021")
+      (ng (holiday 2023 6 3) "Vesak 2023 on 2 June (revision)")
+      (ok (holiday 2025 5 3) "Polling Day 2025")
+      (ng (holiday 2025 5 5) "Polling Day is not a Schedule day: no s. 4(2) day"))))
+
+(deftest sg-estimators-match-the-lists
+  "The CNY engine and lunar 4/15 match every MOM list 2008–2027."
+  (loop for y from 2008 to 2027
+        for moveable = (getf (sg-notice-for-year y) :moveable)
+        do (ok (= (date-rd (chinese-new-year-date y))
+                  (date-rd (first (cdr (assoc :cny moveable)))))
+               (format nil "CNY ~d" y))
+           (ok (= (date-rd (sg-vesak-estimate y))
+                  (date-rd (first (cdr (assoc :vesak moveable)))))
+               (format nil "Vesak ~d" y))))
+
+;;; --- Malaysia, Kuala Lumpur (#129) -----------------------------------------
+
+(defparameter *my-kul-holiday-gold* (load-holiday-gold "MY-KUL"))
+
+(deftest my-kul-holiday-gold-fixture-shape
+  (ok (string= "MY-KUL" (getf *my-kul-holiday-gold* :country)))
+  (ok (= 2008 (getf *my-kul-holiday-gold* :from)))
+  (ok (= 2027 (getf *my-kul-holiday-gold* :to)))
+  (ok (every (lambda (s) (getf s :uri)) (getf *my-kul-holiday-gold* :sources))))
+
+(deftest my-kul-registered-calendar-matches-gold
+  "find-calendar \"MY-KUL\" holds the federal days and the Federal Territory
+days of every JPM list 2008–2027."
+  (let ((kl (find-calendar "MY-KUL")))
+    (%report-holiday-gold "MY-KUL" (%holiday-gold-mismatches *my-kul-holiday-gold* (constantly kl)))))
+
+(deftest my-kul-year-calendars-match-gold
+  (%report-holiday-gold "MY-KUL :year"
+                        (%holiday-gold-mismatches *my-kul-holiday-gold*
+                                                  (lambda (y) (kuala-lumpur-holidays-calendar :year y)))))
+
+(deftest my-kul-issue-129-days
+  (let ((kl (find-calendar "MY-KUL")))
+    (flet ((holiday (y m d) (holiday-p kl (make-date y m d))))
+      (ok (holiday 2024 1 25) "Thaipusam 2024")
+      (ok (holiday 2024 2 1) "Hari Wilayah Persekutuan")
+      (ok (holiday 2024 3 28) "Nuzul Al-Quran 2024")
+      (ok (holiday 2024 1 1) "New Year's Day")
+      (ok (holiday 2026 2 2) "Thaipusam and FT Day on Sunday 1 February 2026: one day")
+      (ng (holiday 2026 2 3) "two holidays on one Sunday give one day")
+      (ok (holiday 2014 2 3) "P.U.(B) 471/2013")
+      (ok (holiday 2021 12 3) "P.U.(B) 618/2021")
+      (ng (holiday 2013 7 26) "no Nuzul Al-Quran before 2014")
+      (ng (holiday 2007 1 28) "no Thaipusam before 2008"))
+    (ng (holiday-p (find-calendar "MY") (make-date 2024 1 25)) "MY stays federal")))
+
+(deftest my-thaipusam-estimate-matches-most-lists
+  (let ((hits (loop for y from 2008 to 2027
+                    count (= (date-rd (my-thaipusam-estimate y))
+                             (date-rd (first (cdr (assoc :thaipusam
+                                                         (getf (my-kul-notice-for-year y) :moveable)))))))))
+    (ok (<= 17 hits) (format nil "~d of 20 listed Thaipusam dates" hits))))

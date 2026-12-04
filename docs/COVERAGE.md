@@ -91,6 +91,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | MW | normative | yes | nationwide | 2000–2040 | — | — | 2027 | estimated 2000–2012; secondary 2013; estimated 2014–2015; secondary 2016–2017; estimated 2018; secondary 2019–2020; estimated 2021–2022; secondary 2023–2024; estimated 2025; secondary 2026; provisional 2027–2040 | 11: Public Holidays Act, Chapter 18:05 (Act 11 of 1967), revised and cons… |
 | MX | normative | — | nationwide | 2000–2040 | — | — | — | — | 4: Ley Federal del Trabajo art. 74 (texto vigente, última reforma DOF 14… |
 | MY | normative | yes | nationwide | 2008–2040 | — | — | 2028 | — | 6: Holidays Act 1951 (Act 369), ss. 1(2), 2, 3, 8, 9 and First Schedule … |
+| MY-KUL | normative | — | nationwide | 2008–2027 | — | — | — | — | 13: Holidays Act 1951 (Act 369), ss. 1(2), 2, 3, 8, 9 and First Schedule … |
 | MZ | normative | — | — | — | — | — | — | — | — |
 | NE | normative | — | — | — | — | — | — | — | — |
 | NG | normative | yes | federal | 2016–2040 | 2000–2015 (secondary sources) | — | 2027 | estimated 2000–2014; secondary 2015; provisional 2027–2040 | 93: Public Holidays Decree 1979 (Decree No. 3 of 1979) |
@@ -114,7 +115,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | SA | normative | — | — | — | — | — | — | — | — |
 | SD | normative | — | — | — | — | — | — | — | — |
 | SE | normative | yes | nationwide | 2000–2040 | — | — | — | — | 2: Lag (1989:253) om allmänna helgdagar |
-| SG | normative | — | — | — | — | — | — | — | — |
+| SG | normative | — | nationwide | 2008–2040 | — | — | 2028 | — | 5: Holidays Act 1998 (Singapore), ss. 4 and 5 and the Schedule (Singapor… |
 | SI | normative | yes | nationwide | 2000–2040 | — | — | — | — | 4: Zakon o praznikih in dela prostih dnevih v Republiki Sloveniji, uradn… |
 | SK | normative | yes | nationwide | 2000–2040 | — | — | — | — | 5: Zákon č. 241/1993 Z. z. o štátnych sviatkoch, dňoch pracovného pokoja… |
 | SL | normative | — | — | — | — | — | — | — | — |
@@ -171,12 +172,14 @@ For each gold year that has an official list (not provisional, not :estimated), 
 | MG | primary | 2013–2026 | -1 d: 2, 0 d: 6 | 75% |
 | MG | secondary | 2023–2023 | -1 d: 1 | 0% |
 | MW | primary | 2013–2026 | 0 d: 3, +1 d: 3, +2 d: 1, +3 d: 1 | 38% |
+| MY-KUL | primary | 2008–2027 | -1 d: 9, 0 d: 11 | 55% |
 | MY | primary | 2008–2027 | -1 d: 9, 0 d: 11 | 55% |
 | NG | primary | 2016–2026 | -1 d: 4, 0 d: 4, +1 d: 1 | 44% |
 | NG | secondary | 2015–2015 | -1 d: 1 | 0% |
 | PH | primary | 2001–2026 | -1 d: 6, 0 d: 14, +1 d: 6 | 54% |
 | PK | primary | 2022–2026 | -1 d: 2, 0 d: 3 | 60% |
 | PK | secondary | 2004–2021 | -3 d: 1, -2 d: 2, -1 d: 4, 0 d: 9, +1 d: 2 | 50% |
+| SG | primary | 2008–2027 | -1 d: 7, 0 d: 12, +1 d: 1 | 60% |
 
 ## Exchanges
 

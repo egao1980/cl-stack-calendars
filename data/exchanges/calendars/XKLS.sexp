@@ -4,19 +4,20 @@
 ;;;; exchange list (gaps; base MY assumed). Self-contained: fixed-date rules + one notice per year with the
 ;;;; lunar holidays and Sunday-replacement days. Half-day (afternoon closed, 12:30) eves of CNY and
 ;;;; Hari Raya Puasa: 9 Sep 2010 - 31 Jan 2022; normal hours on those eves from 2024 (see XKLS-hours.md).
-;;;; Federal Territory Day (1 Feb) and Thaipusam (from 2008) are closures: Bursa follows Kuala Lumpur
-;;;; holidays, which the federal MY calendar in data/my does not hold.
+;;;; Federal Territory Day (1 Feb), Thaipusam (from 2008) and Nuzul Al-Quran (from 2014) are closures:
+;;;; Bursa follows Kuala Lumpur holidays, so the gap years use the MY-KUL calendar (federal days plus the
+;;;; Federal Territory days of the JPM tables, data/my/kul.sexp; #129).
 
 (:name "XKLS"
  :title "Bursa Malaysia (KLSE) trading days"
  :authority "Bursa Malaysia Berhad, yearly 'Bursa Malaysia Holidays' list ('The non-trading days of the Exchange are in line with the national public holidays of Malaysia'); KLSE Holidays 2001-2004"
  :authority-uri "https://www.bursamalaysia.com/about_bursa/about_us/calendar"
- :bases ((:calendar "MY" :from (2000 1 1) :to (2000 12 31)
-          :authority "ASSUMPTION: no KLSE holiday list for 2000 found (earliest holidays page snapshot 2001-12-12). Federal Territory Day 2000 comes from the rule (assumed).")
-         (:calendar "MY" :from (2010 1 1) :to (2010 12 31)
-          :authority "ASSUMPTION: no Bursa holidays page snapshot for 2010 (gap 2009-09-04 .. 2011-08-09); MY federal list 2010 plus secondary Bursa notices below")
-         (:calendar "MY" :from (2027 1 1) :to nil
-          :authority "ASSUMPTION: Bursa lists for 2027+ not yet published; Thaipusam (KL) is not in MY and is missing for these years"))
+ :bases ((:calendar "MY-KUL" :from (2000 1 1) :to (2000 12 31)
+          :authority "ASSUMPTION: no KLSE holiday list for 2000 found (earliest holidays page snapshot 2001-12-12). Kuala Lumpur holidays (federal days, Federal Territory Day) assumed.")
+         (:calendar "MY-KUL" :from (2010 1 1) :to (2010 12 31)
+          :authority "ASSUMPTION: no Bursa holidays page snapshot for 2010 (gap 2009-09-04 .. 2011-08-09); the JPM 2010 federal and WP Kuala Lumpur lists (Thaipusam 30 Jan) plus secondary Bursa notices below")
+         (:calendar "MY-KUL" :from (2027 1 1) :to nil
+          :authority "ASSUMPTION: Bursa lists for 2027+ not yet published; Kuala Lumpur holidays (the JPM 2027 table: Thaipusam 22 Jan, Nuzul Al-Quran 24 Feb; estimates after 2027)"))
  :rules ((:fixed "New Year's Day" 1 1 :from 2001 :authority "KLSE/Bursa holiday lists 2001-2026 (web.archive.org); see yearly notices")
          (:fixed "Federal Territory Day" 2 1 :from 2000 :authority "KLSE/Bursa holiday lists 2001-2025 (2000 assumed: Kuala Lumpur holiday since 1974, not in base MY) (Bursa follows Kuala Lumpur holidays); 2026 list omits it (falls on Sunday with Thaipusam)")
          (:fixed "Labour Day" 5 1 :from 2001 :authority "KLSE/Bursa holiday lists 2001-2026 ('Labour Day' / 'Workers' Day')")

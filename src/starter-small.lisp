@@ -511,18 +511,104 @@ New Year, Mid-Autumn and Christmas substitutes are rules of their own."
   (:computed "Orozo Ait" #'eid-al-fitr :from 1991 :authority "Eid al-Fitr (tabular)")
   (:computed "Kurman Ait" #'eid-al-adha :from 1991 :authority "Eid al-Adha (tabular)"))
 
+;;; Singapore: Holidays Act 1998 (Cap. 126) Schedule, s. 4(2) and s. 5, with
+;;; the MOM list of each year 2008-2027 (data/sg/holidays.sexp).
+
+(defun load-sg-lists (&optional (path (data-path "sg/holidays.sexp")))
+  "Return alist YEAR → (:authority A :uri U :issued D :moveable … :transfers …)
+from the MOM list of each year: :MOVEABLE an alist KIND → listed dates of the
+moveable Schedule days (:CNY, :VESAK, :HARI-RAYA-PUASA, :HARI-RAYA-HAJI,
+:DEEPAVALI), :TRANSFERS the other public holidays of the year (Polling Day,
+s. 5 days)."
+  (mapcar
+   (lambda (block)
+     (let ((auth (getf block :authority)))
+       (cons (getf block :year)
+             (list :authority auth
+                   :uri (getf block :uri)
+                   :issued (let ((d (getf block :issued))) (and d (apply #'make-date d)))
+                   :moveable (mapcar (lambda (entry)
+                                       (cons (car entry)
+                                             (mapcar (lambda (d) (apply #'make-date d)) (cdr entry))))
+                                     (getf block :moveable))
+                   :transfers (mapcar (lambda (e) (make-extra-day-transfer e auth))
+                                      (getf block :holidays))))))
+   (read-data-form path)))
+
+(defvar *sg-lists* nil)
+
+(defun sg-lists ()
+  (or *sg-lists* (setf *sg-lists* (load-sg-lists))))
+
+(defun sg-notice-for-year (year)
+  (cdr (assoc year (sg-lists))))
+
+(defun sg-transfers-for-year (year)
+  (transfers-touching-year (sg-lists) year))
+
+(defparameter *sg-list-years* '(2008 . 2027)
+  "The years data/sg/holidays.sexp covers: their moveable days are the MOM
+list's. No MOM list of 2000-2007 could be retrieved, so those years estimate.")
+
+(defun sg-estimated-year-p (year)
+  "True when no MOM list of data/sg covers YEAR: its moveable days (Chinese New
+Year, Vesak, the Hari Raya days, Deepavali) are estimates."
+  (not (<= (car *sg-list-years*) year (cdr *sg-list-years*))))
+
+(defun sg-provisional-year-p (year)
+  "True for a year after the last MOM list (2027): its moveable days are
+estimates and it has no Polling Day or s. 5 day."
+  (> year (cdr *sg-list-years*)))
+
+(defun sg-vesak-estimate (year)
+  "Vesak for a year with no list: the 15th day of the fourth Chinese lunar month
+(UTC+8, not the leap month). It gives every listed Vesak of 2008-2027,
+including 1 June 2015 and 2 June 2023, which follow a leap month."
+  (chinese-lunar-date year 4 15))
+
+(defun sg-moveable (year kind estimate)
+  "The dates of KIND in YEAR: the MOM list's in a listed year, else (FUNCALL
+ESTIMATE)."
+  (if (sg-estimated-year-p year)
+      (funcall estimate)
+      (cdr (assoc kind (getf (sg-notice-for-year year) :moveable)))))
+
 (define-calendar singapore-holidays-calendar (:register "SG" :constructor singapore-holidays-calendar)
-  (:fixed "New Year's Day" 1 1 :from 1965 :authority "Public holiday")
-  (:computed "Chinese New Year" #'chinese-new-year-date :from 1965
-   :authority "Lunar New Year (computed)")
+  ;; Holidays Act 1998 (Act 8 of 1998, 2020 RevEd) s. 4(1) and the Schedule;
+  ;; s. 4(2): a Schedule day on a Sunday makes the next day that is not itself
+  ;; a public holiday one too (:SG-HOLIDAYS-ACT-S-4-2). The moveable days of
+  ;; 2008-2027 are the MOM lists' (data/sg/holidays.sexp), estimates otherwise
+  ;; (SG-ESTIMATED-YEAR-P). Polling Day and s. 5 days are the list's transfers.
+  ;; https://sso.agc.gov.sg/Act/HA1998
+  (:fixed "New Year's Day" 1 1 :from 1965 :observed :sg-holidays-act-s-4-2
+   :authority "Holidays Act 1998 Schedule — New Year's Day")
+  (:computed "Chinese New Year"
+             (lambda (y) (first (sg-moveable y :cny (lambda () (list (chinese-new-year-date y))))))
+   :from 1965 :observed :sg-holidays-act-s-4-2
+   :authority "Holidays Act 1998 Schedule — Chinese New Year, 2 days; the MOM list date 2008-2027, lunar 1/1 at UTC+8 otherwise")
   (:computed "Chinese New Year Day 2"
-   (lambda (y) (let ((d (chinese-new-year-date y))) (and d (+ d 1))))
-   :from 1965 :authority "Lunar New Year")
-  (:easter "Good Friday" -2 :from 1965 :authority "Public holiday")
-  (:fixed "Labour Day" 5 1 :from 1965 :authority "Public holiday")
-  (:fixed "National Day" 8 9 :from 1965
-   :authority "Independence 9 August 1965")
-  (:fixed "Christmas Day" 12 25 :from 1965 :authority "Public holiday"))
+             (lambda (y) (second (sg-moveable y :cny (lambda () (let ((d (chinese-new-year-date y))) (list d (+ d 1)))))))
+   :from 1965 :observed :sg-holidays-act-s-4-2
+   :authority "Holidays Act 1998 Schedule — Chinese New Year, second day")
+  (:easter "Good Friday" -2 :from 1965 :authority "Holidays Act 1998 Schedule — Good Friday")
+  (:fixed "Labour Day" 5 1 :from 1965 :observed :sg-holidays-act-s-4-2
+   :authority "Holidays Act 1998 Schedule — Labour Day")
+  (:computed "Vesak Day" (lambda (y) (sg-moveable y :vesak (lambda () (list (sg-vesak-estimate y)))))
+   :from 1965 :observed :sg-holidays-act-s-4-2
+   :authority "Holidays Act 1998 Schedule — Vesak Day; the MOM list date 2008-2027 (Singapore Buddhist Federation), lunar 4/15 at UTC+8 otherwise")
+  (:fixed "National Day" 8 9 :from 1965 :observed :sg-holidays-act-s-4-2
+   :authority "Holidays Act 1998 Schedule — National Day (independence 9 August 1965)")
+  (:computed "Hari Raya Puasa" (lambda (y) (sg-moveable y :hari-raya-puasa (lambda () (eid-al-fitr y))))
+   :from 1965 :observed :sg-holidays-act-s-4-2
+   :authority "Holidays Act 1998 Schedule — Hari Raya Puasa; the MOM list date 2008-2027 (Muis), tabular estimate otherwise")
+  (:computed "Hari Raya Haji" (lambda (y) (sg-moveable y :hari-raya-haji (lambda () (eid-al-adha y))))
+   :from 1965 :observed :sg-holidays-act-s-4-2
+   :authority "Holidays Act 1998 Schedule — Hari Raya Haji; the MOM list date 2008-2027 (Muis), tabular estimate otherwise")
+  (:computed "Deepavali" (lambda (y) (sg-moveable y :deepavali (lambda () (list (my-deepavali-estimate y)))))
+   :from 1965 :observed :sg-holidays-act-s-4-2
+   :authority "Holidays Act 1998 Schedule — Deepavali; the MOM list date 2008-2027 (Hindu Endowments / Advisory Board), estimate (MY-DEEPAVALI-ESTIMATE) otherwise")
+  (:fixed "Christmas Day" 12 25 :from 1965 :observed :sg-holidays-act-s-4-2
+   :authority "Holidays Act 1998 Schedule — Christmas Day"))
 
 ;;; --- Europe (non-EU-27 in population-order) -------------------------------
 
@@ -769,13 +855,16 @@ data/kh/gazette-holidays.sexp. Without YEAR, every year in the file applies
 (defun hong-kong-holidays-calendar () (make-instance 'hong-kong-holidays-calendar))
 (defun kyrgyzstan-holidays-calendar () (make-instance 'kyrgyzstan-holidays-calendar))
 (defun singapore-holidays-calendar (&key year transfers)
-  "Singapore public holidays with the MOM gazetted Vesak/Deepavali/Hari Raya
-days of data/sg/gazette-holidays.sexp. Without YEAR, every year in the file
-applies (the registered \"SG\" calendar); with YEAR, only that year's days."
+  "Singapore public holidays (Holidays Act 1998): the Schedule days at the dates
+of the MOM list of each year 2008-2027 (data/sg/holidays.sexp), the s. 4(2)
+day after a Sunday holiday, and the year's Polling Days and s. 5 days. Without
+YEAR, every year in the file applies (the registered \"SG\" calendar); with
+YEAR, only that year's. SG-ESTIMATED-YEAR-P years estimate the moveable days;
+years after 2027 are provisional (SG-PROVISIONAL-YEAR-P)."
   (let ((tr (or transfers
                 (if year
-                    (sg-gazette-transfers-for-year year)
-                    (all-block-transfers (sg-gazette))))))
+                    (sg-transfers-for-year year)
+                    (all-block-transfers (sg-lists))))))
     (make-instance 'singapore-holidays-calendar :transfers tr)))
 (defun switzerland-holidays-calendar () (make-instance 'switzerland-holidays-calendar))
 (defun norway-holidays-calendar () (make-instance 'norway-holidays-calendar))
