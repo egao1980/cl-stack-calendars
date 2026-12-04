@@ -449,37 +449,6 @@ UTC+8, a leap month included) on or after 3 May. The listed Wesak of
         when (= 15 (nth-value 3 (lunisolar-from-fixed rd :location +beijing+)))
           return (date-from-rd rd)))
 
-(defparameter *lunar-longitude-terms*
-  '((0 0 1 0 6288774) (2 0 -1 0 1274027) (2 0 0 0 658314) (0 0 2 0 213618)
-    (0 1 0 0 -185116) (0 0 0 2 -114332) (2 0 -2 0 58793) (2 -1 -1 0 57066)
-    (2 0 1 0 53322) (2 -1 0 0 45758) (0 1 -1 0 -40923) (1 0 0 0 -34720)
-    (0 1 1 0 -30383) (2 0 0 -2 15327) (0 0 1 2 -12528) (0 0 1 -2 10980)
-    (4 0 -1 0 10675) (0 0 3 0 10034) (4 0 -2 0 8548) (2 1 -1 0 -7888)
-    (2 1 0 0 -6766) (1 0 -1 0 -5163) (1 1 0 0 4987) (2 -1 1 0 4036)
-    (2 0 2 0 3994) (4 0 0 0 3861) (2 0 -3 0 3665) (0 1 -2 0 -2689)
-    (2 0 -1 2 -2602) (2 -1 -2 0 2390) (1 0 1 0 -2348) (2 -2 0 0 2236)
-    (0 1 2 0 -2120) (0 2 0 0 -2069))
-  "The largest periodic terms of the Moon's longitude (Meeus, Astronomical
-Algorithms, 2nd ed., table 47.A): D M M' F and the coefficient in 1e-6 degrees.")
-
-(defun %lunar-longitude (moment)
-  "The Moon's geocentric tropical longitude in degrees at RD MOMENT (UT), from
-the terms of *LUNAR-LONGITUDE-TERMS*: within about 0.05 degrees, enough to
-tell which nakshatra (13 1/3 degrees) the Moon is in on most days."
-  (let* ((c (/ (cl:- moment (cl:+ (date-rd (make-date 2000 1 1)) 0.5d0)) 36525d0))
-         (l (cl:+ 218.3164477d0 (* 481267.88123421d0 c)))
-         (d (cl:+ 297.8501921d0 (* 445267.1114034d0 c)))
-         (m (cl:+ 357.5291092d0 (* 35999.0502909d0 c)))
-         (mp (cl:+ 134.9633964d0 (* 477198.8675055d0 c)))
-         (f (cl:+ 93.2720950d0 (* 483202.0175233d0 c)))
-         (e (cl:- 1 (* 0.002516d0 c)))
-         (sum 0d0))
-    (loop for (cd cm cmp cf coef) in *lunar-longitude-terms*
-          do (incf sum (* coef (expt e (abs cm))
-                          (sin (* (/ pi 180d0)
-                                  (cl:+ (* cd d) (* cm m) (* cmp mp) (* cf f)))))))
-    (mod (cl:+ l (/ sum 1d6)) 360d0)))
-
 (defun %lahiri-ayanamsa (moment)
   "Lahiri ayanamsa in degrees at RD MOMENT: 23.853 at J2000, 50.29\" a year."
   (cl:+ 23.853d0 (* (/ (cl:- moment (date-rd (make-date 2000 1 1))) 365.25d0)
@@ -498,8 +467,8 @@ in the other three (2017, 2024, 2027)."
           for rd from (date-rd (make-date year 1 1)) below (date-rd (make-date year 3 1))
           for moment = (cl:+ rd (/ 1d0 24))
           for sun = (sidereal #'solar-longitude moment)
-          for moon = (sidereal #'%lunar-longitude moment)
-          for next = (sidereal #'%lunar-longitude (cl:+ moment 1))
+          for moon = (sidereal #'lunar-longitude moment)
+          for next = (sidereal #'lunar-longitude (cl:+ moment 1))
           when (and (cl:<= 271d0 sun) (cl:< sun 300d0)
                     (or (and (cl:<= start moon) (cl:< moon end))
                         (and (cl:< moon start) (cl:<= end next) (cl:< next 180d0))))
