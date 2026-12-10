@@ -75,3 +75,14 @@ One block per year that has a published list, decree or gazette notice:
 - Test: `(define-mena-gold-tests "XF" fooland-holidays-calendar 2000 :corpus nil)` in the regional test file checks the registered calendar and every `:year` calendar against the gold, day by day (holiday and business day); it wants a gold to 2040. For sparse lists use `(define-caribbean-gold-tests "XF" fooland-holidays-calendar)` (tests/caribbean-holiday-gold-test.lisp): registration and provenance, the primary and secondary gold over their own spans (skipped when there is none), and `%spot` for statute dates. Add probes for each decree's odd days.
 - Iterating in a live image: after editing a module or a data file, `(clear-data-caches)`, `(clear-country-calendar-cache)` and `(clear-calendar-cache (find-calendar "XF"))`, or the registered instance keeps its old year models.
 - Run `cl-repo test`; the sweep (`CAL_LOGIC_SWEEP=1 cl-repo test cl-stack-calendars/logic`) picks up every registered calendar.
+
+## 5. A former state (#166)
+
+- **Code.** The ISO 3166-3 four-letter code (`CSHH`, `VDVN`). Add the old alpha-2 as an alias (`register-calendar-alias … :renamed`) only where it is no current code and named one state; never `CS`.
+- **Registry only.** `:register` + `:constructor`; no `data/countries/index.sexp` entry, so `country-calendar` and `define-caribbean-gold-tests` do not apply (see `tests/historic-states-test.lisp` helpers).
+- **Constructor.** `define-calendar … :constructor` only registers the name: define the function (`make-instance`), or use `define-proclaimed-days` when there are decree rows.
+- **Coverage gaps.** `:coverage ((1946 . 1946) (1959 . 1976))` leaves out the years no source covers; out-of-range signals there.
+- **Confidence.** Define `<code>-confidence` (the coverage table looks it up by name), even for a rule-only calendar.
+- **Same rules as another calendar.** A thin subclass with its own `:coverage` and `:weekend-days` (`BYAA` on `USSR`); an alias would answer for every year.
+- **Half days** (VDVN's Tết eve) have no mechanism: leave them out and say so.
+- **Suite year.** `%suite-year` asks the last covered year when coverage ends before 2024.

@@ -71,7 +71,9 @@ Montenegro) is no alias."
                                       ("DDDE" german-democratic-republic-holidays-calendar (1952 . 1990))
                                       ("YUCS" yugoslavia-holidays-calendar (1973 . 2003))
                                       ("CSXX" serbia-and-montenegro-holidays-calendar (2003 . 2006))
-                                      ("ANHH" netherlands-antilles-holidays-calendar (1955 . 2010)))
+                                      ("ANHH" netherlands-antilles-holidays-calendar (1955 . 2010))
+                                      ("VDVN" viet-nam-democratic-republic-holidays-calendar ((1946 . 1946) (1959 . 1976)))
+                                      ("BYAA" byelorussian-ssr-holidays-calendar (1948 . 1991)))
         do (let ((cal (find-calendar code)))
              (ok (typep cal type) code)
              (ok (eq :normative (calendar-provenance cal)))
@@ -79,7 +81,8 @@ Montenegro) is no alias."
   (ok (null (calendar-alias-target "CS")) "CS is no alias")
   (ok (equal "DDDE" (calendar-alias-target "DD")) "DD names the GDR")
   (ok (equal "YUCS" (calendar-alias-target "YU")) "YU names Yugoslavia")
-  (ok (equal "ANHH" (calendar-alias-target "AN")) "AN names the Netherlands Antilles"))
+  (ok (equal "ANHH" (calendar-alias-target "AN")) "AN names the Netherlands Antilles")
+  (ok (equal "VDVN" (calendar-alias-target "VD")) "VD names the DR Viet-Nam"))
 
 ;;; --- Czechoslovakia ------------------------------------------------------------
 
@@ -337,3 +340,65 @@ the decree rows. The 1994 ministerial notice (a partial list, Amigoe
                  "1955-12-25" "1955-12-26" "1955-12-29")
                (mapcar (lambda (h) (cl-stack-calendars::date-iso-string (holiday-observance-date h)))
                        (holidays-between cal (make-date 1955 1 1) (make-date 1955 12 31)))))))
+
+;;; --- Democratic Republic of Viet-Nam -------------------------------------------
+
+(deftest vdvn-statute-spot-dates
+  "Sắc lệnh 22c NV/CC (1946) and Nghị định 028-TTg (from 1959-02-12, via
+TT 05-LĐ/TT 1971). Lunar dates at +VIETNAM-LUNISOLAR-ZONE+."
+  (%hist-spot "VDVN"
+              '((1946 2 1 :holiday "22c: the day before Tết")
+                (1946 2 4 :holiday "22c: Tết third day")
+                (1946 4 22 :holiday "22c: Easter Monday")
+                (1946 11 1 :holiday "22c: All Saints")
+                (1946 12 30 :holiday "22c: Buddha's Enlightenment, lunar 8/12")
+                (1946 1 5 :work "Saturday a working day")
+                (1959 2 10 :holiday "Tết 1959 before 028-TTg: 22c's four days")
+                (1959 4 18 :not "Hùng Kings dropped by 028-TTg")
+                (1959 11 1 :not "All Saints dropped")
+                (1960 1 27 :not "the Tết half day is not a holiday")
+                (1960 1 28 :holiday "028-TTg: Tết lunar 1/1")
+                (1960 1 29 :holiday "028-TTg: Tết lunar 1/2")
+                (1960 1 30 :work "Tết lunar 1/3 a working day from 1960")
+                (1968 1 29 :holiday "Tết 1968 at UTC+7 (one day before the UTC+8 date)")
+                (1972 5 1 :holiday "Labour Day")
+                (1973 9 2 :holiday "National Day on a Sunday")
+                (1973 9 3 :work "no substitute (TT 05-LĐ/TT 1971 Mục II.2)")
+                (1976 12 25 :holiday "Christmas, last covered year")))
+  (ok (eq :secondary (vdvn-confidence 1946)))
+  (ok (eq :primary (vdvn-confidence 1975)))
+  (%hist-uncovered "VDVN" 1945 12 3)
+  (%hist-uncovered "VDVN" 1950 9 2)
+  (%hist-uncovered "VDVN" 1977 1 1))
+
+(deftest vdvn-earliest-year
+  (let ((cal (find-calendar "VDVN")))
+    (ok (equal '("1946-01-01" "1946-01-10" "1946-02-01" "1946-02-02" "1946-02-03" "1946-02-04"
+                 "1946-04-11" "1946-04-22" "1946-05-01" "1946-05-08" "1946-08-11" "1946-08-18"
+                 "1946-09-02" "1946-09-15" "1946-10-23" "1946-11-01" "1946-12-25" "1946-12-30")
+               (mapcar (lambda (h) (cl-stack-calendars::date-iso-string (holiday-observance-date h)))
+                       (holidays-between cal (make-date 1946 1 1) (make-date 1946 12 31)))))))
+
+;;; --- Byelorussian SSR ----------------------------------------------------------
+
+(deftest byaa-follows-ussr
+  "BYAA answers the USSR rules inside 1948-1991, with the BSSR week."
+  (let ((byaa (find-calendar "BYAA"))
+        (ussr (find-calendar "USSR")))
+    (ok (typep byaa 'ussr-holidays-calendar))
+    (loop for year in '(1948 1965 1966 1977 1980 1991)
+          do (ok (equal (mapcar (lambda (h) (cl-stack-calendars::date-iso-string (holiday-observance-date h)))
+                                (holidays-between byaa (make-date year 1 1) (make-date year 12 31)))
+                        (mapcar (lambda (h) (cl-stack-calendars::date-iso-string (holiday-observance-date h)))
+                                (holidays-between ussr (make-date year 1 1) (make-date year 12 31))))
+                 (format nil "BYAA ~d = USSR" year))))
+  (%hist-spot "BYAA"
+              '((1948 1 1 :holiday "New Year non-working from 1948 (Ukaz 23.12.1947)")
+                (1950 5 9 :not "9 May a working day 1948-1964")
+                (1950 1 7 :work "six-day week: Saturday worked (secondary)")
+                (1966 5 9 :holiday "9 May again non-working (Ukaz 26.04.1965)")
+                (1975 1 4 :free "five-day week from 1967 (secondary)")
+                (1991 3 8 :holiday "8 March")))
+  (ok (eq :secondary (byaa-confidence 1980)))
+  (%hist-uncovered "BYAA" 1947 1 1)
+  (%hist-uncovered "BYAA" 1992 1 1))

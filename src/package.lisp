@@ -600,6 +600,8 @@
    #:yugoslavia-holidays-calendar #:yucs-confidence #:yucs-provisional-year-p
    #:serbia-and-montenegro-holidays-calendar #:csxx-confidence #:csxx-provisional-year-p
    #:netherlands-antilles-holidays-calendar #:anhh-confidence #:anhh-provisional-year-p
+   #:viet-nam-democratic-republic-holidays-calendar #:vdvn-confidence #:vdvn-provisional-year-p
+   #:byelorussian-ssr-holidays-calendar #:byaa-confidence #:byaa-provisional-year-p
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p
