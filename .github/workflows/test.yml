@@ -10,3 +10,9 @@ on:
 jobs:
   test:
     uses: egao1980/cl-repository/.github/workflows/test-system.yml@main
+
+  # Shadow logic engine (#150): its own test-op, not loaded by the core's.
+  test-logic:
+    uses: egao1980/cl-repository/.github/workflows/test-system.yml@main
+    with:
+      system: cl-stack-calendars/logic
