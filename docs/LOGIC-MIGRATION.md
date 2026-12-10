@@ -162,6 +162,10 @@ Queues: `:weekday` (no weekend day, not occupied) and `:workday` (a working day:
 | `:bh-pm-circular-compensation` | Bahrain PM circulars | kept + Fri/Sat adds next free working day (`:substitute-queue`) |
 | `:aw-av-2013-art-22-2` | Aruba Arbeidsverordening 2013 art. 22(2) | Sunday → moves, `:weekday` |
 | `:pr-cp-art-387` | Puerto Rico Código Político art. 387 | kept + Sunday adds next Monday |
+| `:mu-pha-s-3-3` | Mauritius Public Holidays Act s. 3(3) (2026) | kept + Sunday adds the next day (`:observed-from` 2026-08-13) |
+| `:na-pha-1990-s-1-2` | Namibia Act 26 of 1990 s. 1(2) | kept; Sunday → the Monday only if free |
+| `:sh-cap-158-s-2-2` | Saint Helena Cap. 158 s. 2(2) | Christmas Sat/Sun → the following Tuesday (moves) |
+| `:bw-cap-03-07-s-2-1-i`, `-ii`, `-iii` | Botswana Cap. 03:07 s. 2(1) provisos | kept; Sunday → Monday if free; (ii) Monday adds Tuesday; (iii) Saturday adds Monday |
 | `:me-zakon-cl-3` | ME Zakon o državnim i drugim praznicima čl. 2-3 | kept; Sunday → `:weekday` (a Sunday first day lands on the Tuesday) |
 | `:nyse-rule-7-2` | NYSE Rule 7.2 | Sat → Friday unless the Friday ends a month (`month-start`), Sun → `:weekday` |
 | `:nearest-weekday`, `:sunday-to-monday`, `:substitute-next`, `:sunday-next`, `:sunday-monday`, `:next-weekday` (+ `:monday`), `:previous-weekday` | mechanical atoms; the data rule's `:authority` cites the exchange | as named; backward moves take the nearest earlier free weekday (`:max`) |

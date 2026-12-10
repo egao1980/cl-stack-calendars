@@ -834,6 +834,62 @@ YMD, MONTH-START."
   (rule (observed ?m ?l) :- (nominal-live ?d ?n :pr-cp-art-387) (weekday ?d 7)
         (next-day ?d ?m) (sub-label ?n ?l)))
 
+;; Africa (#166): Mauritius, Namibia, Saint Helena, Botswana.
+
+(define-rule-module :mu-pha-s-3-3
+    (:authority ("Public Holidays Act (Mauritius) s. 3(3) as replaced by the Economic and Financial Measures (Miscellaneous Provisions) Act 2026 s. 46 (in force 2026-08-13) — Where any day specified in the second column of the Third Schedule falls on a Sunday, the following day shall be observed as public holiday; the Sunday stays (First Schedule item 1: Sundays); no Saturday rule, no rule for two holidays on one day")
+     :uri ("https://mauritiusassembly.govmu.org/mauritiusassembly/wp-content/uploads/2026/08/Act1326.pdf")
+     :needs ((weekday 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :mu-pha-s-3-3))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :mu-pha-s-3-3) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :na-pha-1990-s-1-2
+    (:authority ("Public Holidays Act, 1990 (Namibia, Act 26 of 1990) s. 1(2) — When a public holiday falls on a Sunday the following Monday shall also be a public holiday, unless that Monday is a public holiday; no Saturday rule")
+     :uri ("http://web.archive.org/web/20251016005359/https://namiblii.org/akn/na/act/1990/26/eng@2004-12-17")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :na-pha-1990-s-1-2))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :na-pha-1990-s-1-2) (weekday ?d 7)
+        (next-day ?d ?m) (not (weekend-dow ?m)) (not (occupied ?m)) (sub-label ?n ?l)))
+
+(define-rule-module :sh-cap-158-s-2-2
+    (:authority ("Public Holidays Ordinance (Saint Helena, Cap. 158) s. 2(2) (Ord 5/1981, Ord 2/1988) — If Christmas Day falls on a Saturday or Sunday, the following Tuesday will be observed as a public holiday; the yearly lists print only the Tuesday (2021, 2022, 2027). Other weekend holidays move only by proclamation (s. 2(3)): data rows")
+     :uri ("https://web.archive.org/web/20231129081100/https://www.sainthelena.gov.sh/wp-content/uploads/2013/01/Public-Holidays-Ordinance.pdf")
+     :needs ((weekday 6 7) monday-near next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :sh-cap-158-s-2-2) (not (weekday ?d 6)) (not (weekday ?d 7)))
+  (rule (observed ?t ?l) :- (nominal-live ?d ?n :sh-cap-158-s-2-2) (weekday ?d 6)
+        (monday-after ?d ?m) (next-day ?m ?t) (sub-label ?n ?l))
+  (rule (observed ?t ?l) :- (nominal-live ?d ?n :sh-cap-158-s-2-2) (weekday ?d 7)
+        (monday-after ?d ?m) (next-day ?m ?t) (sub-label ?n ?l)))
+
+(define-rule-module :bw-cap-03-07-s-2-1-i
+    (:authority ("Public Holidays Act (Botswana, Cap. 03:07, consolidation in force 2006-09-15) s. 2(1) proviso (i) — when any of the said days fall on a Sunday the following Monday shall be observed as a public holiday (no further day when that Monday is a Schedule day: proviso (ii) covers those)")
+     :uri ("https://web.archive.org/web/20231103081712/http://www.ilo.org/dyn/travail/docs/1766/Public%20Holidays%20Act.pdf")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bw-cap-03-07-s-2-1-i))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :bw-cap-03-07-s-2-1-i) (weekday ?d 7)
+        (next-day ?d ?m) (not (weekend-dow ?m)) (not (occupied ?m)) (sub-label ?n ?l)))
+
+(define-rule-module :bw-cap-03-07-s-2-1-ii
+    (:authority ("Public Holidays Act (Botswana, Cap. 03:07) s. 2(1) provisos (i) and (ii) — a Sunday gives the following Monday; if 2nd January, 1st October or Boxing Day falls on a Monday, the following Tuesday shall be observed as a public holiday")
+     :uri ("https://web.archive.org/web/20231103081712/http://www.ilo.org/dyn/travail/docs/1766/Public%20Holidays%20Act.pdf")
+     :needs ((weekday 1 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bw-cap-03-07-s-2-1-ii))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :bw-cap-03-07-s-2-1-ii) (weekday ?d 7)
+        (next-day ?d ?m) (not (weekend-dow ?m)) (not (occupied ?m)) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :bw-cap-03-07-s-2-1-ii) (weekday ?d 1)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :bw-cap-03-07-s-2-1-iii
+    (:authority ("Public Holidays Act (Botswana, Cap. 03:07) s. 2(1) provisos (i) and (iii) — Botswana Day on a Sunday gives the following Monday (1 October, a Schedule day; then proviso (ii) gives the Tuesday); when Botswana Day falls on a Saturday, the next following Monday shall be observed as a public holiday (also the Monday of 1 October on a Sunday; no third day)")
+     :uri ("https://web.archive.org/web/20231103081712/http://www.ilo.org/dyn/travail/docs/1766/Public%20Holidays%20Act.pdf")
+     :needs ((weekday 6 7) next-day monday-near))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bw-cap-03-07-s-2-1-iii))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :bw-cap-03-07-s-2-1-iii) (weekday ?d 7)
+        (next-day ?d ?m) (not (weekend-dow ?m)) (not (occupied ?m)) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :bw-cap-03-07-s-2-1-iii) (weekday ?d 6)
+        (monday-after ?d ?m) (sub-label ?n ?l)))
+
 (define-rule-module :arbeidsregeling-2000-art-23-2
     (:authority ("Landsverordening Arbeidsregeling 2000 (P.B. 2000, no. 67) art. 23(2), continued as Arbeidswet 2000 BES art. 23(2) (from 10 Oct 2010) and in Sint Maarten (art. 23(3a), AB 2012, no. 19, for 1 July) — De Dag van de Arbeid wordt jaarlijks gevierd op 1 mei, tenzij die dag op een zondag valt of op die dag de verjaardag van de Koning(in) officieel wordt gevierd, in welke gevallen de Dag van de Arbeid op de eerst volgende werkdag wordt gevierd; a Saturday stays")
      :uri ("https://lokaleregelgeving.overheid.nl/CVDR10375"

@@ -568,6 +568,11 @@
    #:puerto-rico-holidays-calendar #:pr-confidence #:pr-provisional-year-p
    #:bahrain-holidays-calendar #:bh-confidence #:bh-provisional-year-p
    #:bh-islamic-estimate
+   #:mauritius-holidays-calendar #:mu-confidence #:mu-provisional-year-p
+   #:namibia-holidays-calendar #:na-confidence #:na-provisional-year-p
+   #:saint-helena-holidays-calendar #:sh-confidence #:sh-provisional-year-p #:sh-kings-birthday
+   #:gabon-holidays-calendar #:ga-confidence #:ga-provisional-year-p
+   #:botswana-holidays-calendar #:bw-confidence #:bw-provisional-year-p
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p

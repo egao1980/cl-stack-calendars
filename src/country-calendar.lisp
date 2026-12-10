@@ -213,7 +213,12 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("CW" . curacao-holidays-calendar)
     ("AW" . aruba-holidays-calendar)
     ("PR" . puerto-rico-holidays-calendar)
-    ("BH" . bahrain-holidays-calendar))
+    ("BH" . bahrain-holidays-calendar)
+    ("MU" . mauritius-holidays-calendar)
+    ("NA" . namibia-holidays-calendar)
+    ("SH" . saint-helena-holidays-calendar)
+    ("GA" . gabon-holidays-calendar)
+    ("BW" . botswana-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -339,7 +344,11 @@ Constitution Day after 2022, no Girmit or Sukuna Day, missing observed
 days; CW: Koningsdag before 2014, 31 December, no Easter or Whit Sunday; AW:
 Koningsdag before 2014, invented Flag Day substitutes; PR: the five days
 repealed by Ley 111-2014, no Good Friday; BH: one-day Eids and Ashura, no
-compensation days; #166). The corpus file stays
+compensation days; MU: All Saints every year (no Assumption in even years),
+no Hindu days before 2020, festival dates off by a day, no s. 3(3) Mondays;
+NA: no Genocide Remembrance Day or proclaimed days; SH: Queen's Birthday in
+April, government-office days as public; GA: no 17 August, Ascension or
+Easter/Whit Sunday; BW: no 1 October, missing proviso (ii) Tuesdays; #166). The corpus file stays
 as shipped; its days are no longer consulted.")
 
 (defclass normative-country-calendar (country-holiday-calendar)

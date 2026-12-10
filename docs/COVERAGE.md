@@ -36,6 +36,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | BQ | normative | yes | — | — | — | — | — | secondary 2014; secondary 2025; secondary 2031; secondary 2036 | — |
 | BR | normative | — | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 8: Lei nº 662/1949 art. 1 (redação da Lei nº 10.607/2002, DOU 2002-12-20) |
 | BS | normative | yes | — | — | — | — | — | secondary 2013–2014 | — |
+| BW | normative | yes | nationwide | 2020–2020 | — | — | — | secondary 2007–2019; secondary 2021–2040 | 3: Public Holidays Act, Cap. 03:07 (Laws of Botswana), re-enacted with a… |
 | BY | normative | — | — | — | — | — | — | — | — |
 | BZ | normative | yes | nationwide | 2020–2027 | — | — | 2028 | provisional 2028–2040 | 11: Holidays Act, Chapter 289, Laws of Belize, Revised Edition 2011 (amen… |
 | CA | normative | — | federal | 2000–2040 | — | vacanza 2020–2026 | — | — | 7: Canada Labour Code (R.S.C. 1985, c. L-2) s. 166, "general holiday" |
@@ -67,6 +68,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | FI | normative | yes | nationwide | 2005–2040 | 2000–2004 (secondary sources) | — | — | — | 4: Kirkkolaki 1054/1993, 4 luku 3 § (kirkolliset juhlapäivät) |
 | FJ | normative | yes | nationwide | 2016–2027 | — | — | — | — | 11: Employment Relations Act 2007, ss 64 and 65 (Minister declares public… |
 | FR | normative | — | — | — | — | vacanza 2020–2026 | — | — | — |
+| GA | normative | yes | nationwide | 2016–2016 | — | — | 2026 | provisional 2017–2020; provisional 2023; provisional 2025–2040 | 4: Décret n°715/PR/MTEFPRH du 02 avril 1992 modifiant la réglementation … |
 | GB | normative | — | — | — | — | govuk 2019–2028; govuk-archive 2012–2018; vacanza 2020–2026 | — | — | — |
 | GBLO | normative | — | — | — | — | — | — | — | — |
 | GD | normative | yes | nationwide | 2007–2026 | — | — | — | secondary 2027–2040 | 22: Bank Holidays Act, Cap. 25, Revised Laws of Grenada (Chapter No. 27 o… |
@@ -126,11 +128,13 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | MM | normative | — | — | — | — | — | — | — | — |
 | MS | normative | yes | nationwide | 2020–2026 | — | — | 2027 | provisional 2000–2012; provisional 2017; provisional 2027–2040 | 13: Public Holidays Act (Cap. 6.09), Act 19 of 1954, amended by S.R.O. 15… |
 | MT | normative | — | — | — | — | — | — | — | — |
+| MU | normative | yes | nationwide | 2015–2027 | — | — | — | — | 16: Public Holidays Act, Act 22 of 1968 (RL Mauritius, cap. P50) |
 | MW | normative | yes | nationwide | 2000–2040 | — | — | 2027 | estimated 2000–2012; secondary 2013; estimated 2014–2015; secondary 2016–2017; estimated 2018; secondary 2019–2020; estimated 2021–2022; secondary 2023–2024; estimated 2025; secondary 2026; provisional 2027–2040 | 11: Public Holidays Act, Chapter 18:05 (Act 11 of 1967), revised and cons… |
 | MX | normative | — | nationwide | 2000–2040 | — | — | — | — | 4: Ley Federal del Trabajo art. 74 (texto vigente, última reforma DOF 14… |
 | MY | normative | yes | nationwide | 2008–2040 | — | — | 2028 | — | 6: Holidays Act 1951 (Act 369), ss. 1(2), 2, 3, 8, 9 and First Schedule … |
 | MY-KUL | normative | — | nationwide | 2008–2027 | — | — | — | — | 13: Holidays Act 1951 (Act 369), ss. 1(2), 2, 3, 8, 9 and First Schedule … |
 | MZ | normative | — | — | — | — | — | — | — | — |
+| NA | normative | yes | — | — | — | — | — | — | — |
 | NE | normative | — | — | — | — | — | — | — | — |
 | NF | normative | yes | — | — | — | — | — | — | — |
 | NG | normative | yes | federal | 2016–2040 | 2000–2015 (secondary sources) | — | 2027 | estimated 2000–2014; secondary 2015; provisional 2027–2040 | 93: Public Holidays Decree 1979 (Decree No. 3 of 1979) |
@@ -158,6 +162,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | SD | normative | — | — | — | — | — | — | — | — |
 | SE | normative | yes | nationwide | 2000–2040 | — | — | — | — | 2: Lag (1989:253) om allmänna helgdagar |
 | SG | normative | — | nationwide | 2000–2040 | — | — | 2028 | — | 6: Holidays Act 1998 (Singapore), ss. 4 and 5 and the Schedule (Singapor… |
+| SH | normative | yes | nationwide | 2015–2027 | — | — | 2028 | secondary 2023; provisional 2028–2040 | 11: Public Holidays Ordinance (Cap. 158), Ordinance 9 of 1945, amended by… |
 | SI | normative | yes | nationwide | 2000–2040 | — | — | — | — | 4: Zakon o praznikih in dela prostih dnevih v Republiki Sloveniji, uradn… |
 | SK | normative | yes | nationwide | 2000–2040 | — | — | — | — | 5: Zákon č. 241/1993 Z. z. o štátnych sviatkoch, dňoch pracovného pokoja… |
 | SL | normative | — | — | — | — | — | — | — | — |
@@ -225,6 +230,7 @@ For each gold year that has an official list (not provisional, not :estimated), 
 | MA | primary | 2003–2026 | -1 d: 3, 0 d: 18, +1 d: 3 | 75% |
 | MG | primary | 2013–2026 | -1 d: 2, 0 d: 6 | 75% |
 | MG | secondary | 2023–2023 | -1 d: 1 | 0% |
+| MU | primary | 2015–2027 | -1 d: 1, 0 d: 9, +1 d: 3 | 69% |
 | MW | primary | 2013–2026 | 0 d: 3, +1 d: 3, +2 d: 1, +3 d: 1 | 38% |
 | MY-KUL | primary | 2008–2027 | -1 d: 9, 0 d: 11 | 55% |
 | MY | primary | 2008–2027 | -1 d: 9, 0 d: 11 | 55% |
