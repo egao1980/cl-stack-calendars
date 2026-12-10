@@ -151,6 +151,13 @@ Queues: `:weekday` (no weekend day, not occupied) and `:workday` (a working day:
 | `:iot-second-schedule-item-13` | CC, CX WA Act Second Schedule item 13 (Applied Laws Ordinances 1992) | Saturday or Sunday → moves to the following Monday (no queue) |
 | `:iot-second-schedule-items-14-15` | CC, CX Second Schedule items 14-15 | Saturday → Monday, Sunday or Monday → Tuesday (moves) |
 | `:arbeidsregeling-2000-art-23-2` | Antillean Arbeidsregeling 2000 / Arbeidswet 2000 BES art. 23(2), SX (3a) | Sunday → moves, `:weekday`; Saturday stays |
+| `:to-cap-8-11-s-2-proviso` | Tonga Public Holidays Act s. 2 proviso (Act 10 of 2010) | Tue/Wed → Monday before; Thu-Sun → Monday after (moves) |
+| `:to-cap-8-11-s-2-further-proviso` | Tonga s. 2 further proviso (Act 5 of 2013) | Sunday → Monday (moves) |
+| `:ck-pha-1999-s-3-2` | Cook Islands Public Holidays Act 1999 s. 3(2) | weekend → moves, `:substitute-queue` |
+| `:nf-ea-s-9-weekend-monday` | Norfolk Island Employment Act s. 9(a), (g) | kept + Sat/Sun adds next Monday |
+| `:nf-ea-s-9-sunday-monday` | NI Employment Act s. 9(c) | kept + Sunday adds Monday |
+| `:nf-ea-s-9-b` | NI Employment Act s. 9(b) | Sat/Sun → next Monday (moves) |
+| `:nf-ea-s-9-k-l` | NI Employment Act s. 9(k)-(l) | kept + weekend adds the day two later (27/28 Dec) |
 | `:me-zakon-cl-3` | ME Zakon o državnim i drugim praznicima čl. 2-3 | kept; Sunday → `:weekday` (a Sunday first day lands on the Tuesday) |
 | `:nyse-rule-7-2` | NYSE Rule 7.2 | Sat → Friday unless the Friday ends a month (`month-start`), Sun → `:weekday` |
 | `:nearest-weekday`, `:sunday-to-monday`, `:substitute-next`, `:sunday-next`, `:sunday-monday`, `:next-weekday` (+ `:monday`), `:previous-weekday` | mechanical atoms; the data rule's `:authority` cites the exchange | as named; backward moves take the nearest earlier free weekday (`:max`) |

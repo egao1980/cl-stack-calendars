@@ -147,3 +147,122 @@
   (ok (eq :secondary (py-confidence 2005)) "no decree found; Ley 1723/2001 allowed moves")
   (ok (eq :provisional (py-confidence 2015)) "moves known only from aggregators")
   (ok (eq :secondary (py-confidence 2026)) "one decree read, two from the press"))
+
+;;; --- French Polynesia ----------------------------------------------------------
+
+(define-caribbean-gold-tests "PF" french-polynesia-holidays-calendar)
+
+(deftest pf-statute-spot-dates
+  ;; Code du travail Lp. 3223-1; no yearly list. No weekend rule.
+  (%spot "PF" '((2011 3 5 t "Arrivée de l'Évangile")
+                (2024 6 29 t "Fête de l'Autonomie on a Saturday, no substitute")
+                (2025 11 20 t "Matari'i, LP 2025-12")
+                (2024 11 20 nil "Matari'i only from 2025-06-20")
+                (2026 6 29 nil "29 June repealed by LP 2025-12")
+                (2025 5 8 t "Fête de la Victoire 1945")
+                (2025 6 9 t "Lundi de Pentecôte")))
+  (ok (eq :secondary (pf-confidence 2011)) "the pre-code text was not read")
+  (ok (eq :primary (pf-confidence 2020)))
+  (ok (%corpus-answers-p "PF" 2010 3 5) "before 2011 the corpus answers"))
+
+;;; --- Tonga -------------------------------------------------------------------------
+
+(define-caribbean-gold-tests "TO" tonga-holidays-calendar)
+
+(deftest to-statute-spot-dates
+  (%spot "TO" '((2018 11 5 t "s. 2 proviso: Constitution Day Sunday -> next Monday (PMO 2018)")
+                (2018 11 4 nil "the day moves")
+                (2018 12 3 t "s. 2 proviso: Tupou I Day Tuesday -> the Monday before (PMO 2018)")
+                (2018 12 4 nil "the day moves")
+                (2020 6 8 t "Emancipation Day Thursday -> next Monday (PMO 2020)")
+                (2020 11 2 t "Constitution Day Wednesday -> the Monday before (PMO 2020)")
+                (2020 12 7 t "Tupou I Day Friday -> next Monday (PMO 2020)")
+                (2022 12 5 t "Tupou I Day Sunday -> Monday")
+                (2023 6 5 t "Emancipation Day Sunday -> Monday (PMO 2023)")
+                (2023 11 6 t "Constitution Day Saturday -> Monday (PMO 2023)")
+                (2021 7 5 t "further proviso: King's birthday Sunday -> Monday")
+                (2021 7 4 nil "the Sunday is not kept")
+                (2026 9 17 t "Crown Prince's birthday on a Thursday stays")
+                (2021 4 25 t "Anzac Day on a Sunday is not moved")
+                (2019 9 19 t "Cabinet day: Pōhiva state funeral (RNZ)")))
+  (ok (eq :primary (to-confidence 2020)))
+  (ok (eq :secondary (to-confidence 2024)) "Cabinet days not collected")
+  (ok (%corpus-answers-p "TO" 2012 6 4) "before 2013 the corpus answers"))
+
+;;; --- Cook Islands ------------------------------------------------------------------
+
+(define-caribbean-gold-tests "CK" cook-islands-holidays-calendar)
+
+(deftest ck-statute-spot-dates
+  ;; Public Holidays Act 1999; no yearly list exists.
+  (%spot "CK" '((2022 1 3 t "s. 3(2): New Year's Day Saturday -> Monday")
+                (2022 1 4 t "s. 3(2): 2 January Sunday -> Tuesday")
+                (2022 1 1 nil "the Saturday is not the holiday")
+                (2021 12 27 t "Christmas Saturday -> Monday")
+                (2021 12 28 t "Boxing Day Sunday -> Tuesday")
+                (2016 12 26 t "Boxing Day on a Monday")
+                (2016 12 27 t "Christmas Sunday -> the next free weekday")
+                (2021 4 25 t "Anzac Day is not moved")
+                (2021 4 26 nil "no Monday for Anzac Day")
+                (2013 7 5 t "Ra o te Ui Ariki, first Friday of July (2013 No. 4)")
+                (2011 7 1 nil "Ra o te Ui Ariki only from 2012")
+                (2023 6 5 t "King's Birthday, first Monday in June")))
+  (ok (eq :secondary (ck-confidence 2012)))
+  (ok (eq :primary (ck-confidence 2020))))
+
+;;; --- Norfolk Island ----------------------------------------------------------------
+
+(define-caribbean-gold-tests "NF" norfolk-island-holidays-calendar)
+
+(deftest nf-statute-spot-dates
+  ;; Employment Act 1988 (NI) s. 9 (from 2017); no yearly list.
+  (%spot "NF" '((2017 1 1 t "s. 9(a): New Year's Day is kept")
+                (2017 1 2 t "s. 9(a): and the next Monday")
+                (2020 1 27 t "s. 9(b): Australia Day Sunday -> Monday")
+                (2020 1 26 nil "s. 9(b): 'or' - the day moves")
+                (2022 3 7 t "s. 9(c): Foundation Day Sunday adds Monday")
+                (2019 6 10 t "s. 9(g): Bounty Day Saturday adds Monday")
+                (2019 6 17 t "s. 9(h): Sovereign's Birthday after the Bounty Day Monday")
+                (2025 6 16 t "s. 9(h): the first Monday after the second Saturday")
+                (2025 6 9 t "s. 9(g): Bounty Day Sunday adds Monday 9 June")
+                (2025 6 23 nil "not the fourth Monday")
+                (2021 12 27 t "s. 9(k): Christmas Saturday -> 27 December")
+                (2021 12 28 t "s. 9(l): Boxing Day Sunday -> 28 December")
+                (2017 10 9 t "Show Day, second Monday in October")
+                (2022 9 22 t "s. 9A: National Day of Mourning")))
+  (ok (%corpus-answers-p "NF" 2016 6 13) "before 2017 the corpus answers"))
+
+;;; --- American Samoa ----------------------------------------------------------------
+
+(define-caribbean-gold-tests "AS" american-samoa-holidays-calendar)
+
+(deftest as-statute-spot-dates
+  ;; A.S.C.A. § 1.0501, § 7.1205(b); no yearly list.
+  (%spot "AS" '((2022 7 16 t "Manu'a Islands Cession Day on a Saturday: no rule")
+                (2022 7 15 nil "not a federal day: no Friday")
+                (2021 7 5 t "§ 7.1205(b): Independence Day Sunday -> Monday")
+                (2020 7 3 t "§ 7.1205(b): Independence Day Saturday -> Friday")
+                (2025 4 16 t "Flag Day 125th anniversary (Talanei)")
+                (2025 4 18 t "Good Friday")
+                (2024 1 15 nil "MLK Day: federal only")
+                (2024 10 14 nil "Columbus Day: federal only")))
+  (ok (eq :secondary (as-confidence 2025))))
+
+;;; --- Suriname ----------------------------------------------------------------------
+
+(define-caribbean-gold-tests "SR" suriname-holidays-calendar)
+
+(deftest sr-statute-spot-dates
+  ;; Besluit Vrije Dagen 1971 as amended; the yearly dates of the religious
+  ;; days were not found.
+  (%spot "SR" '((2012 2 25 t "S.B. 2012 no. 21: Dag van Bevrijding en Vernieuwing")
+                (2011 2 25 nil "not before S.B. 2012 no. 21")
+                (2021 2 25 nil "removed by S.B. 2021 no. 27")
+                (2007 8 9 t "S.B. 2007 no. 98: Dag der Inheemsen")
+                (2011 10 10 nil "Dag der Marrons only from 2012")
+                (2012 10 10 t "Dag der Marrons")
+                (2021 2 12 nil "Chinese New Year only from 2022")
+                (2022 2 1 t "Chinese New Year ESTIMATE")))
+  (ok (sr-provisional-year-p 2026) "religious days are estimates")
+  (ok (eq :provisional (sr-confidence 2015)))
+  (ok (%corpus-answers-p "SR" 2006 11 25) "before 2007 the corpus answers"))

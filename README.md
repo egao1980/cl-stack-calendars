@@ -410,6 +410,10 @@ What changed in 0.62.0 (#166, small European states, part 3):
 
 - **XK, MD, AL, VA, IM** answer from rule calendars: XK from 2009, MD from 2004, AL from 2019, VA from 2000, IM from 2013. XK and AL weekend rules chain to the next working days; Bajram dates from the yearly lists, tabular estimates elsewhere (`:provisional`). MD, VA and IM are `:secondary` (transfers not collected, no official list, the Act unread). BA stays on the corpus (entity model, #199).
 
+What changed in 0.64.0 (#166, Pacific and Dutch Caribbean, part 2):
+
+- **PF, TO, CK, NF, AS, SR** answer from rule calendars: PF from 2011, TO from 2013, CK and AS from 2000, NF from 2017, SR from 2007. Seven new observance modules (Tonga s. 2 provisos, Cook Islands s. 3(2), Norfolk Island s. 9). TO gold 2021 and 2026, 0 differences; the others have spot tests. SR religious days are estimates (`:provisional`). Earlier years stay on the corpus.
+
 What changed in 0.63.0 (#166, Pacific and Dutch Caribbean, part 1):
 
 - **CC, CX, SX, BQ, PY, GU** answer from rule calendars: CC and CX from 2007, SX from 2014, BQ from 2010, PY from 2000, GU from 2003. CC and CX days from the Administrator's notices (gold 2025, 2016 and 2026, 0 differences), estimates in years with no notice (`:provisional`). SX Carnival Day from the schedules (gold 2014-2024, 0 differences). PY decree moves as rows; years with moves known only from aggregators are `:provisional`. Earlier years stay on the corpus.

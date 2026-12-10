@@ -19,6 +19,8 @@
 ;;;;                                    or decree day (every rule that steps a
 ;;;;                                    day steps from one of those)
 ;;;;   (ymd D Y M DOM)                  nominal dates only
+;;;;   (monday-before D M), (monday-after D M)  nominal dates only: the Monday
+;;;;                                    on or before D, the Monday after D
 ;;;;   (month-start D)                  the first day of each month
 ;;;;   (working-override D)             decree working day (CALENDAR-WORKING-DAYS)
 ;;;;   (suppressed D)                   proclamation removed D (SUPPRESSED-DATES)
@@ -730,6 +732,75 @@ YMD, MONTH-START."
         (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
   (rule (observed ?m ?l) :- (nominal-live ?d ?n :iot-second-schedule-items-14-15) (weekday ?d 1)
         (next-day ?d ?m) (sub-label ?n ?l)))
+
+;; --- Tonga, French Polynesia, Cook Islands, Norfolk Island, American Samoa, Suriname (#166) ---
+
+(define-rule-module :to-cap-8-11-s-2-proviso
+    (:authority ("Public Holidays Act (Cap. 8.11) s. 2 proviso, as replaced by Act 10 of 2010 (in force 2010-05-21) — when any public holiday specified, except Christmas Day, the day immediately succeeding Christmas Day, New Years Day, Good Friday, Easter Monday, ANZAC Day, Birthday of the reigning Sovereign and Birthday of the Heir to the Crown, falls upon a Thursday, Friday, Saturday or Sunday, that public holiday shall be celebrated on the next following Monday; and if it falls on a Tuesday or Wednesday, … on the Monday before the actual public holiday")
+     :uri ("http://web.archive.org/web/20240531232255/https://ago.gov.to/cms/images/LEGISLATION/PRINCIPAL/1919/1919-0008/PublicHolidaysAct_3.pdf")
+     :needs ((weekday 1 2 3) monday-near))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :to-cap-8-11-s-2-proviso) (weekday ?d 1))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :to-cap-8-11-s-2-proviso) (weekday ?d 2)
+        (monday-before ?d ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :to-cap-8-11-s-2-proviso) (weekday ?d 3)
+        (monday-before ?d ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :to-cap-8-11-s-2-proviso)
+        (not (weekday ?d 1)) (not (weekday ?d 2)) (not (weekday ?d 3))
+        (monday-after ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :to-cap-8-11-s-2-further-proviso
+    (:authority ("Public Holidays Act (Cap. 8.11) s. 2 further proviso, inserted by Act 5 of 2013 (in force 2013-06-28) — the Birthday of the reigning Sovereign of Tonga and the Birthday of the Heir to the Crown of Tonga shall be celebrated on the day it falls, unless it falls on a Sunday in which case it would be celebrated on the next following Monday")
+     :uri ("http://web.archive.org/web/20240531232255/https://ago.gov.to/cms/images/LEGISLATION/PRINCIPAL/1919/1919-0008/PublicHolidaysAct_3.pdf"
+           "http://web.archive.org/web/20250128143333/http://www.paclii.org/to/legis/num_act/pha2013243/")
+     :needs ((weekday 7) monday-near))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :to-cap-8-11-s-2-further-proviso) (not (weekday ?d 7)))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :to-cap-8-11-s-2-further-proviso) (weekday ?d 7)
+        (monday-after ?d ?m) (sub-label ?n ?l)))
+
+;; Cook Islands, Norfolk Island.
+
+(define-rule-module :ck-pha-1999-s-3-2
+    (:authority ("Public Holidays Act 1999 (Cook Islands) s. 3(2) — where a public holiday (other than a Sunday and ANZAC Day) falls on a Saturday or a Sunday, the holiday shall be observed on the following Monday; Christmas Day and Boxing Day, New Year's Day and the day following it on a Saturday and Sunday are observed on the next Monday and Tuesday")
+     :uri ("http://web.archive.org/web/20250129183702/http://www.paclii.org/ck/legis/num_act/pha1999163/"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ck-pha-1999-s-3-2) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :ck-pha-1999-s-3-2) (weekend-dow ?d)))
+
+(define-rule-module :nf-ea-s-9-weekend-monday
+    (:authority ("Employment Act 1988 (NI) s. 9(a), (g) as substituted by F2016L01949 (from 2017) — New Year's Day, Bounty Day: the day and, if that day is a Saturday or Sunday, the next Monday")
+     :uri ("https://www.legislation.gov.au/C2015Q00125/2022-09-20/text")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :nf-ea-s-9-weekend-monday))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :nf-ea-s-9-weekend-monday) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :nf-ea-s-9-weekend-monday) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :nf-ea-s-9-sunday-monday
+    (:authority ("Employment Act 1988 (NI) s. 9(c) as substituted by F2016L01949 — Foundation Day: 6 March and, if that day is a Sunday, the next Monday")
+     :uri ("https://www.legislation.gov.au/C2015Q00125/2022-09-20/text")
+     :needs ((weekday 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :nf-ea-s-9-sunday-monday))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :nf-ea-s-9-sunday-monday) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :nf-ea-s-9-b
+    (:authority ("Employment Act 1988 (NI) s. 9(b) as substituted by F2016L01949 — Australia Day: 26 January, or, if that day is a Saturday or Sunday, the next Monday")
+     :uri ("https://www.legislation.gov.au/C2015Q00125/2022-09-20/text")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :nf-ea-s-9-b) (not (weekday ?d 6)) (not (weekday ?d 7)))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :nf-ea-s-9-b) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :nf-ea-s-9-b) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :nf-ea-s-9-k-l
+    (:authority ("Employment Act 1988 (NI) s. 9(k)-(l) as substituted by F2016L01949 (from 2016) — Christmas Day: 25 December and, if that day is a Saturday or Sunday, 27 December; Boxing Day: 26 December and, if that day is a Saturday or Sunday, 28 December")
+     :uri ("https://www.legislation.gov.au/C2015Q00125/2022-09-20/text")
+     :needs ((weekday 6 7) next-day))
+  ;; 27 and 28 December are two days after the 25th and 26th.
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :nf-ea-s-9-k-l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :nf-ea-s-9-k-l) (weekend-dow ?d)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l)))
 
 (define-rule-module :arbeidsregeling-2000-art-23-2
     (:authority ("Landsverordening Arbeidsregeling 2000 (P.B. 2000, no. 67) art. 23(2), continued as Arbeidswet 2000 BES art. 23(2) (from 10 Oct 2010) and in Sint Maarten (art. 23(3a), AB 2012, no. 19, for 1 July) — De Dag van de Arbeid wordt jaarlijks gevierd op 1 mei, tenzij die dag op een zondag valt of op die dag de verjaardag van de Koning(in) officieel wordt gevierd, in welke gevallen de Dag van de Arbeid op de eerst volgende werkdag wordt gevierd; a Saturday stays")

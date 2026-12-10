@@ -552,6 +552,13 @@
    #:sx-carnival-day-estimate #:nl-kb-queens-day #:nl-kb-kings-day
    #:bonaire-sint-eustatius-saba-holidays-calendar #:bq-confidence #:bq-provisional-year-p
    #:paraguay-holidays-calendar #:py-confidence #:py-provisional-year-p
+   #:french-polynesia-holidays-calendar #:pf-confidence #:pf-provisional-year-p
+   #:tonga-holidays-calendar #:to-confidence #:to-provisional-year-p
+   #:cook-islands-holidays-calendar #:ck-confidence #:ck-provisional-year-p
+   #:norfolk-island-holidays-calendar #:nf-confidence #:nf-provisional-year-p
+   #:nf-sovereigns-birthday
+   #:american-samoa-holidays-calendar #:as-confidence #:as-provisional-year-p
+   #:suriname-holidays-calendar #:sr-confidence #:sr-provisional-year-p
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p

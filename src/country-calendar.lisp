@@ -201,7 +201,13 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("SX" . sint-maarten-holidays-calendar)
     ("BQ" . bonaire-sint-eustatius-saba-holidays-calendar)
     ("PY" . paraguay-holidays-calendar)
-    ("GU" . guam-holidays-calendar))
+    ("GU" . guam-holidays-calendar)
+    ("PF" . french-polynesia-holidays-calendar)
+    ("TO" . tonga-holidays-calendar)
+    ("CK" . cook-islands-holidays-calendar)
+    ("NF" . norfolk-island-holidays-calendar)
+    ("AS" . american-samoa-holidays-calendar)
+    ("SR" . suriname-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -316,7 +322,12 @@ Emancipation Day before 2012, 9 October as Constitution Day, King's Day
 before 2014, no Kingdom Day 2008-2014; BQ: King's Day before 2014, 15
 December, no Easter or Whit Sunday; PY: 14 May before 2011, no decree moves,
 no 20 June; GU: Columbus Day and Juneteenth, MLK Day 2003-2008, Heritage Day
-before 2015, substitutes in 2003-2004; #166). The corpus file stays
+before 2015, substitutes in 2003-2004; PF: 29 June and no Matari'i in 2025;
+TO: royal birthdays and Constitution / Tupou I Day without the s. 2 moves,
+doubled Tupou I Days; CK: Ra o te Ui Ariki before 2012, kept weekend days;
+NF: substitutes and Sovereign's Birthday as computed before 2017; AS: no Good
+Friday or Manu'a Cession Day; SR: 25 February, Chinese New Year, Eid al-Adha,
+Maroons and Indigenous Day outside their eras, no Holi before 2015; #166). The corpus file stays
 as shipped; its days are no longer consulted.")
 
 (defclass normative-country-calendar (country-holiday-calendar)
