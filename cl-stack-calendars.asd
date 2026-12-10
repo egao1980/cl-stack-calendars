@@ -1,5 +1,5 @@
 (defsystem "cl-stack-calendars"
-  :version "0.51.2"
+  :version "0.52.0"
   :description "Holiday and trading calendars for cl-stack (business days, sessions, versioned as-of)"
   :author "Nikolai Matiushev"
   :license "MIT"
@@ -86,6 +86,36 @@
                (:file "exchange-engine-test")
                (:file "cme-calendar-test")
                (:file "data-root-test"))
+  :perform (test-op (o c)
+                    (unless (symbol-call :rove :run c)
+                      (error "tests failed for ~A" (component-name c)))))
+
+;;; Shadow engine (docs/LOGIC-MIGRATION.md, #150): observance precedence as
+;;; stratified Datalog on the cl-stack logic family. The primary system does
+;;; not load it; released behaviour is unchanged.
+(defsystem "cl-stack-calendars/logic"
+  :description "Shadow engine: holiday observance and precedence as logic-protocol rules (Datalog backend)"
+  :author "Nikolai Matiushev"
+  :license "MIT"
+  :depends-on ("cl-stack-calendars"
+               (:version "logic-protocol" "0.6.0")
+               (:version "logic-backend-datalog" "0.6.0")
+               (:version "atomic-protocol" "0.1.1"))
+  :pathname "src/logic"
+  :serial t
+  :components ((:file "package")
+               (:file "rules")
+               (:file "facts")
+               (:file "engine"))
+  :in-order-to ((test-op (test-op "cl-stack-calendars/logic/tests"))))
+
+(defsystem "cl-stack-calendars/logic/tests"
+  :description "Shadow engine vs the current engine (USFED, GBLO, JP, RU + decrees), RU production-calendar gold, proofs; CAL_LOGIC_SWEEP=1 for every calendar"
+  :depends-on ("cl-stack-calendars/logic" "rove")
+  :pathname "tests/logic"
+  :serial t
+  :components ((:file "package")
+               (:file "comparison-test"))
   :perform (test-op (o c)
                     (unless (symbol-call :rove :run c)
                       (error "tests failed for ~A" (component-name c)))))

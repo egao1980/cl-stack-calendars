@@ -342,6 +342,15 @@ A CME Globex holiday is a full closure (New Year's Day, Good Friday in most year
 
 `$CL_STACK_CALENDARS_DATA` is the default when `*data-root*` is unset. Switching the root is process-wide (see Caching and threads). `*countries-data-directory*` / `*exchanges-data-directory*` still override those subtrees.
 
+## Shadow logic engine (`cl-stack-calendars/logic`)
+
+A second system expresses observance and precedence as Datalog rule modules that cite their statutes (logic-protocol + logic-backend-datalog). The primary system does not load it, and its dependencies are not the primary system's. It covers US in-lieu, UK substitutes, JP 第3条 and RU ст. 112 so far, and it is compared against the engine day by day. Plan, results and the list of what is still to port: [docs/LOGIC-MIGRATION.md](docs/LOGIC-MIGRATION.md) (#150).
+
+```sh
+cl-repo test cl-stack-calendars/logic                    # ~10 s
+CAL_LOGIC_SWEEP=1 cl-repo test cl-stack-calendars/logic  # + every calendar 1990–2050 (~2 min)
+```
+
 ## License
 
 MIT
