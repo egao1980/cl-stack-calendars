@@ -381,6 +381,12 @@ What changed in 0.56.0 (#150 phase 5):
 - **`*calendar-engine*`** accepts only `:logic`. `:legacy` signals `calendar-engine-removed` (a `calendar-error`, `continue` answers with the logic engine); 0.55.x is the last release with the old engine. The variable goes in 0.57.0.
 - `cl-stack-calendars/legacy-tests` is gone. `:observance-pass` names a whole-year pass's rule modules (the Lisp pass functions are gone).
 
+What changed in 0.57.0 (#166, Commonwealth Caribbean, part 1):
+
+- **TT, BB, BS, GD, KN, MS** answer from statute rule calendars (`find-calendar`, and `country-calendar` defers to them): each Act's Schedule by era, its weekend and collision rule as a rule module citing the section, and the proclaimed days in `data/<cc>/proclaimed.sexp`. Gold from the official lists (BB, GD, KN, MS); statute spot tests where no list was found (TT, BS). docs/AUTHORITIES.md has the sources and the conflicts.
+- **`:appointed` rows** in a proclaimed-days file give the date of a statute day the Act leaves to a notice (TT Divali, KN Carnival Day); the rule reads them with `appointed-dates`, so the statute's Sunday rule applies. `unless-appointed` keeps an estimate for the other years.
+- `define-calendar … :coverage (FROM . TO)`; `define-proclaimed-days … :years` (the confidence of years with no block).
+
 ```sh
 cl-repo test                                             # primary suite
 CAL_LOGIC_SWEEP=1 cl-repo test                           # + date-list kinds, every corpus code and exchange

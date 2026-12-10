@@ -350,6 +350,93 @@ YMD, MONTH-START."
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :mw-cap-18-05-s-4) (not (weekend-dow ?d)))
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :mw-cap-18-05-s-4) (weekend-dow ?d)))
 
+;;; --- Commonwealth Caribbean (#166): each statute's own words ---------------
+
+(define-rule-module :tt-chap-19-05-s-3-2
+    (:authority ("Public Holidays and Festivals Act (Trinidad and Tobago) Chap. 19:05 s. 3(2) [45 of 1979] — where a public holiday falls on a Sunday or where two public holidays fall on the same day, the next following day that (apart from this subsection) is not a public holiday shall be a public holiday")
+     :uri ("https://laws.gov.tt/ttdll-web2/revision/download/78757?type=act")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :tt-chap-19-05-s-3-2))
+  (rule (arrive :tt-next-day ?d ?n) :- (nominal-live ?d ?n :tt-chap-19-05-s-3-2) (weekday ?d 7))
+  ;; Two on one day: the one later in name order takes the next day.
+  (rule (arrive :tt-next-day ?d ?n) :- (nominal-live ?d ?n :tt-chap-19-05-s-3-2)
+        (nominal-live ?d ?m ?p) (< ?m ?n))
+  ;; "the next following day … not a public holiday": a Saturday counts, a
+  ;; Sunday (a common-law holiday, Schedule note) does not.
+  (rule (free :tt-next-day ?d) :- (sub-used :tt-next-day) (day ?d) (not (weekday ?d 7))
+        (not (occupied ?d))))
+
+(define-rule-module :bb-cap-352-proviso-a
+    (:authority ("Public Holidays Act (Barbados) Cap. 352, First Schedule — 1 January, 21 January, 28 April, 1 May, 30 November and 26 December are public holidays 'if a week day'; proviso (a): where any of them falls on a Sunday, the next following Monday shall be a public holiday")
+     :uri ("https://www.barbadoslawcourts.gov.bb/assets/content/pdfs/statutes/PublicHolidaysCAP352.pdf")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bb-cap-352-proviso-a) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :bb-cap-352-proviso-a) (weekday ?d 7)))
+
+(define-rule-module :bb-cap-352-proviso-b
+    (:authority ("Public Holidays Act (Barbados) Cap. 352, First Schedule — 1 August (Emancipation Day) 'if a week day'; proviso (b): where 1 August falls on a Sunday or a Monday, the next following Tuesday shall be a public holiday")
+     :uri ("https://www.barbadoslawcourts.gov.bb/assets/content/pdfs/statutes/PublicHolidaysCAP352.pdf")
+     :needs ((weekday 1 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bb-cap-352-proviso-b) (not (weekday ?d 7)))
+  ;; Sunday: Monday is Kadooment Day, so the next free weekday is the Tuesday.
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :bb-cap-352-proviso-b) (weekday ?d 7))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :bb-cap-352-proviso-b) (weekday ?d 1)))
+
+(define-rule-module :bb-cap-352-proviso-c
+    (:authority ("Public Holidays Act (Barbados) Cap. 352, First Schedule — Christmas Day; proviso (c): where 25 December falls on a Sunday, the next following Tuesday shall be a public holiday")
+     :uri ("https://www.barbadoslawcourts.gov.bb/assets/content/pdfs/statutes/PublicHolidaysCAP352.pdf")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bb-cap-352-proviso-c))
+  ;; Monday 26 December is Boxing Day, so the next free weekday is the Tuesday.
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :bb-cap-352-proviso-c) (weekday ?d 7)))
+
+(define-rule-module :bs-ch-36-s-3
+    (:authority ("Public Holidays Act (The Bahamas) Ch. 36 s. 3 proviso (46 of 1962 s. 2) — when any public holiday shall fall on a Sunday the following day shall be observed and kept as a public holiday; no further day when that day is already one (the Act is silent on Christmas on a Sunday)")
+     :uri ("http://laws.bahamas.gov.bs/cms/images/LEGISLATION/PRINCIPAL/1938/1938-0015/1938-0015_2.pdf")
+     :needs ((weekday 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bs-ch-36-s-3))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :bs-ch-36-s-3) (weekday ?d 7)
+        (next-day ?d ?m) (not (occupied ?m)) (sub-label ?n ?l)))
+
+(define-rule-module :gd-cap-25-schedule
+    (:authority ("Bank Holidays Act (Grenada) Cap. 25, Schedule, closing note — when any of the above days falls on a Sunday, the Monday immediately next following shall be a Bank Holiday; s. 6 — bank holidays are public holidays in all public offices; no further day when that Monday is already one (Christmas on a Sunday: 27 December only by s. 7 proclamation)")
+     :uri ("https://grenadaparliament.gd/wp-content/uploads/2021/08/Cap25-BANK-HOLIDAYS-ACT.pdf")
+     :needs ((weekday 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :gd-cap-25-schedule))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :gd-cap-25-schedule) (weekday ?d 7)
+        (next-day ?d ?m) (not (occupied ?m)) (sub-label ?n ?l)))
+
+(define-rule-module :kn-cap-23-23-schedule
+    (:authority ("Public Holidays Act (St. Christopher and Nevis) Cap. 23.23, Schedule — if any of the above-mentioned days fall on a Sunday the next following Monday shall be a public holiday (the Government lists name only the Monday: 2021-09-20, 2027-09-20)")
+     :uri ("https://lawcommission.gov.kn/wp-content/documents/Revised-Acts-of-St-Kitts-and-Nevis/Revised-Acts-of-St-Kitts-and-Nevis-2009/Ch-23_23-Public-Holidays-Act.pdf")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :kn-cap-23-23-schedule) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :kn-cap-23-23-schedule) (weekday ?d 7)))
+
+(define-rule-module :kn-cap-23-23-boxing-day
+    (:authority ("Public Holidays Act (St. Christopher and Nevis) Cap. 23.23, Schedule — Boxing Day, that is the day after Christmas Day, but if Christmas Day falls on a Saturday, then the next following Monday shall be a public holiday, and if Christmas Day falls on a Sunday, then the next following Monday and Tuesday shall be public holidays")
+     :uri ("https://lawcommission.gov.kn/wp-content/documents/Revised-Acts-of-St-Kitts-and-Nevis/Revised-Acts-of-St-Kitts-and-Nevis-2009/Ch-23_23-Public-Holidays-Act.pdf")
+     :needs ((weekday 7)))
+  ;; Boxing Day on a Sunday (Christmas on a Saturday) moves to the Monday.
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :kn-cap-23-23-boxing-day) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :kn-cap-23-23-boxing-day) (weekday ?d 7))
+  ;; Christmas on a Sunday: Monday is Boxing Day, the Tuesday is added.
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :kn-cap-23-23-christmas))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :kn-cap-23-23-christmas) (weekday ?d 7)))
+
+(define-rule-module :ms-public-holidays-schedule
+    (:authority ("Public Holidays Act (Montserrat) Cap. 6.09, Schedule NOTE (Act 14 of 1999) — if any public holiday falls on a Saturday or Sunday the next following Monday shall be a public holiday; on a Saturday and the next Sunday, the next Monday and Tuesday; two on the same day, the next following day other than a Saturday or Sunday"
+                 "Cap. 6.09 Schedule paras 3-6 (Act 3 of 2017, from 8 May 2017) — as before, and a weekend holiday followed by a Monday holiday gives the Tuesday"
+                 "Public Holidays Act 2024 (Act 13 of 2024) s. 9 — if a public holiday coincides with another or falls on a Saturday or Sunday, the next succeeding day that is not a public holiday or a Saturday or Sunday shall be kept as a public holiday")
+     :uri ("https://web.archive.org/web/20160815182016/http://agc.gov.ms/wp-content/uploads/2011/10/Public-Holidays-Act1.pdf"
+           "https://parliament.ms/wp-content/uploads/2022/03/6.09-Public-Holidays-Act.pdf"
+           "https://parliament.ms/wp-content/uploads/2026/05/Act-No.-13-of-2024-Public-Holidays-Act-2024-For-Assent-01.05.2024.pdf"))
+  ;; The official lists name only the weekday kept (2022-01-03, 2024-03-18).
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ms-public-holidays-schedule) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :ms-public-holidays-schedule) (weekend-dow ?d))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :ms-public-holidays-schedule)
+        (not (weekend-dow ?d)) (nominal-live ?d ?m ?p) (< ?m ?n)))
+
 (define-rule-module :next-weekday
     (:authority "Mechanical atoms :NEXT-WEEKDAY / :MONDAY: a weekend holiday moves to the next free weekday")
   (rule (observed ?d ?n) :- (nominal-live ?d ?n ?p) (next-weekday-policy ?p) (not (weekend-dow ?d)))

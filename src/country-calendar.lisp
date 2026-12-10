@@ -162,7 +162,13 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("LV" . latvia-holidays-calendar)
     ("LT" . lithuania-holidays-calendar)
     ("SE" . sweden-holidays-calendar)
-    ("FI" . finland-holidays-calendar))
+    ("FI" . finland-holidays-calendar)
+    ("TT" . trinidad-and-tobago-holidays-calendar)
+    ("BB" . barbados-holidays-calendar)
+    ("BS" . bahamas-holidays-calendar)
+    ("GD" . grenada-holidays-calendar)
+    ("KN" . saint-kitts-and-nevis-holidays-calendar)
+    ("MS" . montserrat-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -222,8 +228,19 @@ moves (2024-05-01 kept); CY: Clean Monday on the Tuesday and Pentecost Sunday
 for Whit Monday; #22. EE: jõululaupäev before 2005; LV: 24 December before
 2007 and 4 May before 2002, no Cabinet transfers; LT: Joninės before 2003;
 #21. SE: no annandag pingst 2000-2004, the eves as :bank days; FI:
-uudenvuodenaatto (:bank), no pääsiäislauantai; #20). The corpus file stays as
-shipped; its days are no longer consulted.")
+uudenvuodenaatto (:bank), no pääsiäislauantai; #20. TT: Easter Sunday for
+Easter Monday, no Divali 2000-2011, no s. 3(2) days (2024-05-31, 2025-04-01),
+Eid off the Notifications (2023-04-21 for 04-22), no 2012-08-13 or 2017-10-13;
+BB: Whit Sunday, no Sunday-to-Monday days (2018-01-22, 2024-04-29) and no
+Emancipation Tuesday (2021-08-03); BS: Majority Rule Day before 2014, 12
+October after 2012, Saturday substitutes (2021-07-12), no 2021-12-27; GD: no
+Sunday substitutes (2017-01-02), no 27 December proclamations, Emancipation
+Day on the first Monday from 2025, Carnival 2020-2021 kept, no National
+Heroes' Day; KN: no 3 January Carnival Day (2017, 2023), Culturama on 1 August
+in some years, no Christmas Saturday/Sunday days (2021-12-27); MS: Emancipation
+Day on 1 August, Festival Day before 2017, the Sovereign's birthday off the
+proclamations, no Day of Prayer, no one-off days; #166). The corpus file stays
+as shipped; its days are no longer consulted.")
 
 (defclass normative-country-calendar (country-holiday-calendar)
   ((normative :initarg :normative :reader country-calendar-normative
