@@ -2,9 +2,10 @@
 
 ;;;; Date-list kinds on the logic engine (#150): corpus country calendars,
 ;;;; data calendars and exchange calendars answer from logic year models.
-;;;; Their old Lisp lookups stay behind *CALENDAR-ENGINE* :LEGACY for 0.55.x;
-;;;; here both must agree. Also EXPLAIN-HOLIDAY for listed days, aliases for
-;;;; renamed states and the proclaimed-days loader for new countries.
+;;;; The oracle is the lookup they used before 0.55.0 (the corpus or data
+;;;; table read directly, the exchange precedence in Lisp), kept here when
+;;;; 0.56.0 removed it from the library. Also EXPLAIN-HOLIDAY for listed days,
+;;;; aliases for renamed states and the proclaimed-days loader.
 
 (defun %day-answers (calendar date)
   "HOLIDAY-P (values), BUSINESS-DAY-P, WEEKEND-DAY-P and HOLIDAY-INFO of DATE,
@@ -23,16 +24,90 @@
               (holidays-between calendar (make-date y0 1 1) (make-date y1 12 31)))
     (calendar-out-of-range () :oor)))
 
+;;; --- the oracle: the pre-0.55 lookups ------------------------------------------
+
+(defun %old-join (entries)
+  (let ((names (remove-duplicates (remove nil (mapcar #'car entries)) :test #'equal :from-end t)))
+    (when names (format nil "~{~a~^; ~}" names))))
+
+(defun %old-corpus-entries (calendar date)
+  (let ((entries (gethash (date-rd date) (calendar-holidays-table calendar)))
+        (types (cl-stack-calendars::%calendar-types calendar)))
+    (if types (remove-if-not (lambda (e) (member (cdr e) types)) entries) entries)))
+
+(defun %old-entries (calendar date)
+  "The (name . type) rows the old lookup counted on DATE."
+  (if (typep calendar 'cl-stack-calendars::normative-country-calendar)
+      (let* ((types (cl-stack-calendars::%calendar-types calendar))
+             (starter (cl-stack-calendars::country-calendar-normative calendar))
+             (own (when (or (null types) (member :public types))
+                    (multiple-value-bind (h name) (holiday-p starter date)
+                      (when h (list (cons name :public)))))))
+        (if types (append own (remove :public (%old-corpus-entries calendar date) :key #'cdr)) own))
+      (%old-corpus-entries calendar date)))
+
+(defun %old-holiday (calendar date)
+  "(H NAME) as the old lookup answered, or :OOR."
+  (flet ((covered-p ()
+           (or (not (calendar-strict-p calendar))
+               (cl-stack-calendars::date-covered-p (calendar-coverage calendar) date))))
+    (cond ((typep calendar 'data-calendar)
+           (let ((v (gethash (date-rd date) (calendar-holidays-table calendar))))
+             (if v (list t (unless (eq v t) v)) (list nil nil))))
+          ((and (typep calendar 'cl-stack-calendars::normative-country-calendar)
+                (null (cl-stack-calendars::%calendar-types calendar)))
+           (multiple-value-list
+            (holiday-p (cl-stack-calendars::country-calendar-normative calendar) date)))
+          ((not (covered-p)) :oor)
+          (t (let ((e (%old-entries calendar date)))
+               (if e (list t (%old-join e)) (list nil nil)))))))
+
+(defun %old-weekend (calendar date)
+  (if (typep calendar 'cl-stack-calendars::normative-country-calendar)
+      (and (weekend-day-p (cl-stack-calendars::country-calendar-normative calendar) date) t)
+      (and (member (date-day-of-week date) (weekend-days-on calendar date)) t)))
+
+(defun %old-day-answers (calendar date)
+  (let* ((hol (%old-holiday calendar date))
+         (weekend (%old-weekend calendar date))
+         (types (and (typep calendar 'country-holiday-calendar)
+                     (cl-stack-calendars::%calendar-types calendar)))
+         (normative (typep calendar 'cl-stack-calendars::normative-country-calendar))
+         (starter (and normative (cl-stack-calendars::country-calendar-normative calendar)))
+         (business (cond ((and normative (null types)) (and (business-day-p starter date) t))
+                         ((and normative (member :public types))
+                          (and (business-day-p starter date)
+                               (null (remove :public (%old-corpus-entries calendar date) :key #'cdr))))
+                         (normative (and (not weekend) (not (first hol))))
+                         (weekend nil)
+                         ((eq hol :oor) :oor)
+                         (t (not (first hol)))))
+         (info (cond ((eq hol :oor) :oor)
+                     ((not (first hol)) nil)
+                     ((typep calendar 'data-calendar) (list (list (second hol) nil)))
+                     ((and normative (null types))
+                      (list (list (second hol) :public)))
+                     (t (or (mapcar (lambda (e) (list (car e) (cdr e))) (%old-entries calendar date))
+                            (list (list (second hol) nil)))))))
+    (list hol business weekend info)))
+
+(defun %old-listing (calendar y0 y1)
+  (loop for rd from (date-rd (make-date y0 1 1)) to (date-rd (make-date y1 12 31))
+        for d = (date-from-rd rd)
+        for a = (%old-day-answers calendar d)
+        when (eq (first a) :oor) do (return :oor)
+        when (first (first a))
+          collect (list rd (second (first a)) (second (first (fourth a))))))
+
 (defun %engine-diffs (calendar y0 y1)
-  "Days of Y0..Y1 where the logic and legacy answers differ, and :LISTING
-when HOLIDAYS-BETWEEN differs."
+  "Days of Y0..Y1 where the logic answers differ from the old lookup's, and
+:LISTING when HOLIDAYS-BETWEEN differs."
   (let ((bad (loop for rd from (date-rd (make-date y0 1 1)) to (date-rd (make-date y1 12 31))
                    for d = (date-from-rd rd)
-                   for new = (let ((*calendar-engine* :logic)) (%day-answers calendar d))
-                   for old = (let ((*calendar-engine* :legacy)) (%day-answers calendar d))
+                   for new = (%day-answers calendar d)
+                   for old = (%old-day-answers calendar d)
                    unless (equal new old) collect (list (suite-date-iso d) old new))))
-    (unless (equal (let ((*calendar-engine* :logic)) (%listing calendar y0 y1))
-                   (let ((*calendar-engine* :legacy)) (%listing calendar y0 y1)))
+    (unless (equal (%listing calendar y0 y1) (%old-listing calendar y0 y1))
       (push :listing bad))
     bad))
 
@@ -41,7 +116,7 @@ when HOLIDAYS-BETWEEN differs."
     (when bad (format t "~&;; ~a: ~s~%" label (subseq bad 0 (min 5 (length bad)))))
     (ok (null bad) label)))
 
-(deftest corpus-calendars-match-legacy
+(deftest corpus-calendars-match-the-table
   ;; Strict corpus codes, outside coverage too (1995-2045 crosses 2000-2040).
   (dolist (code '("GT" "AO" "IS" "XK" "BA" "AG" "BH"))
     (%check-same code (country-calendar code) 1995 2045))
@@ -50,12 +125,12 @@ when HOLIDAYS-BETWEEN differs."
   (%check-same "PS stub" (country-calendar "PS") 2020 2020)
   (%check-same "PS stub :strict nil" (country-calendar "PS" :strict nil) 2020 2020))
 
-(deftest normative-wrappers-with-types-match-legacy
+(deftest normative-wrappers-with-types-match-the-table
   (dolist (code '("DE" "FI" "RU" "NL"))
     (dolist (types '((:public) (:bank) (:public :bank)))
       (%check-same (format nil "~a ~s" code types) (country-calendar code :types types) 2015 2030))))
 
-(deftest data-calendars-match-legacy
+(deftest data-calendars-match-the-table
   (let ((dc (make-data-calendar :name "D" :weekend-days '((nil 5 6) ((2022 1 1) 6 7))
                                 :holidays (list (cons (make-date 2021 12 31) "Eve")
                                                 (make-date 2022 1 3)
@@ -70,27 +145,38 @@ when HOLIDAYS-BETWEEN differs."
 ;;; Exchanges: the old lookup (notices, rules, bases in Lisp) over the same
 ;;; logic answers for the rule sets and bases, so only the joining differs.
 
+(defun %old-exchange-holiday-p (c d)
+  "The pre-0.55 precedence: a notice's closure or opening, else the rules,
+else the first active base with a holiday not in its :EXCEPT."
+  (multiple-value-bind (state row) (cl-stack-calendars::%notice-day-state c (date-rd d))
+    (case state
+      (:closed (return-from %old-exchange-holiday-p (values t (first row))))
+      (:open (return-from %old-exchange-holiday-p (values nil nil)))))
+  (let ((rules (cl-stack-calendars::exchange-calendar-rules c)))
+    (when rules
+      (multiple-value-bind (hp name) (holiday-p rules d)
+        (when hp (return-from %old-exchange-holiday-p (values t name))))))
+  (cl-stack-calendars::%exchange-bases-holiday-p c d))
+
 (defun %old-exchange-answers (c d)
-  (let ((*calendar-engine* :logic))
-    (flet ((try (thunk) (handler-case (funcall thunk) (calendar-out-of-range () :oor))))
-      (let* ((hol (try (lambda ()
-                         (multiple-value-list
-                          (if (calendar-coverage c)
-                              (cl-stack-calendars::call-with-coverage
-                               c d (calendar-strict-p c)
-                               (lambda () (cl-stack-calendars::%legacy-exchange-holiday-p c d)))
-                              (cl-stack-calendars::%legacy-exchange-holiday-p c d))))))
-             (weekend (and (not (exchange-calendar-opened-p c d))
-                           (member (date-day-of-week d) (weekend-days-on c d)) t)))
-        ;; BUSINESS-DAY-P asks HOLIDAY-P only on a day that is no weekend day.
-        (list hol (cond (weekend nil) ((eq hol :oor) :oor) (t (not (first hol)))) weekend)))))
+  (flet ((try (thunk) (handler-case (funcall thunk) (calendar-out-of-range () :oor))))
+    (let* ((hol (try (lambda ()
+                       (multiple-value-list
+                        (if (calendar-coverage c)
+                            (cl-stack-calendars::call-with-coverage
+                             c d (calendar-strict-p c)
+                             (lambda () (%old-exchange-holiday-p c d)))
+                            (%old-exchange-holiday-p c d))))))
+           (weekend (and (not (exchange-calendar-opened-p c d))
+                         (member (date-day-of-week d) (weekend-days-on c d)) t)))
+      ;; BUSINESS-DAY-P asks HOLIDAY-P only on a day that is no weekend day.
+      (list hol (cond (weekend nil) ((eq hol :oor) :oor) (t (not (first hol)))) weekend))))
 
 (defun %new-exchange-answers (c d)
-  (let ((*calendar-engine* :logic))
-    (flet ((try (thunk) (handler-case (funcall thunk) (calendar-out-of-range () :oor))))
-      (list (try (lambda () (multiple-value-list (holiday-p c d))))
-            (try (lambda () (and (business-day-p c d) t)))
-            (and (weekend-day-p c d) t)))))
+  (flet ((try (thunk) (handler-case (funcall thunk) (calendar-out-of-range () :oor))))
+    (list (try (lambda () (multiple-value-list (holiday-p c d))))
+          (try (lambda () (and (business-day-p c d) t)))
+          (and (weekend-day-p c d) t))))
 
 (defun exchange-model-diffs (c y0 y1)
   (loop for rd from (date-rd (make-date y0 1 1)) to (date-rd (make-date y1 12 31))
@@ -106,6 +192,28 @@ when HOLIDAYS-BETWEEN differs."
     (let ((bad (exchange-model-diffs (find-calendar mic) 1995 2045)))
       (when bad (format t "~&;; ~a: ~s~%" mic (subseq bad 0 (min 5 (length bad)))))
       (ok (null bad) mic))))
+
+(deftest sweep-list-kinds-1990-2050
+  ;; Every corpus code over its coverage and two years on each side, every
+  ;; normative code with :TYPES (:BANK), every exchange calendar 1990-2050,
+  ;; against the old lookups above. Opt-in: about 60 s.
+  (if (uiop:getenv "CAL_LOGIC_SWEEP")
+      (let ((bad '()))
+        (flet ((note (label diffs) (when diffs (push (list label (length diffs) (first diffs)) bad))))
+          (dolist (code (country-calendar-codes))
+            (let* ((c (country-calendar code))
+                   (cov (calendar-coverage c))
+                   (y0 (if (consp cov) (- (car cov) 2) 2018))
+                   (y1 (if (and (consp cov) (cdr cov)) (+ (cdr cov) 2) 2022)))
+              (if (typep c 'cl-stack-calendars::normative-country-calendar)
+                  (note (format nil "~a :bank" code)
+                        (%engine-diffs (country-calendar code :types '(:bank)) 1998 2042))
+                  (note code (%engine-diffs c y0 y1)))))
+          (dolist (name (exchange-calendar-names))
+            (note name (exchange-model-diffs (find-calendar name) 1990 2050))))
+        (when bad (format t "~&;; list kinds: ~s~%" (reverse bad)))
+        (ok (null bad) "date-list kinds: logic model vs the old lookup"))
+      (skip "set CAL_LOGIC_SWEEP=1 for every corpus code and exchange")))
 
 (deftest exchange-base-outside-its-coverage-signals
   ;; XICE follows IS, a corpus calendar for 2000-2040: a 1999 weekday that no

@@ -12,7 +12,7 @@ later write wins."
 
 (defun %current-calendar-cache (calendar)
   "CALENDAR's cache, replaced first when CLEAR-DATA-CACHES (or SET-DATA-ROOT)
-ran since it was made: year maps built from one data root are not reused
+ran since it was made: year models built from one data root are not reused
 under another."
   (let ((cache (%rule-calendar-cache calendar)))
     (if (eql (gethash :generation cache) *data-generation*)
@@ -28,11 +28,6 @@ under another."
          (if ,hit
              ,v
              (setf (gethash ,k ,cache) (progn ,@compute)))))))
-
-(defun %date-set (dates &key (key #'identity))
-  (let ((set (make-hash-table :test #'eql)))
-    (dolist (d dates set)
-      (setf (gethash (date-rd (funcall key d)) set) t))))
 
 (defclass engine-cache-mixin ()
   ((cache :initform (%make-calendar-cache) :accessor %rule-calendar-cache
@@ -68,8 +63,8 @@ models: rule, country (corpus), data and exchange calendars."))
    (furikae-chain-from :initarg :furikae-chain-from :initform nil
                        :accessor calendar-furikae-chain-from)
    ;; A statute's whole-year substitute rule that looks at every holiday of
-   ;; the year at once (관공서의 공휴일에 관한 규정 제3조): a function
-   ;; (CALENDAR YEAR PAIRS) → PAIRS, run after sandwich and furikae.
+   ;; the year at once (관공서의 공휴일에 관한 규정 제3조): a symbol naming its
+   ;; rule modules (CL-STACK-CALENDARS/LOGIC::*PASS-MODULES*).
    (observance-pass :initarg :observance-pass :initform nil
                     :accessor calendar-observance-pass)
    (substitute-name :initarg :substitute-name :initform nil
@@ -98,186 +93,16 @@ decree weekend moves; WORKING-DAYS encode compensatory work weekends;
 SUPPRESSED-DATES remove rule holidays relocated by proclamation. :WEEKEND-DAYS
 is a weekday list or an era list (WEEKEND-SPEC-MIXIN). :PROVENANCE is what
 CALENDAR-PROVENANCE reports; DEFINE-CALENDAR classes default to :NORMATIVE.
-:OBSERVANCE-PASS is a function (CALENDAR YEAR PAIRS) returning the (DATE .
-NAME) pairs of YEAR with a statute's substitute days added."))
+:OBSERVANCE-PASS is a symbol naming a statute's whole-year substitute rule
+modules (KR-DAECHE-GONGHYUIL-PASS, …); since 0.56.0 it names rule modules,
+not a Lisp function."))
 
 (defmethod weekend-day-p ((calendar rule-calendar) date)
-  (if (%logic-engine-p)
-      (cl-stack-calendars/logic:logic-weekend-day-p calendar date)
-      (and (member (date-day-of-week date) (weekend-days-on calendar date))
-           (not (gethash (date-rd date)
-                         (%cached (calendar :working-days)
-                                  (%date-set (calendar-working-days calendar)
-                                             :key #'calendar-working-day-date))))
-           t)))
-
-(defun %suppressed-date-p (calendar date)
-  (values (gethash (date-rd date)
-                   (%cached (calendar :suppressed)
-                            (%date-set (calendar-suppressed-dates calendar))))))
-
-(defun %transfer-from-date-p (calendar date)
-  "True when DATE is the FROM of one of CALENDAR's decree transfers."
-  (values (gethash (date-rd date)
-                   (%cached (calendar :transfer-from)
-                     (%date-set (remove nil (mapcar #'calendar-transfer-from
-                                                    (calendar-transfers calendar))))))))
-
-(defun %rule-calendar-observed-p (calendar)
-  "True when some rule of CALENDAR can place a substitute day. The furikae
-chain pass replaces per-rule observance, so it never does."
-  (and (not (calendar-furikae-chain-p calendar))
-       (some #'rule-observed (calendar-rules calendar))))
-
-(defun %rule-year-entries (calendar year)
-  "Every nominal date of every rule valid in YEAR, as a list (RULE NOMINAL
-KEEP-P DIRECTION YEAR); KEEP-P and DIRECTION come from OBSERVANCE-MOVES. A
-computed rule can contribute several entries (RULE-NOMINAL-DATES)."
-  (let ((weekend-days (calendar-weekend-spec calendar))
-        (observe-p (%rule-calendar-observed-p calendar)))
-    (loop for rule in (calendar-rules calendar)
-          append (loop for nominal in (rule-nominal-dates rule year)
-                       when (rule-valid-at-p rule nominal)
-                         collect (let ((observed
-                                         (and observe-p
-                                              (%observed-applies-at-p (rule-observed-from rule) nominal)
-                                              (rule-observed rule))))
-                                   (multiple-value-bind (keep direction)
-                                       (observance-moves nominal observed weekend-days)
-                                     (list rule nominal keep direction year)))))))
-
-(defun %rule-entry-name (rule &optional substitute-name)
-  "RULE's holiday name (T when it has none). SUBSTITUTE-NAME, a format
-control with one ~A, names a substitute day after it."
-  (let ((name (holiday-rule-name rule)))
-    (cond ((null name) t)
-          (substitute-name (format nil substitute-name name))
-          (t name))))
-
-(defun %substitute-entry< (a b)
-  "Placement order for substitutes: by nominal date, then by rule name."
-  (let ((da (second a)) (db (second b)))
-    (if (= da db)
-        (and (string< (princ-to-string (%rule-entry-name (first a)))
-                      (princ-to-string (%rule-entry-name (first b))))
-             t)
-        (< da db))))
-
-(defun %observe-rule-entries (calendar year)
-  "Pairs (DATE . NAME) for the rule occurrences whose nominal date is in YEAR.
-
-Two passes, so the result is the same for any order of the rules:
-
-1. Every kept nominal date in YEAR-1 .. YEAR+1 is claimed (the adjacent years
-   only when a rule has an OBSERVED policy, so a Dec 31 and a Jan 1
-   substitute cannot take the same day).
-2. Substitutes are placed in nominal-date order (ties by name). Each one skips
-   weekend days, every claimed day and every substitute placed before it
-   (a :NEXT-DAY substitute is dropped instead when its day is taken).
-   Under a policy with :DECREE-CANCELS-SUBSTITUTE (ТК РФ ст. 112 ч. 5), a
-   substitute whose nominal date or own day is the FROM of a decree transfer
-   is not a holiday: the decree moved that rest day elsewhere. The day stays
-   claimed, so no later substitute takes it.
-
-Two rules on the same nominal date both keep it; HOLIDAY-P then reports both
-names. :BRIDGE extras are added last and claim nothing."
-  (let* ((weekend-days (calendar-weekend-spec calendar))
-         (years (if (%rule-calendar-observed-p calendar)
-                    (list (1- year) year (1+ year))
-                    (list year)))
-         (entries (loop for y in years append (%rule-year-entries calendar y)))
-         (claimed (make-hash-table :test #'eql))
-         (dates-by-entry (make-hash-table :test #'eq))
-         (pairs '()))
-    (flet ((claim (d) (setf (gethash (date-rd d) claimed) t))
-           (claimedp (d) (values (gethash (date-rd d) claimed)))
-           (emit (entry d &optional substitutep)
-             (when (and (= (fifth entry) year) (not (%suppressed-date-p calendar d)))
-               (push d (gethash entry dates-by-entry))
-               (push (cons d (%rule-entry-name (first entry)
-                                               (and substitutep
-                                                    (calendar-substitute-name calendar))))
-                     pairs))))
-      (dolist (e entries)
-        (when (and (third e) (not (%suppressed-date-p calendar (second e))))
-          (claim (second e))
-          (emit e (second e))))
-      (dolist (e (stable-sort (remove-if-not #'fourth entries) #'%substitute-entry<))
-        (let ((d (place-substitute (second e) (fourth e) weekend-days #'claimedp)))
-          (when d
-            (claim d)
-            (unless (and (observed-policy-decree-cancels-substitute-p (rule-observed (first e)))
-                         (or (%transfer-from-date-p calendar d)
-                             (%transfer-from-date-p calendar (second e))))
-              (emit e d t)))))
-      (dolist (e entries)
-        (let ((bridge (rule-bridge (first e)))
-              (dates (gethash e dates-by-entry)))
-          (when (and bridge dates)
-            (dolist (d (set-difference (apply-bridge-days dates weekend-days bridge)
-                                       dates :test #'=))
-              (emit e d))))))
-    pairs))
-
-(defun %merge-holiday-names (names)
-  "One holiday name for coinciding holidays: the distinct string NAMES,
-sorted and joined with \"; \", or T when none of them is a string."
-  (let ((strings (sort (remove-duplicates (remove-if-not #'stringp names)
-                                          :test #'string=)
-                       #'string<)))
-    (if strings (format nil "~{~a~^; ~}" strings) t)))
-
-(defun %rule-calendar-year-map (calendar year)
-  "Hash-table RD → holiday name for all RULE occurrences in YEAR, applying
-observance substitutes (independent of rule order, see
-%OBSERVE-RULE-ENTRIES), optional sandwich days, the calendar's
-:OBSERVANCE-PASS, and decree TRANSFERS whose TO date falls in YEAR. A
-transfer goes only into the map of its own year: the map of the year before
-may hold a rule day such as a substitute that runs into January, but never
-another year's transfer, so HOLIDAY-P (which reads YEAR-1 first) cannot name
-a rule holiday after a transfer."
-  (let ((pairs (%observe-rule-entries calendar year)))
-    (when (calendar-sandwich-holidays-p calendar)
-      ;; :SANDWICH-FROM is a year or a date: sandwich days start on that day.
-      (let ((sf (calendar-sandwich-from calendar)))
-        (setf pairs (apply-sandwich-holidays
-                     pairs (if (integerp sf) (make-date sf 1 1) sf)))))
-    (when (calendar-furikae-chain-p calendar)
-      (flet ((%as-date (bound)
-               (cond ((null bound) nil)
-                     ((integerp bound) (make-date bound 1 1))
-                     (t bound))))
-        (setf pairs (apply-jp-furikae-chain
-                     pairs
-                     (%as-date (calendar-furikae-from calendar))
-                     (%as-date (calendar-furikae-chain-from calendar))))))
-    (when (calendar-observance-pass calendar)
-      (setf pairs (funcall (calendar-observance-pass calendar) calendar year pairs)))
-    (let ((names (make-hash-table :test #'eql))
-          (map (make-hash-table :test #'eql)))
-      (dolist (pair pairs)
-        (push (cdr pair) (gethash (date-rd (car pair)) names)))
-      (maphash (lambda (rd day-names)
-                 (setf (gethash rd map) (%merge-holiday-names day-names)))
-               names)
-      ;; Decree transfers name a day only when no rule already does.
-      (dolist (tr (calendar-transfers calendar))
-        (let ((to (calendar-transfer-to tr)))
-          (when (and to
-                     (= (date-year to) year)
-                     (not (%suppressed-date-p calendar to)))
-            (unless (gethash (date-rd to) map)
-              (setf (gethash (date-rd to) map)
-                    (or (calendar-transfer-name tr) "перенос выходного"))))))
-      map)))
-
-(defun %cached-year-map (calendar year)
-  "%RULE-CALENDAR-YEAR-MAP of YEAR, computed once per calendar instance."
-  (%cached (calendar year)
-           (%rule-calendar-year-map calendar year)))
+  (%check-engine)
+  (cl-stack-calendars/logic:logic-weekend-day-p calendar date))
 
 (defun clear-calendar-cache (calendar)
-  "Drop CALENDAR's cached year maps and day sets. SETF of a RULE-CALENDAR
+  "Drop CALENDAR's cached year models. SETF of a RULE-CALENDAR
 accessor does this itself; call it after changing a rule or a list in place.
 Returns CALENDAR."
   (when (typep calendar 'engine-cache-mixin)
@@ -298,31 +123,24 @@ Returns CALENDAR."
                     calendar-substitute-name))
 
 (defmethod holiday-p ((calendar rule-calendar) date)
-  (when (%logic-engine-p)
-    (return-from holiday-p (cl-stack-calendars/logic:logic-holiday-p calendar date)))
-  (when (%suppressed-date-p calendar date)
-    (return-from holiday-p (values nil nil)))
-  (let ((year (date-year date))
-        (rd (date-rd date)))
-    (dolist (y (list (1- year) year (1+ year)))
-      (let ((name (gethash rd (%cached-year-map calendar y))))
-        (when name
-          (return-from holiday-p (values t (unless (eq name t) name))))))
-    (values nil nil)))
+  (%check-engine)
+  (cl-stack-calendars/logic:logic-holiday-p calendar date))
 
 (defmethod business-day-p ((calendar rule-calendar) date)
-  "Under :LOGIC the year model's business days (a calendar with coverage
-goes through HOLIDAY-P, so it still signals outside it)."
-  (if (and (%logic-engine-p) (not (%rule-calendar-coverage calendar)))
-      (cl-stack-calendars/logic:logic-business-day-p calendar date)
-      (call-next-method)))
+  "The year model's business days (a calendar with coverage goes through
+HOLIDAY-P, so it still signals outside it)."
+  (%check-engine)
+  (if (%rule-calendar-coverage calendar)
+      (call-next-method)
+      (cl-stack-calendars/logic:logic-business-day-p calendar date)))
 
 (defmethod holidays-between ((calendar rule-calendar) start end)
-  "Under :LOGIC the year models' holiday tables, a year at a time, not a
-HOLIDAY-P call per day (a calendar with coverage still goes day by day)."
-  (if (and (%logic-engine-p) (not (%rule-calendar-coverage calendar)))
-      (cl-stack-calendars/logic:logic-holidays-between calendar start end)
-      (call-next-method)))
+  "The year models' holiday tables, a year at a time, not a HOLIDAY-P call
+per day (a calendar with coverage still goes day by day)."
+  (%check-engine)
+  (if (%rule-calendar-coverage calendar)
+      (call-next-method)
+      (cl-stack-calendars/logic:logic-holidays-between calendar start end)))
 
 (defmethod calendar-coverage ((calendar rule-calendar))
   (%rule-calendar-coverage calendar))
@@ -452,10 +270,11 @@ sandwich applies (JP Art. 3(3) first GW 1986).
 (1973-04-12); chain over consecutive 祝日 only from :FURIKAE-CHAIN-FROM
 (平成19年法律第5号, 2007-01-01).
 
-:OBSERVANCE-PASS names a function (CALENDAR YEAR PAIRS) → PAIRS for a
-substitute rule that needs every holiday of the year at once, such as
-관공서의 공휴일에 관한 규정 제3조 (KR-DAECHE-GONGHYUIL-PASS). It runs after
-sandwich and furikae; decree transfers are added after it.
+:OBSERVANCE-PASS names the rule modules of a substitute rule that needs
+every holiday of the year at once, such as 관공서의 공휴일에 관한 규정 제3조
+(KR-DAECHE-GONGHYUIL-PASS); the names are listed in
+CL-STACK-CALENDARS/LOGIC::*PASS-MODULES*. Another symbol signals
+UNSUPPORTED-OBSERVANCE.
 
 Annual Government decree transfers are attached at instance time via
 CALENDAR-TRANSFERS / MAKE-RUSSIAN-HOLIDAYS-CALENDAR — not in this macro."

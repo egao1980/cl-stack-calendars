@@ -1,5 +1,5 @@
 (defsystem "cl-stack-calendars"
-  :version "0.55.0"
+  :version "0.56.0"
   :description "Holiday and trading calendars for cl-stack (business days, sessions, versioned as-of)"
   :author "Nikolai Matiushev"
   :license "MIT"
@@ -104,18 +104,6 @@
                     (unless (symbol-call :rove :run c)
                       (error "tests failed for ~A" (component-name c)))))
 
-;;; The primary suite again with *CALENDAR-ENGINE* :LEGACY (the old year
-;;; maps, kept for one release as a rollback).
-(defsystem "cl-stack-calendars/legacy-tests"
-  :description "cl-stack-calendars/tests under *CALENDAR-ENGINE* :LEGACY"
-  :author "Nikolai Matiushev"
-  :license "MIT"
-  :depends-on ("cl-stack-calendars/tests")
-  :perform (test-op (o c)
-                    (progv (list (find-symbol "*CALENDAR-ENGINE*" "CL-STACK-CALENDARS")) '(:legacy)
-                      (unless (symbol-call :rove :run "cl-stack-calendars/tests")
-                        (error "tests failed for ~A under :legacy" (component-name c))))))
-
 ;;; Since 0.54.0 the logic engine is part of the primary system; this alias
 ;;; keeps (asdf:load-system "cl-stack-calendars/logic") working for 0.52-0.53
 ;;; users.
@@ -127,7 +115,7 @@
   :in-order-to ((test-op (test-op "cl-stack-calendars/logic/tests"))))
 
 (defsystem "cl-stack-calendars/logic/tests"
-  :description "Logic engine vs the legacy engine (USFED, GBLO, JP, RU + decrees), RU production-calendar gold, proofs; CAL_LOGIC_SWEEP=1 for every calendar"
+  :description "Logic engine vs the old engine's frozen answers, RU production-calendar gold, statute probes, proofs; CAL_LOGIC_SWEEP=1 for every calendar"
   :depends-on ("cl-stack-calendars/logic" "rove")
   :pathname "tests/logic"
   :serial t

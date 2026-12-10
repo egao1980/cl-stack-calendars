@@ -1,7 +1,7 @@
 (in-package #:cl-stack-calendars/tests)
 
-;;;; #150 phase 4: the logic engine answers by default; *CALENDAR-ENGINE*
-;;;; :LEGACY selects the old year maps for one release; EXPLAIN-HOLIDAY.
+;;;; #150: the logic engine answers every calendar; *CALENDAR-ENGINE* :LEGACY
+;;;; was removed in 0.56.0 and signals; EXPLAIN-HOLIDAY.
 
 (defun explain-of (code y m d)
   (explain-holiday (find-calendar code) (make-date y m d)))
@@ -63,41 +63,34 @@
 
 (deftest engine-corrections
   ;; Holidays Act 1951 (Act 369) s. 3; Bursa Malaysia 2006/2007 list (#159).
-  (let ((kl (find-calendar "MY-KUL")) (d (make-date 2007 1 2)))
-    (ok (with-engine (:logic) (holiday-p kl d)) "MY-KUL 2007-01-02 under :logic")
-    (ng (with-engine (:legacy) (holiday-p kl d)) "the old engine misses it"))
+  (ok (holiday-p (find-calendar "MY-KUL") (make-date 2007 1 2)) "MY-KUL 2007-01-02")
   ;; 5 U.S.C. § 6103(b)(1): the Friday before, also when it is a holiday (#160).
-  (let ((c (make-instance 'probe-order-nearest)) (thu (make-date 2021 12 23)))
-    (ng (with-engine (:logic) (holiday-p c thu)))
-    (ok (with-engine (:legacy) (holiday-p c thu)))))
+  (ng (holiday-p (make-instance 'probe-order-nearest) (make-date 2021 12 23))))
 
 (deftest engine-unknown-value
   (ok (signals (with-engine (:bogus) (holiday-p (find-calendar "USFED") (make-date 2024 1 1)))
                'type-error)))
 
-(deftest engines-agree-on-registered-calendars
-  ;; Holiday, business and weekend status everywhere; names too except TH,
-  ;; whose New Year substitute name differs by design
-  ;; (tests/logic/adjudicated-name-differences.sexp, :th-weekend-substitute).
-  (dolist (code '("USFED" "GBLO" "JP" "RU" "CN" "TH"))
-    (let ((c (find-calendar code)) (bad '()) (names-p (string/= code "TH")))
-      (loop for rd from (date-rd (make-date 2020 1 1)) to (date-rd (make-date 2024 12 31))
-            for d = (date-from-rd rd)
-            for new = (with-engine (:logic)
-                        (list (if names-p (multiple-value-list (holiday-p c d)) (and (holiday-p c d) t))
-                              (and (business-day-p c d) t) (and (weekend-day-p c d) t)))
-            for old = (with-engine (:legacy)
-                        (list (if names-p (multiple-value-list (holiday-p c d)) (and (holiday-p c d) t))
-                              (and (business-day-p c d) t) (and (weekend-day-p c d) t)))
-            unless (equal new old)
-              do (push (list (suite-date-iso d) old new) bad))
-      (when bad (format t "~&;; ~a: ~s~%" code (reverse bad)))
-      (ok (null bad) code))))
+(deftest engine-legacy-removed
+  ;; 0.56.0 removed the old engine; :LEGACY says so and names 0.55.x.
+  (let ((c (find-calendar "USFED")) (d (make-date 2024 7 4)))
+    (ok (signals (with-engine (:legacy) (holiday-p c d)) 'calendar-engine-removed))
+    (ok (search "0.55" (handler-case (with-engine (:legacy) (holiday-p c d))
+                         (calendar-engine-removed (e) (princ-to-string e))))
+        "the message names the last release with it")
+    (ok (equal (multiple-value-list (holiday-p c d))
+               (handler-bind ((calendar-engine-removed #'continue))
+                 (with-engine (:legacy) (multiple-value-list (holiday-p c d)))))
+        "CONTINUE answers with the logic engine")
+    (dolist (k (list (country-calendar "GT") (find-calendar "NYSE")
+                     (make-data-calendar :name "t") (find-calendar "DE-BY")))
+      (ok (signals (with-engine (:legacy) (business-day-p k d)) 'calendar-engine-removed)
+          (calendar-name k)))))
 
 ;;; HOLIDAYS-BETWEEN of a rule calendar reads the year tables (0.54.1); it
 ;;; must list what HOLIDAY-P gives day by day, names included.
 (deftest holidays-between-matches-holiday-p
-  (with-engine (:logic)
+  (progn
     (dolist (code '("USFED" "JP" "RU" "TH" "KR" "MY-KUL"))
       (let* ((c (find-calendar code))
              (a (make-date 2006 11 15)) (b (make-date 2008 2 10))
@@ -113,15 +106,10 @@
     (ok (null (holidays-between (find-calendar "JP") (make-date 2020 5 6) (make-date 2020 5 5)))
         "start after end")))
 
-(deftest engine-caches-are-separate
+(deftest year-models-cached-per-calendar
   (let ((c (make-instance 'probe-order-nearest)) (d (make-date 2024 7 1)))
-    (with-engine (:legacy) (holiday-p c d))
-    (let ((cache (cl-stack-calendars::%current-calendar-cache c)))
-      (ok (nth-value 1 (gethash 2024 cache)) "legacy: the year map")
-      (ng (nth-value 1 (gethash :logic-year-models cache)) "no logic entry"))
-    (with-engine (:logic) (holiday-p c d))
-    (ok (nth-value 1 (gethash :logic-year-models (cl-stack-calendars::%current-calendar-cache c)))
-        "logic: its own key")))
+    (holiday-p c d)
+    (ok (nth-value 1 (gethash :logic-year-models (cl-stack-calendars::%current-calendar-cache c))))))
 
 ;;; --- concurrent readers (caches are written on first use) --------------------
 
@@ -135,7 +123,7 @@
   ;; (atomic-protocol); the per-calendar table is synchronized on SBCL only
   ;; (#158), so this runs on SBCL.
   #+sbcl
-  (let ((engine *calendar-engine*))
+  (progn
     (dolist (c (list (find-calendar "JP") (find-calendar "KR") (find-calendar "DE-BY")
                      (country-calendar "GT") (find-calendar "NYSE")))
       (cond ((typep c 'composite-calendar)
@@ -150,8 +138,7 @@
                             collect (let ((i i))
                                       (sb-thread:make-thread
                                        (lambda ()
-                                         (let ((*calendar-engine* engine))
-                                           (setf (aref results i) (%holiday-listing c)))))))))
+                                         (setf (aref results i) (%holiday-listing c))))))))
         (mapc #'sb-thread:join-thread threads)
         (let ((one (%holiday-listing c)))
           (ok (and (plusp (length one)) (every (lambda (r) (equal r one)) results))

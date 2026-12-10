@@ -155,7 +155,7 @@ The other items of #12 were fixed earlier:
 
 ### Caching and threads
 
-Since 0.9.1 a `rule-calendar` builds each year's holiday map once and keeps it, together with its working-day and suppressed-date sets, in a per-instance synchronized table (`:synchronized t` on SBCL). Queries from several threads are safe. As an example, `holidays-between` over 41 years of KR now takes milliseconds; it used to take about a minute. A `setf` of any rule-calendar accessor (`calendar-rules`, `calendar-transfers`, `calendar-working-days`, `calendar-suppressed-dates`, `calendar-weekend-days`, the sandwich and furikae settings, `calendar-observance-pass`) drops the cache. After changing a rule struct or a list in place, call `(clear-calendar-cache cal)`.
+(Since 0.56.0 the year maps below are gone: every calendar caches logic year models, next paragraph.) Since 0.9.1 a `rule-calendar` builds each year's holiday map once and keeps it, together with its working-day and suppressed-date sets, in a per-instance synchronized table (`:synchronized t` on SBCL). Queries from several threads are safe. As an example, `holidays-between` over 41 years of KR now takes milliseconds; it used to take about a minute. A `setf` of any rule-calendar accessor (`calendar-rules`, `calendar-transfers`, `calendar-working-days`, `calendar-suppressed-dates`, `calendar-weekend-days`, the sandwich and furikae settings, `calendar-observance-pass`) drops the cache. After changing a rule struct or a list in place, call `(clear-calendar-cache cal)`.
 
 Since 0.54.0 the logic engine keeps each year's model in the same per-calendar table, under its own key, behind an atomic reference to a copy-on-write table (atomic-protocol); a composite keeps its year models stamped with its constituents' caches, so a change to a constituent rebuilds them. The per-calendar table itself is synchronized on SBCL only (#158).
 
@@ -375,10 +375,16 @@ What changed in 0.55.0 (#166):
 - **Speed**: cold `holidays-between` on a corpus calendar is faster (year tables); exchanges 1.2× 0.54.1 cold; warm lookups O(1).
 - `data-calendar-source`; `add-data-calendar-holiday` drops the cached year models.
 
+What changed in 0.56.0 (#150 phase 5):
+
+- **The old engine is gone.** Its year maps, substitute placement, sandwich / furikae / whole-year passes and the old corpus, data and exchange lookups were deleted (about 970 lines). Before that its answers for every registered calendar, exchange rule set, per-year constructor and composite, 1990–2050, were frozen in `tests/logic/legacy-oracle.sexp`; the sweep now compares the logic engine with that file (docs/LOGIC-MIGRATION.md §4.3). No change in answers.
+- **`*calendar-engine*`** accepts only `:logic`. `:legacy` signals `calendar-engine-removed` (a `calendar-error`, `continue` answers with the logic engine); 0.55.x is the last release with the old engine. The variable goes in 0.57.0.
+- `cl-stack-calendars/legacy-tests` is gone. `:observance-pass` names a whole-year pass's rule modules (the Lisp pass functions are gone).
+
 ```sh
-cl-repo test                                             # primary suite (logic engine)
-cl-repo test cl-stack-calendars/legacy-tests             # the same suite under :legacy
-cl-repo test cl-stack-calendars/logic                    # engine comparison, proofs (~10 s)
+cl-repo test                                             # primary suite
+CAL_LOGIC_SWEEP=1 cl-repo test                           # + date-list kinds, every corpus code and exchange
+cl-repo test cl-stack-calendars/logic                    # frozen answers, proofs (~10 s)
 CAL_LOGIC_SWEEP=1 cl-repo test cl-stack-calendars/logic  # + every calendar 1990–2050 (~60 s)
 ```
 

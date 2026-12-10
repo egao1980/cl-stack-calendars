@@ -46,11 +46,9 @@
 (deftest observance-nearest-weekday-skips-claimed
   "Xmas on Saturday is not lost. 5 U.S.C. § 6103(b)(1) names the Friday
 immediately before and no other day, also when it is a holiday already, so
-both names stay on Friday 24 (#160). The :LEGACY engine moves Xmas on to
-Thursday 23 (the old behaviour, kept for its one release)."
-  (ok (equal (if (eq *calendar-engine* :legacy)
-                 '(("2021-12-23" "Xmas") ("2021-12-24" "Eve"))
-                 '(("2021-12-24" "Eve; Xmas")))
+both names stay on Friday 24 (#160). The old engine (to 0.55.x) moved Xmas
+on to Thursday 23."
+  (ok (equal '(("2021-12-24" "Eve; Xmas"))
              (observance-days (make-instance 'probe-order-nearest)
                               (make-date 2021 12 20) (make-date 2021 12 31)))))
 
@@ -97,9 +95,11 @@ Christmas Day substitute."
     (coerce v 'list)))
 
 (defun year-map-alist (calendar year)
+  "CALENDAR's year model of YEAR as ((RD . NAMES) …), by date."
   (let ((rows '()))
-    (maphash (lambda (rd name) (push (cons rd name) rows))
-             (cl-stack-calendars::%rule-calendar-year-map calendar year))
+    (maphash (lambda (rd names) (push (cons rd (sort (copy-list names) #'string<)) rows))
+             (cl-stack-calendars/logic:year-model-holidays
+              (cl-stack-calendars/logic:calendar-year-model calendar year)))
     (sort rows #'< :key #'car)))
 
 (defun registered-rule-calendars ()
@@ -113,7 +113,7 @@ Christmas Day substitute."
 
 (deftest observance-independent-of-rule-order
   "For every registered rule calendar and every year 1990–2050, reversing or
-shuffling the rule list gives the same year maps."
+shuffling the rule list gives the same year models."
   (let ((calendars (registered-rule-calendars))
         (bad '()))
     (ok (> (length calendars) 100) "registered rule calendars found")
@@ -127,5 +127,5 @@ shuffling the rule list gives the same year maps."
                    (unless (equal base (year-map-alist v year))
                      (push (list (calendar-name cal) year) bad))))))
     (ok (null bad)
-        (format nil "order-dependent year maps: ~s"
+        (format nil "order-dependent year models: ~s"
                 (subseq bad 0 (min 20 (length bad)))))))

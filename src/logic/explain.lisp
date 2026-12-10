@@ -91,8 +91,7 @@ in MODULES, left out of AUTHORITIES.")
                    :proof (if depth (lp:truncate-proof proof depth) proof))))
 
 (defmethod cal:explain-holiday ((calendar cal:rule-calendar) date &key depth)
-  (let ((cal:*calendar-engine* :logic))
-    (cal:holiday-p calendar date))      ; the coverage check
+  (cal:holiday-p calendar date)        ; the coverage check
   (let ((rd (dt:date-rd date)) (year (dt:date-year date)))
     (multiple-value-bind (facts modules) (calendar-year-facts calendar year)
       (let ((program (lp:copy-program (%rule-program modules) :facts facts))

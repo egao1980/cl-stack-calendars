@@ -75,6 +75,16 @@ day, or an unbroken run of holidays).")
                      (no-business-day-direction condition)
                      (no-business-day-date condition)))))
 
+(define-condition calendar-engine-removed (calendar-error)
+  ((engine :initarg :engine :reader calendar-engine-removed-engine))
+  (:documentation "Signaled when *CALENDAR-ENGINE* is :LEGACY: the old year-map
+engine was removed in 0.56.0; 0.55.x is the last release that has it.
+Restart: CONTINUE answers with the logic engine.")
+  (:report (lambda (condition stream)
+             (format stream "*calendar-engine* ~s was removed in cl-stack-calendars 0.56.0 ~
+(0.55.x is the last release with it); every calendar answers from the logic engine"
+                     (calendar-engine-removed-engine condition)))))
+
 (define-condition calendar-out-of-range (calendar-error)
   ((calendar :initarg :calendar :reader calendar-out-of-range-calendar)
    (date :initarg :date :reader calendar-out-of-range-date)

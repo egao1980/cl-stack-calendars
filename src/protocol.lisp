@@ -12,24 +12,30 @@
   (:documentation "Base protocol class for all calendar kinds in
 cl-stack-calendars."))
 
-;;; --- which engine answers RULE-CALENDAR and COMPOSITE-CALENDAR queries ---
+;;; --- *CALENDAR-ENGINE*: only :LOGIC since 0.56.0 -----------------------------
 
 (defvar *calendar-engine* :logic
-  "Which engine answers HOLIDAY-P, BUSINESS-DAY-P, WEEKEND-DAY-P (and what
-is built on them) for RULE-CALENDAR and COMPOSITE-CALENDAR: :LOGIC (the
-default since 0.54.0), the year model of the Datalog rule modules
-(docs/LOGIC-MIGRATION.md); :LEGACY, the old year maps, kept for one release
-as a rollback and removed after it. Bind it around a call tree:
-  (let ((*calendar-engine* :legacy)) (holiday-p calendar date))
-New threads see the global value. The two engines keep their cached years
-under different keys, so neither serves the other's entries.")
+  "Kept for one release so old code fails clearly: every calendar answers
+from the logic engine (docs/LOGIC-MIGRATION.md). :LOGIC is the only value;
+:LEGACY (the old year maps) was removed in 0.56.0 and signals
+CALENDAR-ENGINE-REMOVED, 0.55.x being the last release that has it. The
+variable goes away in 0.57.0.")
 
-(declaim (inline %logic-engine-p))
-(defun %logic-engine-p ()
-  "True when *CALENDAR-ENGINE* is :LOGIC; a TYPE-ERROR for an unknown value."
+(defun %engine-not-logic ()
   (let ((engine *calendar-engine*))
-    (check-type engine (member :logic :legacy) "an engine, :LOGIC or :LEGACY")
-    (eq engine :logic)))
+    (if (eq engine :legacy)
+        (restart-case (error 'calendar-engine-removed :engine engine)
+          (continue ()
+            :report "Answer with the logic engine."
+            nil))
+        (check-type engine (member :logic) "the engine :LOGIC"))))
+
+(declaim (inline %check-engine))
+(defun %check-engine ()
+  "Signal unless *CALENDAR-ENGINE* is :LOGIC (CALENDAR-ENGINE-REMOVED for
+:LEGACY, with a CONTINUE restart; a TYPE-ERROR for anything else)."
+  (unless (eq *calendar-engine* :logic)
+    (%engine-not-logic)))
 
 ;;; --- weekend policy ---------------------------------------------------
 

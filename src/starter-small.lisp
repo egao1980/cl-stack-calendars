@@ -413,40 +413,6 @@ from 2012) or, before, the day of the festival itself."
           ((>= year 2012) (+ following 1))
           (t festival))))
 
-(defparameter *hk-sunday-following-names*
-  '("The first day of January" "Ching Ming Festival" "Labour Day"
-    "The Birthday of the Buddha" "Tuen Ng Festival"
-    "Hong Kong Special Administrative Region Establishment Day"
-    "National Day" "Chung Yeung Festival")
-  "Cap. 149 Schedule items (b), (f), (j)-(n) and (p): on a Sunday, the following day.")
-
-(defun hk-cap149-pass (calendar year pairs)
-  "Cap. 149: PAIRS (DATE . NAME) of YEAR with the Sunday substitutes of the
-Schedule items in *HK-SUNDAY-FOLLOWING-NAMES* (the following day) and the
-s. 6(2) days added: when two general holidays fall on one day (a substitute
-counts), the next day that is no Sunday and no general holiday is an
-additional general holiday, one for each holiday after the first. The Lunar
-New Year, Mid-Autumn and Christmas substitutes are rules of their own."
-  (declare (ignore calendar year))
-  (let ((count (make-hash-table :test #'eql))
-        (extra '()))
-    (flet ((note (d) (incf (gethash (date-rd d) count 0))))
-      (dolist (pair pairs) (note (car pair)))
-      (dolist (pair pairs)
-        (when (and (= 7 (date-day-of-week (car pair)))
-                   (member (cdr pair) *hk-sunday-following-names* :test #'equal))
-          (let ((d (+ (car pair) 1)))
-            (note d)
-            (push (cons d (format nil "The day following ~a" (cdr pair))) extra))))
-      (dolist (rd (sort (loop for rd being the hash-keys of count collect rd) #'cl:<))
-        (loop repeat (1- (gethash rd count))
-              do (let ((d (+ (date-from-rd rd) 1)))
-                   (loop while (or (gethash (date-rd d) count) (= 7 (date-day-of-week d)))
-                         do (setf d (+ d 1)))
-                   (setf (gethash (date-rd d) count) 1)
-                   (push (cons d "Additional general holiday (Cap. 149 s. 6(2))") extra)))))
-    (append pairs (nreverse extra))))
-
 (define-calendar hong-kong-holidays-calendar (:register "HK" :observance-pass hk-cap149-pass)
   ;; General Holidays Ordinance (Cap. 149), Schedule as replaced by 35 of
   ;; 1998 s. 4 and amended by 23 of 2011 s. 3; Sunday substitutes and s. 6(2)

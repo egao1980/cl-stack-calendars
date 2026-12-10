@@ -11,14 +11,7 @@ jobs:
   test:
     uses: egao1980/cl-repository/.github/workflows/test-system.yml@main
 
-  # The primary suite under *calendar-engine* :legacy (rollback for 0.54.x).
-  test-legacy:
-    uses: egao1980/cl-repository/.github/workflows/test-system.yml@main
-    with:
-      system: cl-stack-calendars/legacy-tests
-      os-json: '["ubuntu-latest"]'
-
-  # Logic engine vs the legacy engine, proofs (#150).
+  # Logic engine vs the old engine's frozen answers, proofs (#150).
   test-logic:
     uses: egao1980/cl-repository/.github/workflows/test-system.yml@main
     with:

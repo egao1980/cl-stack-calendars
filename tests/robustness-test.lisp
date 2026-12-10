@@ -25,8 +25,6 @@
 
 (deftest weekend-shift-is-bounded
   (ok (signals (holiday-p (make-instance 'probe-all-weekend-substitute) (make-date 2024 6 1))
-               'calendar-error))
-  (ok (signals (cl-stack-calendars::shift-forward-past-weekend (make-date 2024 6 1) '(1 2 3 4 5 6 7))
                'calendar-error)))
 
 (define-calendar probe-sandwich-from-date (:sandwich-holidays-p t :sandwich-authority "x"

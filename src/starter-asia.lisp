@@ -245,33 +245,6 @@ or, after the last notice, 3/9 when 2/9 is a Monday, Thursday or Sunday and
       (let ((d (make-date year 9 2)))
         (+ d (if (member (date-day-of-week d) '(1 4 7)) 1 -1)))))
 
-(defun vn-nghi-bu-pass (calendar year pairs)
-  "Nghỉ bù (BLLĐ 1994 Điều 73, BLLĐ 2012 Điều 115(3), BLLĐ 2019 Điều 111(3)):
-each holiday of YEAR on the weekly rest day, in date order, gives the next
-working day. The weekly rest of cán bộ, công chức is Saturday and Sunday
-from 02/10/1999 (QĐ 188/1999/QĐ-TTg), Sunday before. A working day is not a
-holiday and not a hoán đổi day of CALENDAR."
-  (let ((taken (make-hash-table :test #'eql))
-        (extra '())
-        (two-day-from (date-rd (make-date 1999 10 2))))
-    (flet ((rest-day-p (d)
-             (if (cl:>= (date-rd d) two-day-from)
-                 (>= (date-day-of-week d) 6)
-                 (= 7 (date-day-of-week d)))))
-      (dolist (pair pairs)
-        (setf (gethash (date-rd (car pair)) taken) t))
-      (dolist (tr (calendar-transfers calendar))
-        (let ((to (calendar-transfer-to tr)))
-          (when to (setf (gethash (date-rd to) taken) t))))
-      (dolist (pair (sort (copy-list pairs) #'cl:< :key (lambda (p) (date-rd (car p)))))
-        (when (rest-day-p (car pair))
-          (let ((next (+ (car pair) 1)))
-            (loop while (or (rest-day-p next) (gethash (date-rd next) taken))
-                  do (setf next (+ next 1)))
-            (setf (gethash (date-rd next) taken) t)
-            (push (cons next (format nil "Nghỉ bù ~a" (cdr pair))) extra)))))
-    (append pairs (nreverse extra))))
-
 ;;; Vietnam (1945)
 (define-calendar vietnam-holidays-calendar (:register "VN" :constructor vietnam-holidays-calendar
                                             :observance-pass vn-nghi-bu-pass)
@@ -489,30 +462,6 @@ ESTIMATE)."
       (funcall estimate)
       (my-listed-days year kind)))
 
-(defun my-cuti-ganti-pass (calendar year pairs)
-  "Holidays Act 1951 s. 3: a public holiday on the weekly holiday (Sunday in
-the Saturday/Sunday states) gives the following day, or, when that day is
-already a public holiday, the day after it. The holidays of YEAR (PAIRS and
-the s. 8 days of CALENDAR) are taken in date order. Two holidays on one
-weekday give no extra day (JPM, 31 July 2024)."
-  (let ((taken (make-hash-table :test #'eql))
-        (days (mapcar #'car pairs))
-        (extra '()))
-    (dolist (tr (calendar-transfers calendar))
-      (let ((to (calendar-transfer-to tr)))
-        (when (and to (= year (date-year to)))
-          (push to days))))
-    (dolist (d days)
-      (setf (gethash (date-rd d) taken) t))
-    (dolist (d (sort (remove-duplicates days :test #'=) #'cl:< :key #'date-rd))
-      (when (= 7 (date-day-of-week d))
-        (let ((next (+ d 1)))
-          (loop while (gethash (date-rd next) taken)
-                do (setf next (+ next 1)))
-          (setf (gethash (date-rd next) taken) t)
-          (push (cons next "Cuti (Akta 369 s. 3)") extra))))
-    (append pairs (nreverse extra))))
-
 ;;; --- Gazette corpora (Dashain, Poya, Vesak/Deepavali, …) --------------
 
 (defvar *np-gazette* nil)
@@ -531,85 +480,6 @@ weekday give no extra day (JPM, 31 July 2024)."
   (gazette-transfers-for-year (lk-poya) year))
 
 ;;; --- South Korea: 대체공휴일 (규정 제3조) and 선거일 (공직선거법 제34조) ---
-
-(defparameter *kr-holiday-kinds*
-  '(("3·1절" . :national) ("광복절" . :national) ("개천절" . :national)
-    ("한글날" . :national) ("제헌절" . :national)
-    ("설날 전날" . :seol) ("설날" . :seol) ("설날 다음 날" . :seol)
-    ("추석 전날" . :chuseok) ("추석" . :chuseok) ("추석 다음 날" . :chuseok)
-    ("석가탄신일" . :buddha) ("부처님오신날" . :buddha) ("노동절" . :labor)
-    ("어린이날" . :children) ("기독탄신일" . :xmas))
-  "The 규정 제2조 item each holiday name stands for, as 제3조 refers to them:
-:NATIONAL 제2호 (국경일), :SEOL 제4호, :BUDDHA 제5호 (제6호 before 2026),
-:LABOR 제6호, :CHILDREN 제7호, :CHUSEOK 제9호, :XMAS 제10호. Any other name
-(1월 1일, 현충일, 선거일) is a 공휴일 that has no 대체공휴일.")
-
-(defun kr-substitute-kinds (date)
-  "The kinds of 규정 제3조 in force on DATE, as four values: kinds that get a
-대체공휴일 on a Saturday, on a Sunday, when two 공휴일 coincide on a weekday,
-and whether a 대체공휴일 may fall on a Saturday.
-
-- before 2013-11-05: no 대체공휴일.
-- 대통령령 제24828호 (2013. 11. 5.): 설날·추석 when they coincide with another
-  공휴일 (a Sunday is one); 어린이날 on a Saturday or another 공휴일.
-- 대통령령 제31930호 (2021. 8. 4.): 국경일 and 어린이날 on a Saturday or
-  Sunday; 설날·추석 on a Sunday; any of them on a weekday with another
-  공휴일; a Saturday 대체공휴일 moves on (제3조 ③).
-- 대통령령 제33448호 (2023. 5. 4.): adds 부처님오신날 and 기독탄신일.
-- 대통령령 제36290호 (2026. 5. 1.): adds 노동절."
-  (cond ((< date (make-date 2013 11 5)) (values '() '() '() t))
-        ((< date (make-date 2021 8 4))
-         (values '(:children) '(:seol :chuseok :children) '(:seol :chuseok :children) t))
-        (t
-         (let ((weekend (append '(:national :children)
-                                (when (>= date (make-date 2023 5 4)) '(:buddha :xmas))
-                                (when (>= date (make-date 2026 5 1)) '(:labor)))))
-           (values weekend (append weekend '(:seol :chuseok))
-                   (append weekend '(:seol :chuseok)) nil)))))
-
-(defun kr-daeche-gonghyuil-pass (calendar year pairs)
-  "관공서의 공휴일에 관한 규정 제3조: PAIRS (DATE . NAME) of YEAR with each
-대체공휴일 added. A holiday of a kind KR-SUBSTITUTE-KINDS names that falls on a
-Saturday or Sunday, or that coincides with another 공휴일 on a weekday (one
-day for each coinciding holiday after the first: 2025-05-05 gives 05-06
-only), gets the first 비공휴일 after it: a day that is no Sunday and no
-공휴일 of 제2조 — a rule day, a 임시공휴일 of CALENDAR's transfers or a
-대체공휴일 placed before it (제3조 ②) — and, from 2021-08-04, no Saturday
-(제3조 ③). Substitutes are placed in date order."
-  (let ((by-day (make-hash-table :test #'eql))
-        (taken (make-hash-table :test #'eql))
-        (extra '()))
-    (dolist (pair pairs)
-      (pushnew (cdr pair) (gethash (date-rd (car pair)) by-day) :test #'equal)
-      (setf (gethash (date-rd (car pair)) taken) t))
-    (dolist (tr (calendar-transfers calendar))
-      (let ((to (calendar-transfer-to tr)))
-        (when (and to (= (date-year to) year))
-          (setf (gethash (date-rd to) taken) t))))
-    (flet ((kind (name) (cdr (assoc name *kr-holiday-kinds* :test #'equal)))
-           (free-p (d saturday-ok)
-             (not (or (gethash (date-rd d) taken)
-                      (= (date-day-of-week d) 7)
-                      (and (= (date-day-of-week d) 6) (not saturday-ok))))))
-      (dolist (rd (sort (loop for rd being the hash-keys of by-day collect rd) #'cl:<))
-        (let* ((date (date-from-rd rd))
-               (names (gethash rd by-day))
-               (dow (date-day-of-week date)))
-          (multiple-value-bind (saturday-kinds sunday-kinds overlap-kinds saturday-ok)
-              (kr-substitute-kinds date)
-            (let ((lost (cond ((= dow 6) (count-if (lambda (n) (member (kind n) saturday-kinds)) names))
-                              ((= dow 7) (count-if (lambda (n) (member (kind n) sunday-kinds)) names))
-                              ((and (>= (length names) 2)
-                                    (some (lambda (n) (member (kind n) overlap-kinds)) names))
-                               (1- (length names)))
-                              (t 0))))
-              (loop repeat lost
-                    do (let ((d (+ date 1)))
-                         (loop until (free-p d saturday-ok)
-                               do (setf d (+ d 1)))
-                         (setf (gethash (date-rd d) taken) t)
-                         (push (cons d "대체공휴일") extra))))))))
-    (append pairs (nreverse extra))))
 
 (defparameter *kr-president-term-ends* '((2008 2 24) (2013 2 24) (2022 5 9))
   "임기만료일 of the presidential terms that ended at term (the 2017 and 2025
@@ -882,74 +752,6 @@ Al-Quran are estimates (MY-THAIPUSAM-ESTIMATE, tabular 17 Ramadan)."
   "True when YEAR is after the last DGPA calendar: its days follow the statute
 and the 補假 rules, but no 調整放假 can be known yet."
   (> year *tw-last-calendar-year*))
-
-(defparameter *tw-spring-names* '("小年夜" "農曆除夕" "春節")
-  "The 春節 days: on a weekend, 補假 on the following workdays.")
-
-(defun tw-bujia-pass (calendar year pairs)
-  "補假 for the days off of YEAR in PAIRS (DATE . NAME):
-
-- 除夕/春節 (and 小年夜 from 2026) on a Saturday or Sunday: one day each on
-  the workdays after the last of them, from 2003 (週休二日實施辦法 第3條,
-  2002-08-30 修正).
-- Any other day off on a Saturday: the workday before; on a Sunday: the
-  workday after, from 2015 (實施辦法 第5條之1; 條例 第8條). A 1 January on a
-  Saturday gives 31 December of YEAR.
-- 兒童節 on 民族掃墓節, from 2013 (實施辦法 第5條): the day before, or the day
-  after when it is a Thursday; that day, if a weekend day, moves as above.
-
-A workday is a Monday–Friday that is no day off and no 調整放假 of CALENDAR."
-  (let ((taken (make-hash-table :test #'eql))
-        (extra '()))
-    (dolist (pair pairs)
-      (setf (gethash (date-rd (car pair)) taken) t))
-    (dolist (tr (calendar-transfers calendar))
-      (let ((to (calendar-transfer-to tr)))
-        (when to (setf (gethash (date-rd to) taken) t))))
-    (labels ((weekend-p (d) (>= (date-day-of-week d) 6))
-             (free-p (d) (not (or (weekend-p d) (gethash (date-rd d) taken))))
-             (step-to (d by)
-               (loop do (setf d (+ d by)) until (free-p d))
-               d)
-             (place (d name)
-               (setf (gethash (date-rd d) taken) t)
-               (push (cons d name) extra))
-             (by-date (list)
-               ;; Date order, ties by name, so the result is the same for any
-               ;; rule order (兒童節 takes its day before 民族掃墓節 does).
-               (sort (copy-list list)
-                     (lambda (a b)
-                       (or (cl:< (date-rd (car a)) (date-rd (car b)))
-                           (and (= (date-rd (car a)) (date-rd (car b)))
-                                (string< (princ-to-string (cdr a)) (princ-to-string (cdr b)))
-                                t))))))
-      (let ((qingming (car (find "民族掃墓節" pairs :key #'cdr :test #'equal)))
-            (children (make-date year 4 4)))
-        (dolist (pair (by-date pairs))
-          (let ((d (car pair)) (name (cdr pair)))
-            (unless (member name *tw-spring-names* :test #'equal)
-              (block one
-                (when (and (equal name "兒童節") (>= year 2013) qingming
-                           (= (date-rd qingming) (date-rd children)))
-                  (setf d (+ children (if (= 4 (date-day-of-week children)) 1 -1)))
-                  (unless (weekend-p d)
-                    (place d "兒童節 (與民族掃墓節同日)")
-                    (return-from one)))
-                (when (and (weekend-p d) (>= year 2015))
-                  (place (step-to d (if (= 6 (date-day-of-week d)) -1 1))
-                         (format nil "補假 (~a)" name)))))))
-        (when (>= year 2003)
-          (let* ((spring (by-date (remove-if-not (lambda (p) (member (cdr p) *tw-spring-names* :test #'equal))
-                                                 pairs)))
-                 (last (car (car (last spring)))))
-            (dolist (pair spring)
-              (when (weekend-p (car pair))
-                (setf last (step-to last 1))
-                (place last "補假 (春節)")))))
-        (let ((new-year (make-date (1+ year) 1 1)))
-          (when (and (>= (1+ year) 2015) (= 6 (date-day-of-week new-year)))
-            (place (step-to new-year -1) "補假 (開國紀念日)")))))
-    (append pairs (nreverse extra))))
 
 ;;; Taiwan (ROC post-1945) — national holidays under ROC calendar law
 (define-calendar taiwan-holidays-calendar (:register "TW" :constructor taiwan-holidays-calendar
