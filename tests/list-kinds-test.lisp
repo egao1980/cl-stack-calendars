@@ -284,7 +284,7 @@ else the first active base with a holiday not in its :EXCEPT."
 (deftest renamed-state-aliases
   (dolist (pair '(("BU" "MM") ("BUMM" "MM") ("ZR" "CD") ("ZRCD" "CD") ("HV" "BF") ("HVBF" "BF")
                   ("DY" "BJ") ("DYBJ" "BJ") ("RH" "ZW") ("RHZW" "ZW") ("NH" "VU") ("NHVU" "VU")
-                  ("AIDJ" "DJ")))
+                  ("AIDJ" "DJ") ("TP" "TL") ("TPTL" "TL")))
     (destructuring-bind (alias target) pair
       (ok (eq (find-calendar alias) (find-calendar target)) (format nil "~a → ~a" alias target))
       (ok (equal target (calendar-alias-target alias)))))
@@ -295,10 +295,8 @@ else the first active base with a holiday not in its :EXCEPT."
   (ng (calendar-alias-target "AI") "AI is Anguilla")
   (ng (calendar-alias-target "GE") "GE is Georgia")
   (ok (string= "AI" (country-calendar-code (country-calendar "AI"))))
-  ;; No calendar for KI or TL: the normal not-found.
+  ;; No calendar for KI: the normal not-found. TL has one since #166.
   (ok (signals (find-calendar "GEHH") 'calendar-not-found))
-  (ok (signals (find-calendar "TPTL") 'calendar-not-found))
-  (ng (find-calendar "TP" :errorp nil))
   (ok (signals (register-calendar-alias "GE" "XX") 'calendar-error) "a current code is refused")
   (ok (every (lambda (row) (third row)) (list-calendar-aliases)) "every alias has its rename date"))
 

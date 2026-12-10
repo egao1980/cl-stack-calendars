@@ -410,6 +410,10 @@ What changed in 0.62.0 (#166, small European states, part 3):
 
 - **XK, MD, AL, VA, IM** answer from rule calendars: XK from 2009, MD from 2004, AL from 2019, VA from 2000, IM from 2013. XK and AL weekend rules chain to the next working days; Bajram dates from the yearly lists, tabular estimates elsewhere (`:provisional`). MD, VA and IM are `:secondary` (transfers not collected, no official list, the Act unread). BA stays on the corpus (entity model, #199).
 
+What changed in 0.69.0 (#166, states with no corpus, part 1):
+
+- **WS, MO, TL, MH, TV** answer from rule calendars; date-holidays never had them. WS from 2008 (Public Holidays Act 2008, Sunday-only moves, MCIL gold 2017-2019 and 2025-2027), MO from 2000 (OE 60/2000, gold 2000 and 2017-2027), TL from 2006 (Lei 10/2005, Eids estimated: `:provisional`), MH from 2000 (1 MIRC Ch. 9), TV from 2002 (Cap. 4.50). Each is in `list-country-calendars`; outside its coverage there is no corpus to fall back on, so the years signal `calendar-out-of-range` with the starter's coverage. The TP and TPTL aliases now resolve to TL.
+
 What changed in 0.68.0 (#166, Africa, part 3):
 
 - **KM, ER, GM, SZ** answer from rule calendars: KM from 2026 (Décret 25-147), ER from 2010 (secondary list from Ministry of Information reports, Ge'ez days fixed), GM 2020-2026 (Office of the President declarations), SZ from 2000 (Act 71 of 1938 with its Sunday and Boxing Day provisos). EH, LR, DJ, CF stay on the corpus (issues filed).

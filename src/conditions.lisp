@@ -89,8 +89,8 @@ Restart: CONTINUE answers with the logic engine.")
   ((calendar :initarg :calendar :reader calendar-out-of-range-calendar)
    (date :initarg :date :reader calendar-out-of-range-date)
    (coverage :initarg :coverage :initform nil :reader calendar-out-of-range-coverage
-             :documentation "(FROM-YEAR . TO-YEAR), (FROM-YEAR . NIL) when
-open-ended, or :NONE for a stub."))
+             :documentation "(FROM-YEAR . TO-YEAR), (FROM-YEAR . NIL) when open-ended, a list of such ranges,
+or :NONE for a stub."))
   (:documentation "Signaled by HOLIDAY-P when DATE lies outside the years a
 data-derived calendar covers (see CALENDAR-COVERAGE), or the calendar is an
 empty stub. Restarts: USE-VALUE (return that as HOLIDAY-P's value) and
@@ -101,8 +101,12 @@ get NIL without a signal.")
                (format stream "~a: ~a is outside the calendar's data (~a)"
                        (calendar-name (calendar-out-of-range-calendar condition))
                        (calendar-out-of-range-date condition)
-                       (cond ((and (consp coverage) (cdr coverage))
-                              (format nil "covers ~d–~d" (car coverage) (cdr coverage)))
-                             ((consp coverage)
-                              (format nil "covers ~d onward" (car coverage)))
-                             (t "stub with no holiday data")))))))
+                       (if (consp coverage)
+                           ;; One range, or a list of ranges ((2016 . 2018) (2025 . 2026)).
+                           (format nil "covers ~{~a~^, ~}"
+                                   (mapcar (lambda (r)
+                                             (if (cdr r)
+                                                 (format nil "~d–~d" (car r) (cdr r))
+                                                 (format nil "~d onward" (car r))))
+                                           (if (consp (car coverage)) coverage (list coverage))))
+                           "stub with no holiday data"))))))

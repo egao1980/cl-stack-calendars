@@ -909,6 +909,64 @@ YMD, MONTH-START."
   (rule (observed ?d ?n) :- (in-lieu ?d ?n ?d))
   (rule (observed ?t ?l) :- (in-lieu ?t ?n ?d) (/= ?t ?d) (sub-label ?n ?l)))
 
+;; Oceania (#166): Marshall Islands.
+
+(define-rule-module :mh-mirc-ch-9-s-902
+    (:authority ("Public Holidays Act 1988 (Marshall Islands, 1 MIRC Ch. 9) § 902 proviso — if any public holiday referred to in the Schedule hereto falls on a Saturday, the Friday preceding or if it falls on a Sunday the following Monday shall be a public holiday, unless otherwise directed by the Public Service Commission in consultation with the Cabinet. The Schedule day stays a holiday; the Friday or Monday is added")
+     :uri ("https://rmiparliament.org/cms/images/LEGISLATION/PRINCIPAL/1988/1988-0016/1988-0016_2.pdf")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :mh-mirc-ch-9-s-902))
+  (rule (observed ?f ?l) :- (nominal-live ?d ?n :mh-mirc-ch-9-s-902) (weekday ?d 6)
+        (next-day ?f ?d) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :mh-mirc-ch-9-s-902) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+;; Oceania (#166): Tuvalu.
+
+(define-rule-module :tv-pha-s-2-1
+    (:authority ("Public Holidays Act (Tuvalu, Cap. 4.50, 2022 Rev.; Cap. 22.10, 2008 Rev.) s. 2(1) proviso — if any public holiday falls on a Saturday or a Sunday, the Monday next following shall be a public holiday unless otherwise ordered by the Minister by notice; the day itself stays a public holiday")
+     :uri ("https://www.tuvalu-legislation.tv/cms/images/LEGISLATION/PRINCIPAL/1937/1937-0005/1937-0005_2.pdf")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :tv-pha-s-2-1))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :tv-pha-s-2-1) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :tv-pha-s-2-1) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :tv-pha-s-2-3
+    (:authority ("Public Holidays Act (Tuvalu, Cap. 4.50, 2022 Rev.; Cap. 22.10, 2008 Rev.) s. 2(1) proviso and s. 2(3) — 2 October and 26 December: on a Saturday the Monday next following (s. 2(1)); when either day falls on a Sunday the Monday and Tuesday next following shall be public holidays, and when either day falls on a Monday the Tuesday next following (s. 2(3)); the day itself stays a public holiday")
+     :uri ("https://www.tuvalu-legislation.tv/cms/images/LEGISLATION/PRINCIPAL/1937/1937-0005/1937-0005_2.pdf")
+     :needs ((weekday 1 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :tv-pha-s-2-3))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :tv-pha-s-2-3) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :tv-pha-s-2-3) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l))
+  (rule (observed ?t ?l) :- (nominal-live ?d ?n :tv-pha-s-2-3) (weekday ?d 7)
+        (next-day ?d ?m) (next-day ?m ?t) (sub-label ?n ?l))
+  (rule (observed ?t ?l) :- (nominal-live ?d ?n :tv-pha-s-2-3) (weekday ?d 1)
+        (next-day ?d ?t) (sub-label ?n ?l)))
+
+;; Oceania (#166): Samoa.
+
+(define-rule-module :ws-pha-2008-s-2-l
+    (:authority ("Public Holidays Act 2008 (Samoa, No. 3, consolidated to 31 Dec 2022) s. 2 'public holiday' para (l) — the Monday after the days referred to in paragraphs (a), (b), (c), (d) and (h) where that day falls on a Sunday; the Sunday stays (the MCIL lists print both); a Saturday is not moved. Para (h) is Mothers' Day (always a Monday): applied to Independence Day (i) as the Ministry of Commerce, Industry and Labour does (1 June 2025 -> 2 June)")
+     :uri ("http://web.archive.org/web/20241230020041/https://paclii.org/ws/legis/consol_act_2022/pha2008163.pdf")
+     :needs ((weekday 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ws-pha-2008-s-2-l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :ws-pha-2008-s-2-l) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :ws-pha-2008-s-2-l-m
+    (:authority ("Public Holidays Act 2008 (Samoa) s. 2 'public holiday' paras (l) and (m) — Christmas Day or New Year's Day on a Sunday: the Monday after (para (l); that Monday is Boxing Day or 2 January already) and the Tuesday after (para (m)(i), (ii)); the Sunday stays")
+     :uri ("http://web.archive.org/web/20241230020041/https://paclii.org/ws/legis/consol_act_2022/pha2008163.pdf")
+     :needs ((weekday 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ws-pha-2008-s-2-l-m))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :ws-pha-2008-s-2-l-m) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l))
+  (rule (observed ?t ?l) :- (nominal-live ?d ?n :ws-pha-2008-s-2-l-m) (weekday ?d 7)
+        (next-day ?d ?m) (next-day ?m ?t) (sub-label ?n ?l)))
+
 ;; Africa (#166): Eswatini.
 
 (define-rule-module :sz-pha-1938-s-2-a

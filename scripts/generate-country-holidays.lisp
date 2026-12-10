@@ -27,6 +27,13 @@
     ("OST" "South Ossetia" "Limited recognition — extend from local calendar")
     ("SOL" "Somaliland" "Unrecognized — extend from local calendar")))
 
+(defparameter *starter-only*
+  ;; Codes date-holidays lacks that answer from a normative starter (#166):
+  ;; an empty file so COUNTRY-CALENDAR and the index know the code. Indexed
+  ;; with the corpus codes (alphabetical), not with the stubs.
+  '(("WS" "Samoa") ("MO" "Macao") ("TL" "Timor-Leste") ("MH" "Marshall Islands")
+    ("TV" "Tuvalu")))
+
 (defun read-sexp (path)
   (with-open-file (in path :external-format :utf-8)
     (read in)))
@@ -89,6 +96,17 @@
   (destructuring-bind (code name note) extra
     (when (write-stub code name note)
       (format t "~&wrote stub ~a~%" code))))
+
+(dolist (row *starter-only*)
+  (destructuring-bind (code name) row
+    (let ((path (country-sexp-path code)))
+      (unless (probe-file path)
+        (with-open-file (out path :direction :output :external-format :utf-8)
+          (format out ";; No date-holidays corpus: COUNTRY-CALENDAR answers from the normative~%")
+          (format out ";; starter; outside its :COVERAGE the years signal CALENDAR-OUT-OF-RANGE (#166).~%")
+          (format out "(~% :code ~s~% :name ~s~% :source \"none\"~%" code name)
+          (format out " :note \"No date-holidays corpus; answers from the normative starter (#166)\"~% :days ()~%)~%"))
+        (format t "~&wrote starter-only ~a~%" code)))))
 
 (let* ((rows (mapcar #'file-row (country-files)))
        (n (write-index rows))

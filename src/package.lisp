@@ -582,6 +582,11 @@
    #:eritrea-holidays-calendar #:er-confidence #:er-provisional-year-p
    #:gambia-holidays-calendar #:gm-confidence #:gm-provisional-year-p
    #:eswatini-holidays-calendar #:sz-confidence #:sz-provisional-year-p
+   #:samoa-holidays-calendar #:ws-confidence #:ws-provisional-year-p
+   #:marshall-islands-holidays-calendar #:mh-confidence #:mh-provisional-year-p
+   #:tuvalu-holidays-calendar #:tv-confidence #:tv-provisional-year-p
+   #:timor-leste-holidays-calendar #:tl-confidence #:tl-provisional-year-p
+   #:macao-holidays-calendar #:mo-confidence #:mo-provisional-year-p
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p
