@@ -129,9 +129,11 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | MD | normative | yes | — | — | — | — | — | secondary 2004–2040 | — |
 | ME | normative | yes | — | — | — | — | — | — | — |
 | MG | normative | yes | nationwide | 2006–2040 | 2000–2023 (secondary sources) | — | 2027 | estimated 2000; secondary 2001; estimated 2002–2003; secondary 2004–2005; estimated 2008; secondary 2010; estimated 2021; secondary 2023; provisional 2027–2040 | 40: Décret n° 62-150 du 28 mars 1962 déterminant les modalités d'applicat… |
+| MH | normative | yes | — | — | — | — | 2015 | provisional 2015–2040 | — |
 | MK | normative | yes | nationwide | 2010–2025 | — | — | 2026 | provisional 2026–2040 | 18: Закон за празниците на Република Македонија, Службен весник на Републ… |
 | ML | normative | — | — | — | — | — | — | — | — |
 | MM | normative | — | — | — | — | — | — | — | — |
+| MO | normative | yes | nationwide | 2000–2027 | — | — | — | — | 16: Ordem Executiva n.º 60/2000 - Define os feriados na RAEM, OE 60/2000 … |
 | MR | normative | yes | — | — | — | — | 2027 | provisional 2000–2040 | — |
 | MS | normative | yes | nationwide | 2020–2026 | — | — | 2027 | provisional 2000–2012; provisional 2017; provisional 2027–2040 | 13: Public Holidays Act (Cap. 6.09), Act 19 of 1954, amended by S.R.O. 15… |
 | MT | normative | — | — | — | — | — | — | — | — |
@@ -189,10 +191,12 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | TH | normative | yes | government offices | 2019–2040 | 2000–2018 (secondary sources) | — | 2027 | secondary 2000–2018; provisional 2027–2040 | 32: J. C. Eade, 'Rules for interpolation in the Thai calendar: Suriyayatr… |
 | TH-BANK | normative | — | Bank of Thailand, financial institutions | 2000–2040 | — | — | 2028 | provisional 2028–2040 | 35: J. C. Eade, 'Rules for interpolation in the Thai calendar: Suriyayatr… |
 | TJ | normative | — | — | — | — | — | — | — | — |
+| TL | normative | yes | — | — | — | — | 2006 | provisional 2006–2040 | — |
 | TN | normative | — | — | — | — | — | — | — | — |
 | TO | normative | yes | nationwide | 2021–2026 | — | — | — | secondary 2013–2017; secondary 2019; secondary 2022; secondary 2024–2040 | 6: Public Holidays Act (Cap. 8.11, 2020 Revised Edition; formerly Cap. 5… |
 | TR | normative | — | — | — | — | — | — | — | — |
 | TT | normative | yes | — | — | — | — | 2027 | provisional 2000–2007; provisional 2027–2040 | — |
+| TV | normative | yes | — | — | — | — | 2019 | secondary 2002–2007; provisional 2019–2040 | — |
 | TW | normative | yes | nationwide | 2000–2040 | — | — | 2028 | — | 6: 公務人員週休二日實施辦法 第3條、第11條 (A0030127; 2001-01-01 施行; 2002-08-30, 2014-09-2… |
 | TZ | normative | — | — | — | — | — | — | — | — |
 | UA | normative | — | — | — | — | — | — | — | — |
@@ -208,6 +212,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | VG | normative | yes | nationwide | 2015–2027 | — | — | 2028 | secondary 2015–2027; provisional 2028–2040 | 16: Public Holidays Act, Cap. 199 (Revised Laws of the Virgin Islands) |
 | VN | normative | yes | nationwide | 2000–2040 | — | — | 2028 | — | 8: Bộ luật Lao động 1994 Điều 73; Luật 35/2002/QH10; Luật 84/2007/QH11 (… |
 | WEEKEND | normative | — | — | — | — | — | — | — | — |
+| WS | normative | yes | nationwide | 2017–2027 | — | — | — | secondary 2008–2010; provisional 2011; secondary 2012–2015; provisional 2016; secondary 2020; provisional 2021; secondary 2022–2024; secondary 2028–2040 | 11: Public Holidays Act 2008 (No. 3), Public Holidays Act 2008, No. 3, s … |
 | XK | normative | yes | nationwide | 2024–2025 | — | — | 2026 | provisional 2009–2023; provisional 2026–2040 | 4: Ligji Nr. 03/L-064 për festat zyrtare në Republikën e Kosovës (Zakon … |
 | YE | normative | — | — | — | — | — | — | — | — |
 | ZA | normative | yes | nationwide | 2000–2040 | — | — | 2028 | provisional 2028–2040 | 38: Public Holidays Act 36 of 1994 |

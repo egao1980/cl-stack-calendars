@@ -286,7 +286,7 @@ STATUTE_REMOVED: dict[str, list[tuple[str, str]]] = {
 
 
 # The header's parenthesis names the scope (generate-coverage-table.lisp).
-LABEL_NAME: dict[str, str] = {"CC": "Cocos Keeling Islands"}
+LABEL_NAME: dict[str, str] = {"CC": "Cocos Keeling Islands", "MO": "Macao"}
 
 # Weekend eras written into the fixture (default Saturday-Sunday).
 WEEKENDS: dict[str, str] = {"BN": "((nil 5 7))"}

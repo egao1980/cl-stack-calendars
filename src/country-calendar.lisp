@@ -227,7 +227,12 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("KM" . comoros-holidays-calendar)
     ("ER" . eritrea-holidays-calendar)
     ("GM" . gambia-holidays-calendar)
-    ("SZ" . eswatini-holidays-calendar))
+    ("SZ" . eswatini-holidays-calendar)
+    ("WS" . samoa-holidays-calendar)
+    ("MH" . marshall-islands-holidays-calendar)
+    ("TV" . tuvalu-holidays-calendar)
+    ("TL" . timor-leste-holidays-calendar)
+    ("MO" . macao-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -365,7 +370,9 @@ source; KM: none of the 2026 decree's changes; ER: Ge'ez New Year and Meskel
 a year off in the leap cycle, computed Eids; GM: 22 July and Laylat al-Qadr
 kept, no Boxing Day, one-day Eids; SZ: fixed Incwala and Umhlanga, no
 Boxing Day Tuesday; #166). The corpus file stays
-as shipped; its days are no longer consulted.")
+as shipped; its days are no longer consulted. Codes date-holidays lacks (WS,
+MO, TL, MH, TV; #166) have an empty file: their years outside the starter's
+:COVERAGE signal CALENDAR-OUT-OF-RANGE.")
 
 (defclass normative-country-calendar (country-holiday-calendar)
   ((normative :initarg :normative :reader country-calendar-normative
@@ -413,10 +420,23 @@ starter replaces them (rule REPLACED of module :LISTED-DAYS)."
     (%check-engine)
     (cl-stack-calendars/logic:list-date-rows calendar date)))
 
+(defun %corpus-twin-empty-p (calendar)
+  "True when CALENDAR's corpus twin has no rows (a code date-holidays lacks,
+#166): outside the starter's :COVERAGE nothing answers, so the years signal
+CALENDAR-OUT-OF-RANGE with the starter's coverage."
+  (let ((corpus (country-calendar-corpus calendar)))
+    (or (null corpus) (country-calendar-stub-p corpus))))
+
 (defmethod holiday-p ((calendar normative-country-calendar) date)
   "Without :TYPES, the starter's answer. With :TYPES, the starter's holiday
-when :PUBLIC is counted, plus the corpus rows of the other counted types."
-  (%outside-starter (calendar date) (holiday-p corpus date)
+when :PUBLIC is counted, plus the corpus rows of the other counted types.
+Outside the starter's coverage: the corpus, or with an empty corpus twin
+CALENDAR-OUT-OF-RANGE (strict) or NIL."
+  (%outside-starter (calendar date)
+      (if (%corpus-twin-empty-p calendar)
+          (call-with-coverage calendar date (calendar-strict-p calendar)
+                              (lambda () (values nil nil)))
+          (holiday-p corpus date))
    (if (null (%calendar-types calendar))
       (holiday-p (country-calendar-normative calendar) date)
       (call-with-coverage
@@ -426,7 +446,11 @@ when :PUBLIC is counted, plus the corpus rows of the other counted types."
          (cl-stack-calendars/logic:list-holiday-p calendar date))))))
 
 (defmethod business-day-p ((calendar normative-country-calendar) date)
-  (%outside-starter (calendar date) (business-day-p corpus date)
+  (%outside-starter (calendar date)
+      (if (%corpus-twin-empty-p calendar)
+          ;; HOLIDAY-P signals (strict); CONTINUE leaves the weekend test.
+          (and (not (weekend-day-p calendar date)) (not (holiday-p calendar date)))
+          (business-day-p corpus date))
     (let ((starter (country-calendar-normative calendar))
           (types (%calendar-types calendar)))
       (cond ((null types) (business-day-p starter date))
@@ -444,6 +468,17 @@ when :PUBLIC is counted, plus the corpus rows of the other counted types."
 (defmethod calendar-weekend-days ((calendar normative-country-calendar))
   (calendar-weekend-days (country-calendar-normative calendar)))
 
+(defun %outside-holidays (calendar corpus start end)
+  "The holidays of [START, END], a span outside the starter's coverage: the
+corpus's, or with an empty corpus twin HOLIDAY-P of CALENDAR day by day, so
+a strict calendar signals CALENDAR-OUT-OF-RANGE with the starter's coverage."
+  (if (%corpus-twin-empty-p calendar)
+      (loop for d = start then (+ d 1)
+            while (<= d end)
+            for (holidayp name) = (multiple-value-list (holiday-p calendar d))
+            when holidayp collect (make-holiday-observance d name :public))
+      (holidays-between corpus start end)))
+
 (defmethod holidays-between :around ((calendar normative-country-calendar) start end)
   "Outside the starter's coverage the corpus answers: the range is cut at the
 coverage bounds."
@@ -459,13 +494,13 @@ coverage bounds."
             (let ((from (make-date (car r) 1 1))
                   (to (and (cdr r) (make-date (cdr r) 12 31))))
               (when (and pos (< pos from) (<= pos end))
-                (push (holidays-between corpus pos (min end (- from 1))) out))
+                (push (%outside-holidays calendar corpus pos (min end (- from 1))) out))
               (when pos
                 (let ((s (max pos from)) (e (if to (min end to) end)))
                   (when (<= s e) (push (call-next-method calendar s e) out))))
               (setf pos (and pos to (max pos (+ to 1))))))
           (when (and pos (<= pos end))
-            (push (holidays-between corpus pos end) out))
+            (push (%outside-holidays calendar corpus pos end) out))
           (reduce #'append (nreverse out))))))
 
 (defmethod holidays-between ((calendar normative-country-calendar) start end)
@@ -484,7 +519,9 @@ that answer outside it."
         (corpus (and (country-calendar-corpus calendar)
                      (calendar-coverage (country-calendar-corpus calendar)))))
     (if (or (null starter) (not (consp corpus)))
-        starter
+        ;; No corpus years (#166 codes date-holidays lacks): the starter's
+        ;; own ranges, gaps kept (FJ-style lists of years).
+        (calendar-coverage (country-calendar-normative calendar))
         (cons (min (car starter) (car corpus))
               (and (cdr starter) (cdr corpus) (max (cdr starter) (cdr corpus)))))))
 

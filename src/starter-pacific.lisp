@@ -356,3 +356,114 @@ Monday (8 June on a Saturday: s. 9(g) gives Monday 10 June)."
 
 (define-proclaimed-days "FJ" fiji-holidays-calendar "fj/proclaimed.sexp"
   :years ((2016 2017 :primary) (2023 2027 :primary)))
+
+;;; --- Samoa -----------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +ws-pha+
+    "Public Holidays Act 2008 (No. 3, in force 2008-01-01) s. 2 'public holiday', consolidated to 31 Dec 2022, http://web.archive.org/web/20241230020041/https://paclii.org/ws/legis/consol_act_2022/pha2008163.pdf"))
+
+(defun ws-monday-after-second-sunday (month)
+  "PHA 2008 s. 2 (h), (j), (k): the Monday after the second Sunday in MONTH."
+  (lambda (year) (+ (nth-weekday-of-month year month 7 2) 1)))
+
+(define-calendar samoa-holidays-calendar
+    (:register "WS" :constructor samoa-holidays-calendar :coverage (2008))
+  ;; From 2008 (the Shops Ordinance 1961 list before it was not retrieved).
+  ;; Only Sunday holidays move (paras (l), (m)). Election days (para (n),
+  ;; from 2009-10-27) and Head of State days (para (o), s. 7) are rows. No
+  ;; date line here: 30 December 2011 did not exist in Samoa, the calendar
+  ;; still answers for it (docs/AUTHORITIES.md).
+  (:fixed "New Year's Day" 1 1 :observed :ws-pha-2008-s-2-l-m :authority #.+ws-pha+)
+  (:fixed "Day after New Year's Day" 1 2 :observed :ws-pha-2008-s-2-l :authority #.+ws-pha+)
+  (:easter "Good Friday" -2 :authority #.+ws-pha+)
+  (:easter "Saturday after Good Friday" -1 :authority #.+ws-pha+)
+  (:easter "Easter Monday" 1 :authority #.+ws-pha+)
+  (:computed "Mothers' Day" (ws-monday-after-second-sunday 5) :authority #.+ws-pha+)
+  (:fixed "Independence Day" 6 1 :observed :ws-pha-2008-s-2-l
+   :authority "Public Holidays Act 2008 s. 2 (i) (the name; the date 1 June from the MCIL lists, e.g. https://www.mcil.gov.ws/wp-content/uploads/2017/08/RevisedPublicHolidayListnewest.pdf); para (l) applied as MCIL does")
+  (:computed "Fathers' Day" (ws-monday-after-second-sunday 8) :authority #.+ws-pha+)
+  (:computed "White Monday (Lotu a Tamaiti)" (ws-monday-after-second-sunday 10) :authority #.+ws-pha+)
+  (:fixed "Christmas Day" 12 25 :observed :ws-pha-2008-s-2-l-m :authority #.+ws-pha+)
+  (:fixed "Boxing Day" 12 26 :observed :ws-pha-2008-s-2-l :authority #.+ws-pha+))
+
+(define-proclaimed-days "WS" samoa-holidays-calendar "ws/proclaimed.sexp"
+  ;; MCIL lists 2017-2019, 2025-2027. Election years 2011, 2016, 2021: polling
+  ;; days not sourced. Head of State days (s. 7) not collected.
+  :years ((2011 2011 :provisional) (2016 2016 :provisional) (2021 2021 :provisional)
+          (2017 2019 :primary) (2025 2027 :primary) (2008 nil :secondary)))
+
+;;; --- Marshall Islands ------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +mh-pha+
+    "Public Holidays Act 1988 (1 MIRC Ch. 9, P.L. 1988-16, in force 1988-10-24, as amended to P.L. 1995-134) § 902, Schedule, https://rmiparliament.org/cms/images/LEGISLATION/PRINCIPAL/1988/1988-0016/1988-0016_2.pdf"))
+
+(define-calendar marshall-islands-holidays-calendar
+    (:register "MH" :constructor marshall-islands-holidays-calendar :coverage (2000))
+  ;; The Schedule's days in all public offices, from 2000 (dates unchanged
+  ;; since P.L. 1995-134; P.L. 2003-99 and 2005-35 renamed 1 March only).
+  ;; General Election Day (3rd Monday of November of the election year,
+  ;; P.L. 2015-38) is left out: no source for the election years. § 905
+  ;; special days: no notices found. Fridays never need § 902.
+  (:fixed "New Year's Day" 1 1 :observed :mh-mirc-ch-9-s-902 :authority #.+mh-pha+)
+  (:fixed "Nuclear Victims Remembrance Day" 3 1 :observed :mh-mirc-ch-9-s-902
+   :authority "Public Holidays Act 1988 Schedule; § 908 (P.L. 2003-99: 'Memorial Day and Nuclear Survivors Remembrance Day'); name per P.L. 2005-35; the earlier name not confirmed, the date unchanged, https://rmiparliament.org/cms/images/LEGISLATION/PRINCIPAL/1988/1988-0016/1988-0016_2.pdf")
+  (:easter "Good Friday" -2 :authority #.+mh-pha+)
+  (:fixed "Constitution Day" 5 1 :observed :mh-mirc-ch-9-s-902 :authority #.+mh-pha+)
+  (:nth-weekday "Fisherman's Day" 7 :friday 1 :authority #.+mh-pha+)
+  (:nth-weekday "Dri-jerbal Day" 9 :friday 1 :authority #.+mh-pha+)
+  (:nth-weekday "Manit Day" 9 :friday -1 :authority #.+mh-pha+)
+  (:fixed "President's Day" 11 17 :observed :mh-mirc-ch-9-s-902 :authority #.+mh-pha+)
+  (:nth-weekday "Gospel Day" 12 :friday 1
+   :authority "Public Holidays Act 1988 Schedule; § 907 (P.L. 1993-71), https://rmiparliament.org/cms/images/LEGISLATION/PRINCIPAL/1988/1988-0016/1988-0016_2.pdf")
+  (:fixed "Christmas Day" 12 25 :observed :mh-mirc-ch-9-s-902 :authority #.+mh-pha+))
+
+(define-proclaimed-days "MH" marshall-islands-holidays-calendar "mh/proclaimed.sexp"
+  ;; From 2015 an election year adds General Election Day (P.L. 2015-38);
+  ;; the election years are not sourced, so those years are provisional.
+  :years ((2000 2014 :primary) (2015 nil :provisional)))
+;;; --- Tuvalu ----------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +tv-pha+
+    "Public Holidays Act (Cap. 4.50, 2022 Rev.; Cap. 22.10, 2008 Rev.) s. 2(1), Schedule, https://www.tuvalu-legislation.tv/cms/images/LEGISLATION/PRINCIPAL/1937/1937-0005/1937-0005_2.pdf")
+  (defparameter +tv-pha-2008+
+    "Public Holidays Act (Cap. 22.10, 2008 Rev.) s. 2(1), Schedule as amended by Act 4 of 2001, https://www.tuvalu-legislation.tv/cms/images/LEGISLATION/PRINCIPAL/1937/1937-0005/1937-0005_1.pdf"))
+
+(defun tv-gospel-day (year)
+  "Public Holidays Act Schedule, Te Aso o te Tala Lei: the Monday following
+the second Sunday in May."
+  (+ (nth-weekday-of-month year 5 7 2) 1))
+
+(define-calendar tuvalu-holidays-calendar
+    (:register "TV" :constructor tuvalu-holidays-calendar :coverage (2002))
+  ;; From 2002: the Schedule as amended by Act 4 of 2001 (Heir to the Throne's
+  ;; birthday removed; Act and commencement not read). Every day stays and a
+  ;; Saturday or Sunday adds the Monday (s. 2(1)); 2 October and 26 December
+  ;; per s. 2(3). National Children's Day ("1st Monday after White Sunday",
+  ;; Act 9 of 2018) is left out: no source fixes White Sunday in Tuvalu.
+  ;; Minister's notices (s. 2(1) "unless otherwise ordered", s. 2(2), s. 6)
+  ;; were not collected.
+  (:fixed "New Year's Day" 1 1 :observed :tv-pha-s-2-1 :authority #.+tv-pha+)
+  (:easter "Good Friday" -2 :authority "Public Holidays Act Schedule: 'As appointed' (Western Easter assumed; no notice collected)")
+  (:easter "Easter Monday" 1 :authority "Public Holidays Act Schedule: 'As appointed' (Western Easter assumed; no notice collected)")
+  (:nth-weekday "Commonwealth Day" 3 :monday 2 :to (2020 12 23) :observed :tv-pha-s-2-1
+   :authority "Public Holidays Act (Cap. 22.10) Schedule: 2nd Monday in March or as appointed; removed by the Public Holidays (Amendment) Act 2020 (No. 13 of 2020) s. 2, in force 2020-12-24, https://www.tuvalu-legislation.tv/cms/images/LEGISLATION/AMENDING/2020/2020-0013/2020-0013.pdf")
+  (:computed "Gospel Day (Te Aso o te Tala Lei)" #'tv-gospel-day :authority #.+tv-pha+)
+  (:nth-weekday "Anniversary of the Birthday of the Sovereign" 6 :saturday 2 :observed :tv-pha-s-2-1
+   :authority "Public Holidays Act Schedule: 2nd Saturday in June or as appointed; s. 2(1) adds the Monday next following")
+  (:nth-weekday "National Children's Day" 8 :monday 1 :to (2018 11 27) :authority #.+tv-pha-2008+)
+  (:nth-weekday "National Youth Day" 8 :monday 1 :from (2018 11 28)
+   :authority "Public Holidays (Amendment) Act 2018 (No. 9 of 2018) s. 2(a), in force 2018-11-28: National Children's Day (1st Monday in August) renamed, https://www.tuvalu-legislation.tv/cms/images/LEGISLATION/AMENDING/2018/2018-0009/2018-0009.pdf")
+  (:fixed "Tuvalu Day" 10 1 :observed :tv-pha-s-2-1 :authority #.+tv-pha+)
+  (:fixed "Tuvalu Day (second day)" 10 2 :observed :tv-pha-s-2-3
+   :authority "Public Holidays Act Schedule ('1st October and 2nd October'); s. 2(1), s. 2(3)")
+  (:fixed "Christmas Day" 12 25 :observed :tv-pha-s-2-1 :authority #.+tv-pha+)
+  (:fixed "Boxing Day" 12 26 :observed :tv-pha-s-2-3
+   :authority "Public Holidays Act Schedule; s. 2(1), s. 2(3)"))
+
+(define-proclaimed-days "TV" tuvalu-holidays-calendar "tv/proclaimed.sexp"
+  ;; 2002-2007: Act 4 of 2001 commencement not read. From 2019 National
+  ;; Children's Day (White Sunday anchor) is missing. No notices collected.
+  :years ((2002 2007 :secondary) (2008 2018 :primary) (2019 nil :provisional)))
