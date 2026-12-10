@@ -13,7 +13,13 @@
 ;;;;
 ;;;;   (day D) (window-start D)         always
 ;;;;   (weekend-dow D)                  D's weekday is a weekend day on D (eras, #31)
-;;;;   (weekday D W) (next-day D E) (ymd D Y M DOM)   when a module needs them
+;;;;   (weekday D W)                    when a module needs them, and only for
+;;;;                                    the weekdays W it names: (weekday 6 7)
+;;;;   (next-day D E)                   days within two days of a nominal date
+;;;;                                    or decree day (every rule that steps a
+;;;;                                    day steps from one of those)
+;;;;   (ymd D Y M DOM)                  nominal dates only
+;;;;   (month-start D)                  the first day of each month
 ;;;;   (working-override D)             decree working day (CALENDAR-WORKING-DAYS)
 ;;;;   (suppressed D)                   proclamation removed D (SUPPRESSED-DATES)
 ;;;;   (transfer-to D NAME)             decree extra day off (CALENDAR-TRANSFERS)
@@ -82,7 +88,8 @@ README). The aggregates read only ARRIVE and FREE, so it stratifies."
   "Register rule module NAME: FORMS are logic-protocol surface rules
 (rule HEAD :- LIT…), read in this package; (:QUEUE ARRIVE FREE SUB) adds the
 rules of one substitute queue (QUEUE-FORMS). AUTHORITY cites the statute;
-NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
+NEEDS lists the optional base relations it reads: (WEEKDAY W…), NEXT-DAY,
+YMD, MONTH-START."
   `(setf (gethash ,name *rule-modules*)
          (%make-rule-module :name ,name :authority ',authority :uri ',uri
                             :needs ',needs
@@ -133,7 +140,14 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
   (rule (rule-named ?d) :- (pass-observed ?d ?n) (not (suppressed ?d)))
   (rule (holiday ?d ?n) :- (transfer-to ?d ?n) (not (suppressed ?d)) (not (rule-named ?d)))
   (rule (holiday-day ?d) :- (holiday ?d ?n))
-  (rule (business-day ?d) :- (day ?d) (not (rest-dow ?d)) (not (holiday-day ?d))))
+  ;; DAY-STATUS is what a year model reads back in one query: each holiday
+  ;; name, or 0 for a business day (BUSINESS-DAY, module :BUSINESS-DAY).
+  (rule (day-status ?d ?n) :- (holiday ?d ?n))
+  (rule (day-status ?d 0) :- (day ?d) (not (rest-dow ?d)) (not (holiday-day ?d))))
+
+(define-rule-module :business-day
+    (:authority "cl-stack-calendars engine contract: a business day is no rest day and no holiday (loaded where a program is kept for EXPLAIN)")
+  (rule (business-day ?d) :- (day-status ?d 0)))
 
 (define-rule-module :nominal-observance
     (:authority "The rule's own :AUTHORITY: a holiday with no observance policy is observed on its nominal date")
@@ -146,7 +160,7 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
                  "Exec. Order No. 11582 § 3(a) (Sunday → the next workday)")
      :uri ("https://www.govinfo.gov/content/pkg/USCODE-2023-title5/html/USCODE-2023-title5-partIII-subpartE-chap61-subchapI-sec6103.htm"
            "https://www.archives.gov/federal-register/codification/executive-order/11582.html")
-     :needs (weekday next-day))
+     :needs ((weekday 6 7) next-day))
   (rule (in-lieu ?d ?n ?d) :- (nominal-live ?d ?n :us-federal-in-lieu) (not (weekend-dow ?d)))
   (rule (in-lieu ?f ?n ?d) :- (nominal-live ?d ?n :us-federal-in-lieu) (weekday ?d 6) (next-day ?f ?d))
   (rule (in-lieu ?m ?n ?d) :- (nominal-live ?d ?n :us-federal-in-lieu) (weekday ?d 7) (next-day ?d ?m))
@@ -255,14 +269,14 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
 (define-rule-module :sn-loi-74-52-art-2
     (:authority ("Loi n° 74-52 du 4 novembre 1974 relative à la fête nationale et aux fêtes légales, art. 2 — quand la Korité et la Tabaski tombent un dimanche, le lundi suivant est férié")
      :uri ("https://web.archive.org/web/20250608105243/https://www.dri.gouv.sn/sites/default/files/an-documents/LOI%20N1974%2052%20DU%204%20NOVEMBRE%201974.pdf")
-     :needs (weekday))
+     :needs ((weekday 6 7)))
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :sn-loi-74-52-art-2))
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :sn-loi-74-52-art-2) (weekday ?d 7)))
 
 (define-rule-module :zw-cap-10-21-s-2-1
     (:authority ("Public Holidays and Prohibition of Business Act [Chapter 10:21] s. 2(1) — (i) a public holiday on a Sunday makes the following Monday one; (ii) when 26 December is a Monday, the Tuesday following is one too")
      :uri ("https://web.archive.org/web/20260417054800id_/https://zimlii.org/akn/zw/act/1969/19/eng@2016-12-31")
-     :needs (weekday))
+     :needs ((weekday 6 7)))
   ;; (i) and (ii) together: a Sunday holiday adds the next weekday that is not
   ;; already a holiday (Christmas on a Sunday: Boxing Day Monday, Tuesday).
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :zw-cap-10-21-s-2-1))
@@ -271,20 +285,20 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
 (define-rule-module :zm-cap-272-s-2-2
     (:authority ("Public Holidays Act (Cap. 272) s. 2(2) — when a public holiday falls on a Sunday, the following day is a public holiday")
      :uri ("https://www.parliament.gov.zm/sites/default/files/documents/acts/Public%20Holidays%20Act.pdf")
-     :needs (weekday))
+     :needs ((weekday 6 7)))
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :zm-cap-272-s-2-2))
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :zm-cap-272-s-2-2) (weekday ?d 7)))
 
 (define-rule-module :sg-holidays-act-s-4-2
     (:authority ("Holidays Act 1998 (Singapore) s. 4(2) — if any day specified in the Schedule falls on a Sunday, the day next following not being itself a public holiday is declared a public holiday; the Sunday stays one (s. 4(1))")
      :uri ("https://sso.agc.gov.sg/Act/HA1998")
-     :needs (weekday))
+     :needs ((weekday 6 7)))
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :sg-holidays-act-s-4-2))
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :sg-holidays-act-s-4-2) (weekday ?d 7)))
 
 (define-rule-module :sunday-next
     (:authority "Mechanical atom :SUNDAY-NEXT: a Sunday holiday stays and adds the next free weekday"
-     :needs (weekday))
+     :needs ((weekday 6 7)))
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :sunday-next))
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :sunday-next) (weekday ?d 7)))
 
@@ -293,14 +307,14 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
 (define-rule-module :za-public-holidays-act-s-2-1
     (:authority ("Public Holidays Act 36 of 1994 s. 2(1) — whenever any public holiday falls on a Sunday, the following Monday shall be a public holiday; no further day when that Monday is already one (Home Affairs, 13 Oct 2005)")
      :uri ("https://www.gov.za/sites/default/files/gcis_document/201409/act36of1994.pdf")
-     :needs (weekday next-day))
+     :needs ((weekday 6 7) next-day))
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :za-public-holidays-act-s-2-1))
   (rule (observed ?m ?l) :- (nominal-live ?d ?n :za-public-holidays-act-s-2-1) (weekday ?d 7)
         (next-day ?d ?m) (not (weekend-dow ?m)) (not (occupied ?m)) (sub-label ?n ?l)))
 
 (define-rule-module :sunday-monday
     (:authority "Mechanical atom :SUNDAY-MONDAY: a Sunday holiday stays and adds the Monday when that Monday is free"
-     :needs (weekday next-day))
+     :needs ((weekday 6 7) next-day))
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :sunday-monday))
   (rule (observed ?m ?l) :- (nominal-live ?d ?n :sunday-monday) (weekday ?d 7)
         (next-day ?d ?m) (not (weekend-dow ?m)) (not (occupied ?m)) (sub-label ?n ?l)))
@@ -310,13 +324,13 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
 (define-rule-module :ke-cap-110-s-4
     (:authority ("Public Holidays Act (Cap. 110) s. 4 (Act 2 of 1984) — where a day in Part I of the Schedule falls on a Sunday, the first succeeding day, not being a public holiday, shall be a public holiday and the first-mentioned day shall cease to be a public holiday")
      :uri ("https://web.archive.org/web/20250118013422/https://new.kenyalaw.org/akn/ke/act/1912/21/eng@2024-04-26")
-     :needs (weekday))
+     :needs ((weekday 6 7)))
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :ke-cap-110-s-4) (not (weekday ?d 7)))
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :ke-cap-110-s-4) (weekday ?d 7)))
 
 (define-rule-module :sunday-to-monday
     (:authority "Mechanical atom :SUNDAY-TO-MONDAY (exchange rule sets): a Sunday holiday moves to the next free weekday; a Saturday one is not moved"
-     :needs (weekday))
+     :needs ((weekday 6 7)))
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :sunday-to-monday) (not (weekday ?d 7)))
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :sunday-to-monday) (weekday ?d 7)))
 
@@ -355,7 +369,7 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
 (define-rule-module :nyse-rule-7-2
     (:authority ("NYSE Rule 7.2 (Holidays) — Saturday holiday → preceding Friday closed, Sunday holiday → following Monday closed, unless unusual business conditions exist such as the ending of a monthly or yearly accounting period (a Saturday New Year's Day leaves Friday Dec 31 open)")
      :uri ("https://www.nyse.com/markets/hours-calendars")
-     :needs (ymd))
+     :needs (month-start))
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :nyse-rule-7-2) (not (weekend-dow ?d)))
   (rule (nyse-day-before ?d ?e) :- (nominal-live ?d ?n :nyse-rule-7-2) (weekend-dow ?d)
         (aggregate :max ?e ?x (day ?x) (< ?x ?d)))
@@ -368,7 +382,7 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
         (not (weekend-dow ?f)))
   (rule (nyse-weekday ?x) :- (day ?x) (not (weekend-dow ?x)))
   (rule (nyse-month-end ?f) :- (nyse-friday ?d ?n ?f) (aggregate :min ?g ?x (nyse-weekday ?x) (> ?x ?f))
-        (ymd ?f ?y1 ?m1 ?dd1) (ymd ?g ?y2 ?m2 ?dd2) (/= ?m1 ?m2))
+        (aggregate :min ?m ?y (month-start ?y) (> ?y ?f)) (<= ?m ?g))
   (rule (observed ?d ?n) :- (nyse-friday ?d ?n ?f) (nyse-month-end ?f))
   (rule (back-arrive ?d ?n) :- (nyse-friday ?d ?n ?f) (not (nyse-month-end ?f))))
 
@@ -376,7 +390,7 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
 
 (define-rule-module :bridge-adjacent
     (:authority "A :BRIDGE :ADJACENT rule (only with an :AUTHORITY that cites a normative bridge): the Monday before a Tuesday holiday and the Friday after a Thursday holiday are days off too. No registered calendar uses it"
-     :needs (weekday next-day))
+     :needs ((weekday 2 4) next-day))
   (rule (observed ?m ?n) :- (pre-bridge ?d ?n) (weekday ?d 2) (next-day ?m ?d))
   (rule (observed ?f ?n) :- (pre-bridge ?d ?n) (weekday ?d 4) (next-day ?d ?f))
   (rule (pre-bridge ?d ?n) :- (nominal-live ?d ?n ?p) (bridged ?n) (not (weekend-dow ?d))
@@ -393,7 +407,7 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
 (define-rule-module :jp-kokumin-no-kyujitsu
     (:authority ("国民の祝日に関する法律第3条第3項 — その前日及び翌日が国民の祝日である日（国民の祝日でない日に限る。）は休日とする（昭和60年法律第103号）")
      :uri ("https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html")
-     :needs (weekday next-day))
+     :needs ((weekday 6 7) next-day))
   ;; Sunday is excluded as the engine does (it is a rest day already, and a
   ;; 国民の休日 is not a 祝日, so it would never trigger 振替).
   (rule (observed ?m "国民の休日") :-
@@ -404,17 +418,17 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
     (:authority ("国民の祝日に関する法律第3条第2項 — 祝日が日曜日に当たるとき、その日後においてその日に最も近い国民の祝日でない日を休日とする（平成19年法律第5号）"
                  "昭和48年法律第10号 (1973-04-12): 日曜日の祝日の翌日を休日とする")
      :uri ("https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html")
-     :needs (weekday next-day))
+     :needs ((weekday 6 7) next-day))
   (rule (furikae-sunday ?d) :- (shukujitsu ?d) (weekday ?d 7) (era :furikae-from ?f) (>= ?d ?f))
   ;; 1973-04-12 .. 2006-12-31: the next day only, and only if it is not a 祝日.
   (rule (observed ?m "振替休日") :-
         (furikae-sunday ?d) (era :furikae-chain-from ?c) (< ?d ?c) (next-day ?d ?m)
         (not (shukujitsu ?m)))
   ;; From 2007-01-01: the nearest following day that is not a 祝日.
-  (rule (observed ?e "振替休日") :-
-        (furikae-sunday ?d) (era :furikae-chain-from ?c) (>= ?d ?c)
-        (aggregate :min ?e ?x (not-shukujitsu ?x) (> ?x ?d)))
-  (rule (not-shukujitsu ?x) :- (day ?x) (not (shukujitsu ?x))))
+  (rule (furikae-walk ?d ?e) :-
+        (furikae-sunday ?d) (era :furikae-chain-from ?c) (>= ?d ?c) (next-day ?d ?e))
+  (rule (furikae-walk ?d ?e2) :- (furikae-walk ?d ?e) (shukujitsu ?e) (next-day ?e ?e2))
+  (rule (observed ?e "振替休日") :- (furikae-walk ?d ?e) (not (shukujitsu ?e))))
 
 ;;; --- whole-year passes ----------------------------------------------------
 ;;;
@@ -432,7 +446,7 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
     (:authority ("General Holidays Ordinance (Cap. 149) Schedule items (b), (f), (j)-(n), (p): when the day falls on a Sunday, the day following it is a general holiday"
                  "General Holidays Ordinance (Cap. 149) s. 6(2): when two general holidays fall on the same day, the next day that is not a Sunday or a general holiday is an additional general holiday")
      :uri ("https://www.elegislation.gov.hk/hk/cap149")
-     :needs (weekday next-day))
+     :needs ((weekday 6 7) next-day))
   (rule (hk-sunday-item "The first day of January"))
   (rule (hk-sunday-item "Ching Ming Festival"))
   (rule (hk-sunday-item "Labour Day"))
@@ -463,7 +477,7 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
                  "대통령령 제33448호 (2023. 5. 4.): 부처님오신날·기독탄신일 추가; 대통령령 제36290호 (2026. 5. 1.): 노동절 추가"
                  "관공서의 공휴일에 관한 규정 제2조 (공휴일의 종류: 제2호 국경일, 제4호 설날, 제5호 부처님오신날, 제6호 노동절, 제7호 어린이날, 제9호 추석, 제10호 기독탄신일)")
      :uri ("https://www.law.go.kr/법령/관공서의공휴일에관한규정")
-     :needs (weekday))
+     :needs ((weekday 6 7)))
   ;; 제2조: which item each holiday name stands for.
   (rule (kr-kind "3·1절" :national))
   (rule (kr-kind "광복절" :national))
@@ -527,7 +541,7 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
 (define-rule-module :my-cuti-ganti
     (:authority ("Holidays Act 1951 (Act 369) s. 3 — where a public holiday falls on a Sunday (the weekly holiday in the Saturday/Sunday states), the day following shall be a public holiday, and where that day is itself a public holiday, the day after it; two holidays on one weekday give no extra day (JPM, 31 July 2024)")
      :uri ("https://lom.agc.gov.my/act-detail.php?act=369")
-     :needs (weekday))
+     :needs ((weekday 6 7)))
   (rule (my-day ?d) :- (pre-holiday ?d ?n))
   (rule (my-day ?d) :- (transfer-to ?d ?n))
   ;; One per Sunday, however many holidays it has.
@@ -542,7 +556,7 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
                  "มติ ครม. 1 พ.ค. 2544 (สลค. ด่วนที่สุด ที่ นร 0205/ว 83 ลว. 11 พ.ค. 2544), from 1 Jul 2001: ให้หยุดชดเชยได้ไม่เกิน ๑ วัน (one day per weekend); confirmed by มติ ครม. 3 ก.พ. 2547 (ว 38)")
      :uri ("https://www.soc.go.th/wp-content/uploads//slkupload/44v83.pdf"
            "https://www.soc.go.th/wp-content/uploads/slkupload/47v38.pdf")
-     :needs (weekday next-day))
+     :needs ((weekday 6 7) next-day))
   (rule (th-songkran-name "Songkran (วันสงกรานต์)"))
   ;; The rule in force on a day.
   (rule (th-rule ?d :each) :- (th-weekend-day ?d) (era :th-each ?a) (era :th-one ?b) (>= ?d ?a) (< ?d ?b))
@@ -587,7 +601,7 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
                  "紀念日及節日實施辦法 第5條 (from 2013): 兒童節 on the same day as 民族掃墓節 is moved to the day before, or the day after when it is a Thursday")
      :uri ("https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0020095"
            "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=S0020021")
-     :needs (weekday next-day))
+     :needs ((weekday 4 6 7) next-day))
   (rule (tw-spring-name "小年夜"))
   (rule (tw-spring-name "農曆除夕"))
   (rule (tw-spring-name "春節"))
@@ -629,7 +643,7 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
     (:authority ("Bộ luật Lao động 1994 Điều 73; Bộ luật Lao động 2012 Điều 115(3); Bộ luật Lao động 2019 Điều 111(3): nếu ngày nghỉ lễ, tết trùng vào ngày nghỉ hằng tuần thì người lao động được nghỉ bù vào ngày làm việc kế tiếp"
                  "QĐ 188/1999/QĐ-TTg: cán bộ, công chức nghỉ thứ Bảy và Chủ nhật từ 02/10/1999 (Chủ nhật trước đó)")
      :uri ("https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Bo-Luat-lao-dong-2019-333670.aspx")
-     :needs (weekday))
+     :needs ((weekday 6 7)))
   (rule (vn-rest ?d) :- (day ?d) (weekday ?d 7))
   (rule (vn-rest ?d) :- (day ?d) (weekday ?d 6) (era :vn-two-day-rest ?e) (>= ?d ?e))
   (rule (vn-taken ?d) :- (pre-holiday ?d ?n))
@@ -648,7 +662,9 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
   (rule (holiday ?d ?n) :- (member-holiday ?c ?d ?n))
   (rule (holiday-day ?d) :- (holiday ?d ?n))
   (rule (blocked ?d) :- (constituent ?c) (day ?d) (not (member-business ?c ?d)))
-  (rule (business-day ?d) :- (day ?d) (not (blocked ?d))))
+  (rule (business-day ?d) :- (day ?d) (not (blocked ?d)))
+  (rule (day-status ?d ?n) :- (holiday ?d ?n))
+  (rule (day-status ?d 0) :- (business-day ?d)))
 
 (define-rule-module :composite-intersection
     (:authority "A day is a holiday only when every constituent has one (no constituents: no holidays), and a business day when any constituent works (cl-stack-calendars#29)")
@@ -657,4 +673,6 @@ NEEDS lists the optional base relations (WEEKDAY, NEXT-DAY, YMD) it reads."
   (rule (member-holiday-day ?c ?d) :- (member-holiday ?c ?d ?n))
   (rule (holiday-day ?d) :- (day ?d) (has-constituent :yes) (not (missing ?d)))
   (rule (holiday ?d ?n) :- (holiday-day ?d) (member-holiday ?c ?d ?n))
-  (rule (business-day ?d) :- (member-business ?c ?d)))
+  (rule (business-day ?d) :- (member-business ?c ?d))
+  (rule (day-status ?d ?n) :- (holiday ?d ?n))
+  (rule (day-status ?d 0) :- (business-day ?d)))

@@ -1,5 +1,5 @@
 (defsystem "cl-stack-calendars"
-  :version "0.52.0"
+  :version "0.53.0"
   :description "Holiday and trading calendars for cl-stack (business days, sessions, versioned as-of)"
   :author "Nikolai Matiushev"
   :license "MIT"

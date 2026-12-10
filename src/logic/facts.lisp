@@ -159,27 +159,27 @@ YEAR, computed once per calendar (the calendar's engine cache, dropped with it).
 ;;; --- calendar-independent day facts, shared across calendars ---------------
 
 (defvar *day-facts* (stack-atomic:make-atomic-reference :value '())
-  "Alist (YEAR . RELATION) → the fact list of RELATION over YEAR's window.
-The lists are never modified once published.")
+  "Alist (YEAR . KEY) → the fact list of KEY over YEAR's window: DAY,
+MONTH-START, or (WEEKDAY . W) for one weekday W. The lists are never
+modified once published.")
 
-(defun %build-day-facts (year relation)
+(defun %build-day-facts (year key)
   (multiple-value-bind (lo hi) (year-window year)
     (loop for rd from lo to hi
           for date = (dt:date-from-rd rd)
-          collect (ecase relation
-                    (day (list 'day rd))
-                    (weekday (list 'weekday rd (dt:date-day-of-week date)))
-                    (next-day (list 'next-day rd (1+ rd)))
-                    (ymd (list 'ymd rd (dt:date-year date) (dt:date-month date)
-                               (dt:date-day date)))))))
+          when (cond ((eq key 'day) t)
+                     ((eq key 'month-start) (= 1 (dt:date-day date)))
+                     (t (= (cdr key) (dt:date-day-of-week date))))
+            collect (cond ((eq key 'day) (list 'day rd))
+                          ((eq key 'month-start) (list 'month-start rd))
+                          (t (list 'weekday rd (cdr key)))))))
 
-(defun %day-facts (year relation)
-  (let ((key (cons year relation)))
-    (or (cdr (assoc key (stack-atomic:atomic-reference-value *day-facts*) :test #'equal))
-        (let ((facts (%build-day-facts year relation)))
-          (when (eq relation 'next-day) (setf facts (butlast facts)))
+(defun %day-facts (year key)
+  (let ((k (cons year key)))
+    (or (cdr (assoc k (stack-atomic:atomic-reference-value *day-facts*) :test #'equal))
+        (let ((facts (%build-day-facts year key)))
           (stack-atomic:atomic-reference-update
-           *day-facts* (lambda (old) (acons key facts old)))
+           *day-facts* (lambda (old) (acons k facts old)))
           facts))))
 
 ;;; --- module selection ------------------------------------------------------
@@ -212,11 +212,14 @@ UNSUPPORTED-OBSERVANCE (CONTINUE leaves it out)."
     (nreverse modules)))
 
 (defun modules-needs (modules)
-  "Optional base relations (WEEKDAY, NEXT-DAY, YMD) MODULES read."
+  "Optional base relations MODULES read: a list of NEXT-DAY, YMD, MONTH-START
+and (WEEKDAY . W) for each weekday W some module names."
   (let ((needs '()))
     (dolist (m modules needs)
       (dolist (r (rule-module-needs (find-rule-module m)))
-        (pushnew r needs)))))
+        (if (consp r)
+            (dolist (w (rest r)) (pushnew (cons 'weekday w) needs :test #'equal))
+            (pushnew r needs))))))
 
 ;;; --- facts a pass module needs: eras and day names --------------------------
 
@@ -378,7 +381,24 @@ second value the rule module names they need."
                 facts))
         (dolist (m modules)
           (setf facts (nconc (module-facts m calendar lo hi nominals) facts))))
+      ;; Days a rule may step from: within two days of a nominal date or a
+      ;; decree day. NEXT-DAY and YMD are built for those only.
+      (when (or (member 'next-day needs) (member 'ymd needs))
+        (let ((near (make-hash-table)))
+          (dolist (f facts)
+            (when (member (first f) '(nominal transfer-to))
+              (loop for rd from (- (second f) 2) to (+ (second f) 2)
+                    when (<= lo rd hi) do (setf (gethash rd near) t))))
+          (when (member 'next-day needs)
+            (maphash (lambda (rd v) (declare (ignore v))
+                       (when (< rd hi) (push (list 'next-day rd (1+ rd)) facts)))
+                     near))
+          (when (member 'ymd needs)
+            (dolist (f nominals)
+              (let ((d (dt:date-from-rd (second f))))
+                (pushnew (list 'ymd (second f) (dt:date-year d) (dt:date-month d) (dt:date-day d))
+                         facts :test #'equal))))))
       ;; Calendar-independent day facts, shared (never modified).
-      (dolist (r (cons 'day needs))
-        (setf facts (append (%day-facts year r) facts)))
+      (dolist (k (cons 'day (remove-if-not (lambda (n) (or (consp n) (eq n 'month-start))) needs)))
+        (setf facts (append (%day-facts year k) facts)))
       (values facts modules))))

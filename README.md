@@ -344,11 +344,11 @@ A CME Globex holiday is a full closure (New Year's Day, Good Friday in most year
 
 ## Shadow logic engine (`cl-stack-calendars/logic`)
 
-A second system expresses observance and precedence as Datalog rule modules that cite their statutes (logic-protocol + logic-backend-datalog). The primary system does not load it, and its dependencies are not the primary system's. It covers US in-lieu, UK substitutes, JP 第3条 and RU ст. 112 so far, and it is compared against the engine day by day. Plan, results and the list of what is still to port: [docs/LOGIC-MIGRATION.md](docs/LOGIC-MIGRATION.md) (#150).
+A second system expresses observance and precedence as Datalog rule modules that cite their statutes (logic-protocol + logic-backend-datalog 0.7, with aggregates). The primary system does not load it, and its dependencies are not the primary system's. Since 0.53.0 it covers every observance policy, exchange atom and whole-year pass (HK, KR, MY, TH, TW, VN). Over 1990–2050 it matches the engine on every registered calendar except one day where the engine is wrong (`tests/logic/adjudicated-differences.sexp`). Plan, results and timings: [docs/LOGIC-MIGRATION.md](docs/LOGIC-MIGRATION.md) (#150).
 
 ```sh
 cl-repo test cl-stack-calendars/logic                    # ~10 s
-CAL_LOGIC_SWEEP=1 cl-repo test cl-stack-calendars/logic  # + every calendar 1990–2050 (~2 min)
+CAL_LOGIC_SWEEP=1 cl-repo test cl-stack-calendars/logic  # + every calendar 1990–2050 (~40 s)
 ```
 
 ## License
