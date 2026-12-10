@@ -101,6 +101,9 @@ STATUTE_ADDED: dict[str, list[tuple[str, str, str]]] = {
         ("2027-12-25", "Christmas Day (Saturday)", "customary law holiday; gov.gg prints only the substitute days"),
         ("2022-09-19", "State Funeral of Queen Elizabeth II", "States of Guernsey announcement of 10 Sep 2022 (BBC News); the gov.gg list leaves it out (secondary)"),
     ],
+    "MK": [
+        ("2011-10-24", "substitute non-working day (23 Oct on a Sunday)", "чл. 3 and the 2011 programme's own footnote (***); the list names only 2 May"),
+    ],
     "AG": [
         ("2026-05-01", "Day following the general election", "Schedule item 9 (Act 8 of 2014); polling day 30 April 2026, after the March list"),
     ],
@@ -138,6 +141,14 @@ LIST_SKIPPED: dict[str, dict[int, str]] = {
         2020: "no circular found for Fete-Dieu",
     },
 }
+
+# LI: the LLV calendars list state-staff days off, not the ArG Art. 18 days.
+for _y in (2024, 2025, 2027):
+    LIST_SKIPPED.setdefault("LI", {})[_y] = "LLV calendar: civil-service days (spot tests only)"
+
+# CC -> marker: list entries whose name holds it are out of scope.
+# MK: [community] tags name the чл. 4 days of one confession or community.
+NAME_DROPPED: dict[str, str] = {"MK": "["}
 
 # CC whose Act makes Easter Sunday a holiday though the lists leave it out.
 EASTER_SUNDAY: dict[str, str] = {
@@ -204,6 +215,8 @@ def fixture(cc: str, research: dict, lists: list[dict], kind: str) -> str | None
     for lst in sorted(lists, key=lambda l: l["year"]):
         sources.append((lst["year"], lst["url"]))
         for iso, name in lst["dates"]:
+            if cc in NAME_DROPPED and NAME_DROPPED[cc] in name:
+                continue
             assert int(iso[:4]) == lst["year"], (cc, iso, lst["year"])
             by_year[lst["year"]].setdefault(iso, name)
     added = []

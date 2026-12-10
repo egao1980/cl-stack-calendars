@@ -661,6 +661,26 @@ YMD, MONTH-START."
      :needs ((weekday 7)))
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :ic-et-37-2-decree) (not (weekday ?d 7))))
 
+;; --- North Macedonia, Montenegro (#166) ---
+
+(define-rule-module :mk-zakon-cl-3
+    (:authority ("Закон за празниците на Република Македонија (Сл. весник 21/98, 18/07), чл. 3 — Доколку празниците од членот 2 паѓаат во недела, наредниот ден се смета за неработен; no further day when that day is already a holiday (programmes 2016, 2020, 2022); a Saturday is not replaced")
+     :uri ("https://web.archive.org/web/20160303175740/http://www.mtsp.gov.mk/WBStorage/Files/zakon_praznici.pdf")
+     :needs ((weekday 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :mk-zakon-cl-3))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :mk-zakon-cl-3) (weekday ?d 7)
+        (next-day ?d ?m) (not (occupied ?m)) (sub-label ?n ?l)))
+
+(define-rule-module :me-zakon-cl-3
+    (:authority ("Zakon o državnim i drugim praznicima (Sl. list RCG 27/07; Sl. list CG 36/13, 145/21, 3/23, 30/23), čl. 2-3 — each holiday is kept two days, the day and the next; Ukoliko je praznik nedjelja, neradna su dva naredna dana. Ukoliko je drugi praznični dan nedjelja, neradni je prvi naredni dan; a Saturday is not replaced (Ministry notice 09.11.2026)")
+     :uri ("https://www.paragraf.me/propisi-crnegore/zakon-o-drzavnim-i-drugim-praznicima.html"
+           "https://www.gov.me/clanak/obavjestenje-o-neradnim-danima-povodom-njegosevog-dana")
+     :needs ((weekday 7)))
+  ;; Both days are rules; a Sunday first day arrives on the Tuesday (the
+  ;; Monday is the second day), a Sunday second day on the Monday.
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :me-zakon-cl-3))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :me-zakon-cl-3) (weekday ?d 7)))
+
 (define-rule-module :next-weekday
     (:authority "Mechanical atoms :NEXT-WEEKDAY / :MONDAY: a weekend holiday moves to the next free weekday")
   (rule (observed ?d ?n) :- (nominal-live ?d ?n ?p) (next-weekday-policy ?p) (not (weekend-dow ?d)))

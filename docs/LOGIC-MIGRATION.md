@@ -144,6 +144,8 @@ Queues: `:weekday` (no weekend day, not occupied) and `:workday` (a working day:
 | `:gg-2009-s-1` (`:gg-2009-christmas`) | GG 1994 Ordinance s. 1 (2009 text) | weekend → moves; Christmas kept, weekend → `:weekday` |
 | `:mc-loi-798-art-1-al-2` | MC Loi n° 798 art. 1 al. 2 | Sunday → moves, `:weekday` |
 | `:ic-et-37-2-decree` | IC ET art. 37.2, RD 2001/1983 art. 45 | not on a Sunday; Mondays only by decree (rows) |
+| `:mk-zakon-cl-3` | MK Закон за празниците чл. 3 | kept; Sunday → the next day when free (no queue) |
+| `:me-zakon-cl-3` | ME Zakon o državnim i drugim praznicima čl. 2-3 | kept; Sunday → `:weekday` (a Sunday first day lands on the Tuesday) |
 | `:nyse-rule-7-2` | NYSE Rule 7.2 | Sat → Friday unless the Friday ends a month (`month-start`), Sun → `:weekday` |
 | `:nearest-weekday`, `:sunday-to-monday`, `:substitute-next`, `:sunday-next`, `:sunday-monday`, `:next-weekday` (+ `:monday`), `:previous-weekday` | mechanical atoms; the data rule's `:authority` cites the exchange | as named; backward moves take the nearest earlier free weekday (`:max`) |
 | `:bridge-adjacent` | a rule's `:bridge :adjacent` (no registered user; kept for parity) | Tue → Mon, Thu → Fri |

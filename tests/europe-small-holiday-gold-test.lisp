@@ -110,3 +110,100 @@
                 (2028 1 6 t "a rule day in a provisional year")))
   (ok (eq :primary (ic-confidence 2020)))
   (ok (ic-provisional-year-p 2028) "Mondays for Sunday holidays need the 2028 decree"))
+
+;;; --- Iceland ---------------------------------------------------------------------
+
+(define-caribbean-gold-tests "IS" iceland-holidays-calendar)
+
+(deftest is-statute-spot-dates
+  ;; No official yearly list; Act 88/1971 6. gr. and Almanak Háskóla Íslands.
+  (%spot "IS" '((2024 4 25 t "Sumardagurinn fyrsti, Almanak 2024")
+                (2025 4 24 t "Sumardagurinn fyrsti, Almanak 2025")
+                (2026 4 23 t "Sumardagurinn fyrsti, Almanak 2026")
+                (2027 4 22 t "Sumardagurinn fyrsti, Almanak 2027")
+                (2000 4 20 t "Skírdagur and Sumardagurinn fyrsti on one day, no extra day")
+                (2000 4 21 t "Föstudagurinn langi")
+                (2025 8 4 t "Frídagur verslunarmanna, first Monday in August")
+                (2025 6 17 t "Þjóðhátíðardagurinn")
+                (2025 12 24 nil "aðfangadagur only from 13:00, a part day")
+                (2025 12 31 nil "gamlársdagur only from 13:00, a part day")
+                (2022 12 26 t "Annar dagur jóla on a Monday; no substitutes"))))
+
+;;; --- Liechtenstein ---------------------------------------------------------------
+
+(deftest li-registration
+  (ok (eq :normative (calendar-provenance (find-calendar "LI"))))
+  (ok (eq :normative (calendar-provenance (country-calendar "LI")))))
+
+(deftest li-statute-spot-dates
+  ;; ArG Art. 18 Abs. 2; the LLV calendars 2024, 2025, 2027 list these days
+  ;; with the state-staff days off, which are out of scope.
+  (%spot "LI" '((2024 5 30 t "Fronleichnam, LLV 2024")
+                (2025 8 15 t "Maria Himmelfahrt, Staatsfeiertag")
+                (2025 11 1 t "Allerheiligen on a Saturday (LLV 2025 leaves weekend days out)")
+                (2027 9 8 t "Maria Geburt, LLV 2027")
+                (2027 12 8 t "Maria Empfängnis, LLV 2027")
+                (2024 3 29 nil "Karfreitag: state staff only, not in Art. 18")
+                (2025 5 30 nil "Feiertagsbrücke: state staff only")
+                (2027 1 2 nil "Berchtoldstag: state staff only")
+                (2025 12 24 nil "Hl. Abend: state staff only"))))
+
+;;; --- Åland -----------------------------------------------------------------------
+
+(deftest ax-registration
+  (ok (eq :normative (calendar-provenance (find-calendar "AX"))))
+  (ok (eq :normative (calendar-provenance (country-calendar "AX")))))
+
+(deftest ax-statute-spot-dates
+  ;; Kyrkolagen and semesterlagen as in FI; no yearly list exists.
+  (%spot "AX" '((2025 6 20 t "Midsommarafton, the Friday before 21 June")
+                (2025 6 21 t "Midsommardagen, the Saturday after 19 June")
+                (2025 11 1 t "Alla helgons dag, the Saturday after 30 October")
+                (2024 11 2 t "Alla helgons dag 2024")
+                (2023 12 6 t "Självständighetsdagen, lag 388/1937")
+                (2025 6 9 nil "självstyrelsedagen: Åland and municipal offices only")
+                (2025 3 31 nil "30 March is a flag day only (2025-03-30 is a Sunday)")
+                (2025 12 31 nil "nyårsafton has no statutory basis")))
+  (dolist (y '(2005 2023 2024 2026))
+    (flet ((rds (code)
+             (sort (mapcar (lambda (o) (date-rd (holiday-observance-date o)))
+                           (holidays-between (find-calendar code)
+                                             (make-date y 1 1) (make-date y 12 31)))
+                   #'<)))
+      (ok (equal (rds "AX") (rds "FI")) (format nil "AX and FI agree in ~d" y)))))
+
+;;; --- North Macedonia -------------------------------------------------------------
+
+(define-caribbean-gold-tests "MK" north-macedonia-holidays-calendar)
+
+(deftest mk-statute-spot-dates
+  (%spot "MK" '((2016 5 3 nil "чл. 3: 1 May on a Sunday, 2 May is Easter Monday, no further day")
+                (2020 5 25 t "чл. 3: Cyril and Methodius and Ramazan Bajram on Sunday 24 May")
+                (2020 5 26 nil "one substitute for both")
+                (2025 3 31 t "чл. 3: Ramazan Bajram on Sunday 30 March")
+                (2025 5 26 nil "a Saturday holiday is not replaced")
+                (2025 1 6 nil "Badnik: чл. 4, Orthodox believers only")
+                (2025 6 6 nil "Kurban Bajram: чл. 4, Muslim believers only")))
+  (ok (eq :primary (mk-confidence 2015)))
+  (ok (mk-provisional-year-p 2026) "Ramazan Bajram estimated: no programme found"))
+
+;;; --- Montenegro ------------------------------------------------------------------
+
+(deftest me-registration
+  (ok (eq :normative (calendar-provenance (find-calendar "ME"))))
+  (ok (eq :normative (calendar-provenance (country-calendar "ME")))))
+
+(deftest me-statute-spot-dates
+  ;; No yearly list; the law and the Ministry of Labour notices.
+  (%spot "ME" '((2017 1 2 t "čl. 2: New Year, second day")
+                (2017 1 3 t "čl. 3: first day on a Sunday, two following days off")
+                (2022 1 3 t "čl. 3: second day on a Sunday, the Monday off")
+                (2022 1 4 nil "only one day for a Sunday second day")
+                (2022 11 13 t "Njegošev dan 2022: one day (notice 07.11.2022)")
+                (2022 11 14 nil "no substitute in 2022 (notice 07.11.2022)")
+                (2023 11 14 t "Njegošev dan two days from 2023 (notice 31.10.2023)")
+                (2024 5 22 t "Dan nezavisnosti, notice 09.05.2024")
+                (2026 7 14 t "Dan državnosti, notice 08.07.2026")
+                (2026 11 14 t "Njegošev dan second day on a Saturday (notice 09.11.2026)")
+                (2026 11 16 nil "a Saturday is not replaced")
+                (2025 1 7 nil "Božić: paid leave for believers only"))))

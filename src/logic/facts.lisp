@@ -96,6 +96,8 @@ observe their nominal date only, and passes and bridges are left out."
     (:gg-2009-christmas :substitute-queue :gg-2009-s-1)
     (:mc-loi-798-art-1-al-2 :substitute-queue :mc-loi-798-art-1-al-2)
     (:ic-et-37-2-decree :ic-et-37-2-decree)
+    (:mk-zakon-cl-3 :mk-zakon-cl-3)
+    (:me-zakon-cl-3 :substitute-queue :me-zakon-cl-3)
     (:next-weekday :substitute-queue :next-weekday)
     (:monday :substitute-queue :next-weekday)
     (:previous-weekday :backward-substitute :previous-weekday)
