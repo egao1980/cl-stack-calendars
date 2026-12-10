@@ -286,3 +286,80 @@ gold. A code with no list of that kind skips that test."
       "Phagwah estimate")
   (ok (eq :provisional (gy-confidence 2010)) "Hindu and Islamic days estimated")
   (ok (eq :primary (gy-confidence 2024))))
+
+;;; --- Dominica -------------------------------------------------------------------
+
+(define-caribbean-gold-tests "DM" dominica-holidays-calendar)
+
+(deftest dm-statute-spot-dates
+  ;; No yearly list found; s. 9 and the confirmatory Orders.
+  (%spot "DM" '((2013 11 5 t "s. 9: Independence Sunday 3 Nov, 4 Nov Community Day (S.R.O. 2013)")
+                (2017 1 2 t "s. 9: New Year Sunday (Order 2017)")
+                (2018 11 5 t "s. 9: Community Day Sunday 4 Nov (Order 2018)")
+                (2021 12 27 t "s. 9: Boxing Day Sunday (Order 2021)")
+                (2022 12 27 t "s. 9: Christmas Sunday (Order 2022)")
+                (2016 5 2 t "s. 9: Labour Day Sunday")
+                (2019 9 19 t "S.R.O. 35 of 2019")
+                (2020 2 24 t "Carnival Monday")))
+  (ok (eq :primary (dm-confidence 2010))))
+
+;;; --- Saint Lucia ----------------------------------------------------------------
+
+(define-caribbean-gold-tests "LC" saint-lucia-holidays-calendar)
+
+(deftest lc-statute-spot-dates
+  (%spot "LC" '((2004 2 23 t "Schedule note: Independence Sunday (Cabinet notice 2004)")
+                (2004 12 27 t "Schedule note: Boxing Day Sunday (GIS 2004)")
+                (2005 1 3 t "Schedule note: 2 January Sunday (GIS 2004)")
+                (2023 1 3 t "Schedule note: 1 January Sunday, 2 January a holiday (ECCB)")
+                (2003 5 21 t "Cabinet one-off")
+                (2024 9 27 t "Act 13 of 2024")
+                (2009 7 21 nil "bank-only notice: not a public holiday here")))
+  (ok (eq :secondary (lc-confidence 2010)) "Thanksgiving date and Carnival unsettled"))
+
+;;; --- Anguilla -------------------------------------------------------------------
+
+(define-caribbean-gold-tests "AI" anguilla-holidays-calendar)
+
+(deftest ai-statute-spot-dates
+  (%spot "AI" '((2039 5 31 t "reg. 1(1)(d): Whit Monday on 30 May, Anguilla Day on 31 May")
+                (2026 12 18 t "reg. 1(1)(f): 19 December Saturday, the previous Friday")
+                (2015 12 21 t "2015 list: kept on the Monday")))
+  (ok (handler-case (progn (holiday-p (find-calendar "AI") (make-date 2005 1 1)) nil)
+        (calendar-out-of-range () t))
+      "no list before 2011")
+  (ok (eq :provisional (ai-confidence 2030)))
+  (ok (eq :primary (ai-confidence 2020))))
+
+;;; --- Belize ---------------------------------------------------------------------
+
+(define-caribbean-gold-tests "BZ" belize-holidays-calendar)
+
+(deftest bz-statute-spot-dates
+  (%spot "BZ" '((2028 3 6 t "s. 3(4): 9 March Thursday, the preceding Monday")
+                (2029 10 15 t "s. 3(4): 12 October Friday, the following Monday")
+                (2033 12 25 t "s. 3(2): Christmas Sunday stays, Monday is Boxing Day")))
+  (ok (eq :primary (bz-confidence 2024)))
+  (ok (eq :provisional (bz-confidence 2030)) "the Minister moves days by notice each year"))
+
+;;; --- Saint Vincent and the Grenadines --------------------------------------------
+
+(define-caribbean-gold-tests "VC" saint-vincent-and-the-grenadines-holidays-calendar)
+
+(deftest vc-statute-spot-dates
+  (%spot "VC" '((2020 7 6 nil "S.R.&O. 21 of 2020: Carnival moved")
+                (2020 8 3 t "S.R.&O. 21 of 2020")
+                (2025 5 21 t "Act 14 of 2024: Spiritual Baptist Liberation Day")))
+  (ok (equal '(2028 7 10) (let ((d (vc-carnival-monday-estimate 2028)))
+                           (list (date-year d) (date-month d) (date-day d)))))
+  (ok (eq :secondary (vc-confidence 2022)) "the Act's text was not seen"))
+
+;;; --- British Virgin Islands --------------------------------------------------------
+
+(define-caribbean-gold-tests "VG" british-virgin-islands-holidays-calendar)
+
+(deftest vg-statute-spot-dates
+  (%spot "VG" '((2026 6 30 t "S.I. 2025 No. 94: Nottingham Estate 250th")
+                (2027 12 28 t "S.I. 2026 No. 79: Boxing Day Sunday")))
+  (ok (eq :secondary (vg-confidence 2020)))
+  (ok (eq :provisional (vg-confidence 2030))))

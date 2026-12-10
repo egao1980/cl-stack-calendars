@@ -475,3 +475,206 @@ into Meena). It gives every listed or notified date 2019-2027 (2019-03-21,
 (define-proclaimed-days "GY" guyana-holidays-calendar "gy/proclaimed.sexp"
   :years ((2000 2018 :provisional) (2020 2020 :provisional) (2022 2022 :provisional)
           (2028 nil :provisional)))
+
+;;; --- Dominica -----------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +dm-act+ "Public Holidays Act Chap. 19:10, Schedule (12 of 1990; L.R.O. 1/1991)"))
+
+(define-calendar dominica-holidays-calendar
+    (:register "DM" :constructor dominica-holidays-calendar :coverage (2000))
+  (:fixed "New Year's Day" 1 1 :observed :dm-chap-19-10-s-9 :authority #.+dm-act+)
+  (:easter "Carnival Monday" -48 :authority "Chap. 19:10 Schedule: the two days immediately preceding Ash Wednesday")
+  (:easter "Carnival Tuesday" -47 :authority "Chap. 19:10 Schedule: the two days immediately preceding Ash Wednesday")
+  (:easter "Good Friday" -2 :authority #.+dm-act+)
+  (:easter "Easter Monday" 1 :authority #.+dm-act+)
+  (:fixed "Labour Day" 5 1 :observed :dm-chap-19-10-s-9 :authority "Chap. 19:10 Schedule: Labour Day (1st May)")
+  (:easter "Whit Monday" 50 :authority #.+dm-act+)
+  (:nth-weekday "Emancipation Day" 8 :monday 1 :authority "Chap. 19:10 Schedule: the first Monday of August")
+  (:fixed "Independence Day" 11 3 :observed :dm-chap-19-10-s-9 :authority #.+dm-act+)
+  (:fixed "National Day of Community Service" 11 4 :observed :dm-chap-19-10-s-9
+   :authority "Chap. 19:10 Schedule: Community Day (4th November)")
+  (:fixed "Christmas Day" 12 25 :observed :dm-chap-19-10-s-9 :authority #.+dm-act+)
+  (:fixed "Boxing Day" 12 26 :observed :dm-chap-19-10-s-9 :authority #.+dm-act+))
+
+(define-proclaimed-days "DM" dominica-holidays-calendar "dm/proclaimed.sexp"
+  :years ((2000 nil :primary)))
+
+;;; --- Saint Lucia --------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +lc-act+ "Bank Holidays Act Cap. 17.01, Schedule; s. 8: kept as public holidays at the public offices"))
+
+(define-calendar saint-lucia-holidays-calendar
+    (:register "LC" :constructor saint-lucia-holidays-calendar :coverage (2000))
+  (:fixed "New Year's Day" 1 1 :observed :lc-cap-17-01-schedule :authority #.+lc-act+)
+  (:fixed "New Year's Holiday" 1 2 :observed :lc-cap-17-01-schedule :authority #.+lc-act+)
+  (:fixed "Independence Day" 2 22 :observed :lc-cap-17-01-schedule :authority #.+lc-act+)
+  (:easter "Good Friday" -2 :authority #.+lc-act+)
+  (:easter "Easter Monday" 1 :authority #.+lc-act+)
+  (:fixed "Labour Day" 5 1 :observed :lc-cap-17-01-schedule :authority #.+lc-act+)
+  (:easter "Whit Monday" 50 :authority #.+lc-act+)
+  (:easter "Corpus Christi" 60 :authority #.+lc-act+)
+  (:fixed "Emancipation Day" 8 1 :observed :lc-cap-17-01-schedule :authority #.+lc-act+)
+  (:nth-weekday "Thanksgiving Day" 10 :monday 1
+   :authority "Cap. 17.01 Schedule names Thanksgiving Day with no date; the first Monday in October from the ECCB 2023 and Chamber of Commerce 2015 lists (secondary)")
+  (:fixed "National Day" 12 13 :observed :lc-cap-17-01-schedule :authority #.+lc-act+)
+  (:fixed "Christmas Day" 12 25 :observed :lc-cap-17-01-schedule :authority #.+lc-act+)
+  (:fixed "Boxing Day" 12 26 :observed :lc-cap-17-01-schedule :authority #.+lc-act+))
+
+(define-proclaimed-days "LC" saint-lucia-holidays-calendar "lc/proclaimed.sexp"
+  :years ((2000 nil :secondary)))
+
+;;; --- Anguilla -----------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +ai-regs+ "Public Holidays Regulations R.R.A. P130-1 reg. 1(1) (as at 15 Dec 2010)"))
+
+(define-calendar anguilla-holidays-calendar
+    (:register "AI" :constructor anguilla-holidays-calendar :coverage (2011))
+  (:fixed "New Year's Day" 1 1 :observed :ai-weekend-monday :authority "R.R.A. P130-1 reg. 1(1)(a)")
+  (:fixed "James Ronald Webster Day" 3 2 :observed :ai-weekend-monday
+   :authority "reg. 1(1)(b), inserted by R.A. 5/2010 (1 Mar 2010)")
+  (:easter "Good Friday" -2 :authority "reg. 1(1)(c)")
+  (:easter "Easter Sunday" 0 :authority "reg. 1(1)(c)")
+  (:easter "Easter Monday" 1 :authority "reg. 1(1)(c)")
+  (:fixed "Labour Day" 5 1 :observed :ai-weekend-monday :authority "reg. 1(1)(c)")
+  (:easter "Whit Monday" 50 :authority "reg. 1(1)(d)")
+  (:fixed "Anguilla Day" 5 30 :observed :ai-weekend-monday
+   :authority "reg. 1(1)(d): 31 May when 30 May is Whit Monday; a weekend day goes to the Monday, or the Tuesday when that Monday is Whit Monday")
+  (:computed "Celebration of the Birthday of the Sovereign"
+   (appointed-dates "ai/proclaimed.sexp" "Celebration of the Birthday of the Sovereign")
+   :authority "reg. 1(1)(e): the day appointed for the official birthday (Executive Council; data/ai/proclaimed.sexp)")
+  (:computed "Celebration of the Birthday of the Sovereign (estimated)"
+   (unless-appointed "ai/proclaimed.sexp" "Celebration of the Birthday of the Sovereign" #'uk-birthday-monday-estimate)
+   :authority "reg. 1(1)(e); ESTIMATE (UK-BIRTHDAY-MONDAY-ESTIMATE), only in a year with no list")
+  (:nth-weekday "August Monday" 8 :monday 1 :authority "reg. 1(1)(f): the first Monday in August")
+  (:computed "August Thursday" (lambda (y) (+ (nth-weekday-of-month y 8 1 1) 3))
+   :authority "reg. 1(1)(f): the first Thursday after the first Monday in August")
+  (:computed "Constitution Day" (lambda (y) (+ (nth-weekday-of-month y 8 1 1) 4))
+   :authority "reg. 1(1)(f): the first Friday after the first Monday in August")
+  (:fixed "National Heroes and Heroines Day" 12 19 :observed :ai-previous-friday
+   :authority "reg. 1(1)(f) (Separation Day; the lists use the new name, its instrument not found): on a weekend the previous Friday")
+  (:fixed "Christmas Day" 12 25 :observed :ai-weekend-monday :authority "reg. 1(1)(g)")
+  (:fixed "Boxing Day" 12 26 :observed :ai-boxing-day :authority "reg. 1(1)(g): on a Saturday the next Monday"))
+
+(define-proclaimed-days "AI" anguilla-holidays-calendar "ai/proclaimed.sexp"
+  :years ((2027 nil :provisional)))
+
+;;; --- Belize -------------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +bz-act+ "Holidays Act Cap. 289, First Schedule; s. 3(2)")
+  (defparameter +bz-2021+
+    "Minister's Order gazetted 30 Dec 2020, confirmed by House motion 8 Jan 2021 (Press Office PR, Jan 2021; the Order's number was not found)"))
+
+(define-calendar belize-holidays-calendar
+    (:register "BZ" :constructor belize-holidays-calendar :coverage (2020))
+  (:fixed "New Year's Day" 1 1 :observed :bz-sunday-monday :authority #.+bz-act+)
+  (:fixed "George Price Day" 1 15 :from 2021 :observed :bz-sunday-monday :authority #.+bz-2021+)
+  (:fixed "National Heroes and Benefactors Day" 3 9 :observed :bz-mondayised
+   :authority "Cap. 289 First Schedule item 2; s. 3(3)-(4)(a)")
+  (:easter "Good Friday" -2 :authority #.+bz-act+)
+  (:easter "Holy Saturday" -1 :authority "First Schedule item 4: the day after Good Friday")
+  (:easter "Easter Monday" 1 :authority #.+bz-act+)
+  (:fixed "Labour Day" 5 1 :observed :bz-sunday-monday :authority #.+bz-act+)
+  (:fixed "Sovereign's Day" 5 24 :to 2021 :observed :bz-mondayised
+   :authority "First Schedule item 7; s. 3(3)-(4)(b); dropped from 2022 (Cabinet; Press Office PR#552, 17 Nov 2021)")
+  (:fixed "Emancipation Day" 8 1 :from 2021 :observed :bz-sunday-monday :authority #.+bz-2021+)
+  (:fixed "St. George's Caye Day" 9 10 :observed :bz-sunday-monday :authority #.+bz-act+)
+  (:fixed "Independence Day" 9 21 :observed :bz-sunday-monday :authority #.+bz-act+)
+  (:fixed "Pan American Day" 10 12 :to 2020 :observed :bz-mondayised
+   :authority "First Schedule item 10; s. 3(3)-(4)(c); not kept in 2021 (Minister's Order, Dec 2020)")
+  (:fixed "Indigenous Peoples' Resistance Day" 10 12 :from 2022 :observed :bz-mondayised
+   :authority "Cabinet rename (Press Office PR#552, 17 Nov 2021); s. 3(3)-(4)(c)")
+  (:fixed "Garifuna Settlement Day" 11 19 :observed :bz-sunday-monday :authority #.+bz-act+)
+  (:fixed "Christmas Day" 12 25 :observed :bz-sunday-monday :authority #.+bz-act+)
+  (:fixed "Boxing Day" 12 26 :observed :bz-sunday-monday :authority #.+bz-act+))
+
+(define-proclaimed-days "BZ" belize-holidays-calendar "bz/proclaimed.sexp"
+  :years ((2020 2027 :primary) (2028 nil :provisional)))
+
+;;; --- Saint Vincent and the Grenadines ------------------------------------------------
+
+(defun vc-carnival-monday-estimate (year)
+  "The first Monday on or after 4 July: the date of every Carnival Monday
+listed 2019-2027 except the two moved years (2020, 2021). An ESTIMATE."
+  (let ((d (make-date year 7 4)))
+    (+ d (mod (- 1 (date-day-of-week d)) 7))))
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +vc-act+
+    "Public Holidays Act Cap. 274 (Revised Edition 2009; the text was not seen), as the Office of the Prime Minister lists it 2019-2027"))
+
+(define-calendar saint-vincent-and-the-grenadines-holidays-calendar
+    (:register "VC" :constructor saint-vincent-and-the-grenadines-holidays-calendar :coverage (2019))
+  (:fixed "New Year's Day" 1 1 :observed :vc-cap-274-sunday :authority #.+vc-act+)
+  (:fixed "National Heroes' Day" 3 14 :observed :vc-cap-274-sunday :authority #.+vc-act+)
+  (:easter "Good Friday" -2 :authority #.+vc-act+)
+  (:easter "Easter Monday" 1 :authority #.+vc-act+)
+  (:fixed "National Workers' Day" 5 1 :observed :vc-cap-274-sunday :authority #.+vc-act+)
+  (:fixed "Spiritual Baptist Liberation Day" 5 21 :from 2025 :observed :vc-cap-274-sunday
+   :authority "Public Holidays (Amendment) Act, 2024 (Act No. 14 of 2024; Gazette No. 49 of 2024)")
+  (:easter "Whit Monday" 50 :authority #.+vc-act+)
+  (:computed "Carnival Monday" (appointed-dates "vc/proclaimed.sexp" "Carnival Monday")
+   :authority "Fixed each year by the Government list or S.R.&O. proclamation (data/vc/proclaimed.sexp)")
+  (:computed "Carnival Tuesday" (appointed-dates "vc/proclaimed.sexp" "Carnival Tuesday")
+   :authority "Fixed each year with Carnival Monday (data/vc/proclaimed.sexp)")
+  (:computed "Carnival Monday (estimated)"
+   (unless-appointed "vc/proclaimed.sexp" "Carnival Monday" #'vc-carnival-monday-estimate)
+   :authority "ESTIMATE (VC-CARNIVAL-MONDAY-ESTIMATE), only in a year with no list")
+  (:computed "Carnival Tuesday (estimated)"
+   (unless-appointed "vc/proclaimed.sexp" "Carnival Tuesday"
+                     (lambda (y) (+ (vc-carnival-monday-estimate y) 1)))
+   :authority "ESTIMATE: the day after the estimated Carnival Monday")
+  (:fixed "Emancipation Day" 8 1 :observed :vc-cap-274-sunday :authority #.+vc-act+)
+  (:fixed "Independence Day" 10 27 :observed :vc-cap-274-sunday :authority #.+vc-act+)
+  (:fixed "Christmas Day" 12 25 :observed :vc-cap-274-sunday :authority #.+vc-act+)
+  (:fixed "Boxing Day" 12 26 :observed :vc-cap-274-sunday :authority #.+vc-act+))
+
+(define-proclaimed-days "VC" saint-vincent-and-the-grenadines-holidays-calendar "vc/proclaimed.sexp"
+  :years ((2019 2027 :secondary) (2028 nil :provisional)))
+
+;;; --- British Virgin Islands ----------------------------------------------------------
+
+(defun vg-birthday-friday-estimate (year)
+  "The Friday before the usual UK official birthday (the second Saturday in
+June): the proclaimed day 2019-2022 and 2025-2027. An ESTIMATE."
+  (- (uk-birthday-monday-estimate year) 3))
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +vg-act+
+    "Public Holidays Act Cap. 199, Schedule (text not retrieved; the days as the Cabinet lists and s. 5 proclamations 2015-2027 give them)"))
+
+(define-calendar british-virgin-islands-holidays-calendar
+    (:register "VG" :constructor british-virgin-islands-holidays-calendar :coverage (2015))
+  (:fixed "New Year's Day" 1 1 :observed :vg-cap-199-s-5 :authority #.+vg-act+)
+  (:fixed "The Anniversary of the Birth of Hamilton Lavity Stoutt" 3 7
+   :authority "Cap. 199 Schedule; moved to a Monday by most years' proclamation (data/vg/proclaimed.sexp)")
+  (:nth-weekday "Commonwealth Day" 3 :monday 2 :to 2020 :authority "Cabinet lists 2015-2020")
+  (:easter "Good Friday" -2 :authority #.+vg-act+)
+  (:easter "Easter Monday" 1 :authority #.+vg-act+)
+  (:easter "Whit Monday" 50 :authority #.+vg-act+)
+  (:computed "Sovereign's Birthday" (appointed-dates "vg/proclaimed.sexp" "Sovereign's Birthday")
+   :authority "Cap. 199 s. 5: appointed each year by proclamation (data/vg/proclaimed.sexp)")
+  (:computed "Sovereign's Birthday (estimated)"
+   (unless-appointed "vg/proclaimed.sexp" "Sovereign's Birthday" #'vg-birthday-friday-estimate)
+   :authority "Cap. 199 s. 5; ESTIMATE (VG-BIRTHDAY-FRIDAY-ESTIMATE), only in a year with no proclamation")
+  (:fixed "Territory Day" 7 1 :to 2020 :authority "Cap. 199 Schedule para 4 (moved by proclamation in most years)")
+  (:nth-weekday "Virgin Islands Day" 7 :monday 1 :from 2021
+   :authority "Cap. 199 Schedule para 4 as substituted by Act 40 of 2021 s. 4(a) (gazetted 2 Dec 2021; the revised 2021 list kept it already)")
+  (:nth-weekday "Emancipation Monday" 8 :monday 1 :authority "Cap. 199 Schedule para 10 (Act 40 of 2021 s. 4(d))")
+  (:computed "Emancipation Tuesday" (lambda (y) (+ (nth-weekday-of-month y 8 1 1) 1))
+   :authority "Cap. 199 Schedule para 11 (Act 40 of 2021 s. 4(e))")
+  (:computed "Emancipation Wednesday" (lambda (y) (+ (nth-weekday-of-month y 8 1 1) 2))
+   :authority "Cap. 199 Schedule para 12 (Act 40 of 2021 s. 4(f))")
+  (:fixed "St. Ursula's Day" 10 21 :to 2020 :authority "Cap. 199 Schedule para 5 (moved by proclamation in most years)")
+  (:nth-weekday "Heroes and Foreparents Day" 10 :monday 3 :from 2021
+   :authority "Cap. 199 Schedule para 5 as substituted by Act 40 of 2021 s. 4(b)")
+  (:nth-weekday "Commemoration of the 1949 Great March" 11 :monday 4 :from 2021
+   :authority "Cap. 199 Schedule para 7 as substituted by Act 40 of 2021 s. 4(c)")
+  (:fixed "Christmas Day" 12 25 :observed :vg-cap-199-s-5 :authority #.+vg-act+)
+  (:fixed "Boxing Day" 12 26 :observed :vg-cap-199-s-5 :authority #.+vg-act+))
+
+(define-proclaimed-days "VG" british-virgin-islands-holidays-calendar "vg/proclaimed.sexp"
+  :years ((2015 2027 :secondary) (2028 nil :provisional)))

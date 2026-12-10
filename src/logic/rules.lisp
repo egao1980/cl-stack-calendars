@@ -507,6 +507,82 @@ YMD, MONTH-START."
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :gy-cap-19-07-s-3-1))
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :gy-cap-19-07-s-3-1) (weekday ?d 7)))
 
+(define-rule-module :dm-chap-19-10-s-9
+    (:authority ("Public Holidays Act (Dominica) Chap. 19:10 s. 9 — where in any year two public holidays fall on the same day, the next succeeding day not being itself a public holiday shall be observed as a public holiday; the Schedule makes every Sunday a public holiday, so a Sunday holiday gives the next free day")
+     :uri ("http://www.dominica.gov.dm/laws/chapters/chap19-10.pdf")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :dm-chap-19-10-s-9))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :dm-chap-19-10-s-9) (weekday ?d 7))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :dm-chap-19-10-s-9) (not (weekday ?d 7))
+        (nominal-live ?d ?m ?p) (< ?m ?n)))
+
+(define-rule-module :lc-cap-17-01-schedule
+    (:authority ("Bank Holidays Act (Saint Lucia) Cap. 17.01, Schedule note — if any of the above days fall on a Sunday, or bank holiday, the Monday, or other day, immediately next following not being a holiday is a bank holiday; s. 8 — bank holidays are kept as public holidays at the public offices")
+     :uri ("https://www.attorneygeneralchambers.com/laws-of-saint-lucia/bank-holidays-act/schedule")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :lc-cap-17-01-schedule))
+  (rule (arrive :lc-next-day ?d ?n) :- (nominal-live ?d ?n :lc-cap-17-01-schedule) (weekday ?d 7))
+  (rule (arrive :lc-next-day ?d ?n) :- (nominal-live ?d ?n :lc-cap-17-01-schedule)
+        (nominal-live ?d ?m ?p) (< ?m ?n))
+  ;; "the … day immediately next following not being a holiday": a Saturday counts.
+  (rule (free :lc-next-day ?d) :- (sub-used :lc-next-day) (day ?d) (not (weekday ?d 7))
+        (not (occupied ?d))))
+
+(define-rule-module :ai-rra-p130-1-reg-1
+    (:authority ("Public Holidays Regulations (Anguilla) R.R.A. P130-1 reg. 1(1) (as at 15 Dec 2010) — New Year's Day, James Ronald Webster Day, Labour Day, Anguilla Day, Christmas Day: if the day falls on a Saturday or Sunday the next following Monday (Anguilla Day: the Tuesday when that Monday is Whit Monday; 31 May when 30 May is Whit Monday; Christmas on a Sunday: the Monday and Tuesday); Boxing Day: on a Saturday the next Monday, no clause for a Sunday; National Heroes and Heroines Day (19 December): on a Saturday or Sunday the previous Friday")
+     :uri ("https://laws.gov.ai/storage/pdfs/2010%20AXA%20Revised%20Statutes%20and%20Regulations/PDF%20(Regulations)/P-R.R.A.s/P130-Public%20Holidays%20Regulations.pdf")
+     :needs ((weekday 6)))
+  ;; :ai-weekend-monday: moves off the weekend, or off a clash (Anguilla Day on Whit Monday).
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ai-weekend-monday) (not (weekend-dow ?d))
+        (not (ai-clash ?d ?n)))
+  ;; Only Anguilla Day can clash (with Whit Monday, a rule with no policy).
+  (rule (ai-clash ?d ?n) :- (nominal-live ?d ?n :ai-weekend-monday) (nominal-live ?d ?m :none))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :ai-weekend-monday) (weekend-dow ?d))
+  (rule (arrive :weekday ?d ?n) :- (ai-clash ?d ?n) (not (weekend-dow ?d)))
+  ;; :ai-boxing-day: a Saturday moves to the Monday; a Sunday stays.
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ai-boxing-day) (not (weekday ?d 6)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :ai-boxing-day) (weekday ?d 6))
+  ;; :ai-previous-friday: a weekend 19 December goes back to the Friday.
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ai-previous-friday) (not (weekend-dow ?d)))
+  (rule (back-arrive ?d ?n) :- (nominal-live ?d ?n :ai-previous-friday) (weekend-dow ?d)))
+
+(define-rule-module :bz-cap-289-s-3
+    (:authority ("Holidays Act (Belize) Cap. 289 s. 3(2) — if any holiday falls on a Sunday, the following Monday shall be observed in substitution for Sunday unless otherwise ordered by the Minister (the 2022 notice keeps Christmas on Sunday 25 December, Monday being Boxing Day)"
+                 "s. 3(3)-(4) — 9 March, 24 May (to 2021) and 12 October: on a Tuesday, Wednesday or Thursday the preceding Monday, on a Friday or Sunday the following Monday")
+     :uri ("https://belizejudiciary.org/download/Laws-of-Belize-Update-2011/VOLUME%2014/Cap%20289%20Holidays%20Act.pdf"
+           "https://policytracker.bz/wp-content/uploads/2022/09/Jan-2021-BCCI-Holiday-Act-proposals.pdf")
+     :needs ((weekday 1 2 3 4 5 7) next-day))
+  ;; :bz-sunday-monday (s. 3(2)).
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bz-sunday-monday) (not (weekday ?d 7)))
+  (rule (observed ?m ?n) :- (nominal-live ?d ?n :bz-sunday-monday) (weekday ?d 7)
+        (next-day ?d ?m) (not (occupied ?m)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bz-sunday-monday) (weekday ?d 7)
+        (next-day ?d ?m) (occupied ?m))
+  ;; :bz-mondayised (s. 3(3)-(4)).
+  (rule (bz-midweek ?d) :- (day ?d) (weekday ?d 2))
+  (rule (bz-midweek ?d) :- (day ?d) (weekday ?d 3))
+  (rule (bz-midweek ?d) :- (day ?d) (weekday ?d 4))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bz-mondayised) (not (bz-midweek ?d))
+        (not (weekday ?d 5)) (not (weekday ?d 7)))
+  (rule (observed ?m ?n) :- (nominal-live ?d ?n :bz-mondayised) (bz-midweek ?d)
+        (aggregate :max ?m ?x (weekday ?x 1) (< ?x ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :bz-mondayised) (weekday ?d 5))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :bz-mondayised) (weekday ?d 7)))
+
+(define-rule-module :vc-cap-274-sunday
+    (:authority ("Public Holidays Act (Saint Vincent and the Grenadines) Cap. 274, as the Office of the Prime Minister applies it (the Act's text was not seen) — where a public holiday falls on a Sunday, the following Monday shall be observed as the public holiday (the lists keep the Sunday too)")
+     :uri ("https://pmoffice.gov.vc/pmoffice/index.php/public-holidays")
+     :needs ((weekday 7)))
+  ;; The PMO lists print the Sunday and the Monday (2019-10-27, 2021-08-01).
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :vc-cap-274-sunday))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :vc-cap-274-sunday) (weekday ?d 7)))
+
+(define-rule-module :vg-cap-199-s-5
+    (:authority ("Public Holidays Act (Virgin Islands) Cap. 199 s. 5(b): no weekend rule in the Act; each year's proclamation and Cabinet list (2015-2027) moves a Saturday or Sunday holiday to the next free weekday, and this module states that practice (years with no proclamation are provisional)")
+     :uri ("https://laws.gov.vg/sites/default/files/2025-12/SI%20No%2094%20of%202025-Proclamation%20declaring%20Public%20Holidays%20in%202026.pdf"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :vg-cap-199-s-5) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :vg-cap-199-s-5) (weekend-dow ?d)))
+
 (define-rule-module :next-weekday
     (:authority "Mechanical atoms :NEXT-WEEKDAY / :MONDAY: a weekend holiday moves to the next free weekday")
   (rule (observed ?d ?n) :- (nominal-live ?d ?n ?p) (next-weekday-policy ?p) (not (weekend-dow ?d)))

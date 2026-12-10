@@ -254,8 +254,9 @@ Statute-named OBSERVED (prefer these):
 :OBSERVED-FROM limits when OBSERVED applies (year or date) — e.g. JP 振替 from 1973.
 
 COVERAGE, (FROM . TO) years (TO NIL = open-ended), bounds the years the
-sources support: HOLIDAY-P signals CALENDAR-OUT-OF-RANGE outside them, and so
-does a COUNTRY-CALENDAR that defers to the starter. NIL (default): unbounded
+sources support: HOLIDAY-P signals CALENDAR-OUT-OF-RANGE outside them; a
+COUNTRY-CALENDAR that defers to the starter answers those years from the
+corpus instead. NIL (default): unbounded
 statute rules.
 
 SUBSTITUTE-NAME is a format control with one ~A, the holiday's name, for the

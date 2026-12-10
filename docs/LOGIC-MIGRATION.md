@@ -130,6 +130,12 @@ Queues: `:weekday` (no weekend day, not occupied) and `:workday` (a working day:
 | `:ky-schedule-para-1-10` (`:ky-schedule-para-1`, `:ky-schedule-para-10`) | KY Public Holidays Act (2007 Revision) Schedule paras 1, 10 | New Year weekend → moves; Christmas/Boxing Sunday → moves |
 | `:tc-cap-21-02-s-2` | TC Cap. 21.02 s. 2(1) | weekend → moves, `:weekday` |
 | `:gy-cap-19-07-s-3-1` | GY Cap. 19:07 s. 3(1) | kept; Sunday → `:weekday` |
+| `:dm-chap-19-10-s-9` | DM Chap. 19:10 s. 9 | kept; Sunday or clash → `:weekday` |
+| `:lc-cap-17-01-schedule` | LC Cap. 17.01 Schedule note | kept; Sunday or clash → queue `:lc-next-day` (Saturday allowed) |
+| `:ai-rra-p130-1-reg-1` (`:ai-weekend-monday`, `:ai-boxing-day`, `:ai-previous-friday`) | AI R.R.A. P130-1 reg. 1(1) | weekend or Whit Monday clash → moves; Boxing Saturday → moves; 19 Dec weekend → back to Friday |
+| `:bz-cap-289-s-3` (`:bz-sunday-monday`, `:bz-mondayised`) | BZ Cap. 289 s. 3(2)-(4) | Sunday → the Monday if free, else kept; Tue-Thu → the Monday before, Fri/Sun → `:weekday` |
+| `:vc-cap-274-sunday` | VC Cap. 274 (PMO lists) | kept; Sunday → `:weekday` |
+| `:vg-cap-199-s-5` | VG Cap. 199 s. 5 proclamations (practice) | weekend → moves, `:weekday` |
 | `:nyse-rule-7-2` | NYSE Rule 7.2 | Sat → Friday unless the Friday ends a month (`month-start`), Sun → `:weekday` |
 | `:nearest-weekday`, `:sunday-to-monday`, `:substitute-next`, `:sunday-next`, `:sunday-monday`, `:next-weekday` (+ `:monday`), `:previous-weekday` | mechanical atoms; the data rule's `:authority` cites the exchange | as named; backward moves take the nearest earlier free weekday (`:max`) |
 | `:bridge-adjacent` | a rule's `:bridge :adjacent` (no registered user; kept for parity) | Tue → Mon, Thu → Fri |

@@ -521,6 +521,13 @@
    #:turks-and-caicos-islands-holidays-calendar #:tc-confidence #:tc-provisional-year-p
    #:guyana-holidays-calendar #:gy-confidence #:gy-provisional-year-p
    #:uk-birthday-monday-estimate #:gy-phagwah-estimate
+   #:dominica-holidays-calendar #:dm-confidence #:dm-provisional-year-p
+   #:saint-lucia-holidays-calendar #:lc-confidence #:lc-provisional-year-p
+   #:anguilla-holidays-calendar #:ai-confidence #:ai-provisional-year-p
+   #:belize-holidays-calendar #:bz-confidence #:bz-provisional-year-p
+   #:saint-vincent-and-the-grenadines-holidays-calendar #:vc-confidence #:vc-provisional-year-p
+   #:british-virgin-islands-holidays-calendar #:vg-confidence #:vg-provisional-year-p
+   #:vc-carnival-monday-estimate #:vg-birthday-friday-estimate
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p

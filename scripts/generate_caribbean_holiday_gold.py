@@ -64,6 +64,28 @@ STATUTE_ADDED: dict[str, list[tuple[str, str, str]]] = {
         ("2009-11-06", "Constitution commencement holiday", "Public Holidays Order, 2009 (SL 33 of 2009), after the list of Dec 2008"),
         ("2021-12-25", "Christmas Day (Saturday)", "Schedule para 9: Christmas Day; the list prints only the weekdays kept"),
     ],
+    "AI": [
+        ("2021-12-26", "Boxing Day (Sunday)", "R.R.A. P130-1 reg. 1(1)(g): no clause for Boxing Day on a Sunday, so the day stays; the list prints the Tuesday kept"),
+    ],
+    "LC": [
+        ("2015-02-23", "Independence Day (Sunday 22 Feb)", "Cap. 17.01 Schedule note; the Chamber list does not print substitutes"),
+        ("2015-12-14", "National Day (Sunday 13 Dec)", "Cap. 17.01 Schedule note"),
+    ],
+    "VC": [
+        ("2019-06-11", "Public Holiday", "S.R.&O. No. 14 of 2019, after the list"),
+        ("2020-08-03", "Carnival Monday", "S.R.&O. No. 21 of 2020 moved Carnival, after the list"),
+        ("2020-08-04", "Carnival Tuesday", "S.R.&O. No. 21 of 2020"),
+        ("2020-11-06", "Public Holiday", "S.R.&O. No. 32 of 2020, after the list"),
+        ("2021-01-22", "Public Holiday", "S.R.&O. No. 1 of 2021"),
+        ("2021-01-25", "Public Holiday", "S.R.&O. No. 1 of 2021"),
+        ("2025-11-28", "Public Holiday", "S.R.&O. 2025 No. 28 (retroactive, after the general election), after the list"),
+    ],
+    "VG": [
+        ("2019-12-11", "State Funeral of the Hon. Ralph T. O'Neal", "Government release of 29 Nov 2019, after the list"),
+        ("2023-05-08", "Coronation of King Charles III", "Government release of 29 Mar 2023, after the list"),
+        ("2023-05-29", "Whit Monday", "Cap. 199 Schedule; the 2023 list copy (bvi.org.uk) leaves it out"),
+        ("2023-06-16", "Sovereign's Birthday", "Government release of 29 Mar 2023, replacing the 9 June of the list"),
+    ],
     "AG": [
         ("2026-05-01", "Day following the general election", "Schedule item 9 (Act 8 of 2014); polling day 30 April 2026, after the March list"),
     ],
@@ -85,6 +107,32 @@ STATUTE_ADDED: dict[str, list[tuple[str, str, str]]] = {
     ],
 }
 
+# CC -> {year: why}: lists left out of the gold (they give fixed dates only).
+LIST_SKIPPED: dict[str, dict[int, str]] = {
+    "LC": {2001: "the 2001 government page lists only the fixed dates"},
+}
+
+# CC whose Act makes Easter Sunday a holiday though the lists leave it out.
+EASTER_SUNDAY: dict[str, str] = {
+    "AI": "R.R.A. P130-1 reg. 1(1)(c): Easter Sunday",
+}
+
+
+def easter(year: int) -> str:
+    """Gregorian Easter Sunday of YEAR as ISO (anonymous algorithm)."""
+    a, b, c = year % 19, year // 100, year % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    day = (h + l - 7 * m + 114) % 31 + 1
+    return f"{year:04d}-{month:02d}-{day:02d}"
+
+
 # CC -> [(ISO date, why)]: list days the Act says are no holiday (a weekend
 # day the Act moves); recorded in the fixture's :statute-removed.
 STATUTE_REMOVED: dict[str, list[tuple[str, str]]] = {
@@ -95,6 +143,17 @@ STATUTE_REMOVED: dict[str, list[tuple[str, str]]] = {
         ("2023-06-28", "Ministry notice of 19 Jun 2023 set Eid-ul-Adha on 29 June"),
         ("2024-06-16", "Ministry notice of 10 Jun 2024 declared Monday 17 June"),
         ("2025-06-06", "Ministry notice of 28 May 2025 set Eid-ul-Adha on 7 June"),
+    ],
+    "VG": [
+        ("2023-06-09", "Government release of 29 Mar 2023 moved the Sovereign's Birthday to 16 June"),
+    ],
+    "VC": [
+        ("2020-07-06", "S.R.&O. No. 21 of 2020: Carnival moved to 3-4 August"),
+        ("2020-07-07", "S.R.&O. No. 21 of 2020"),
+        ("2021-07-05", "S.R.&O. No. 21 of 2021: Carnival moved to 6-7 September"),
+        ("2021-07-06", "S.R.&O. No. 21 of 2021"),
+        ("2023-07-03", "the ECCB list has Carnival on 3-4 July; the Government (PMO) list has 10-11 July, which this follows"),
+        ("2023-07-04", "as 2023-07-03"),
     ],
 }
 
@@ -108,14 +167,20 @@ def fixture(cc: str, research: dict, lists: list[dict], kind: str) -> str | None
         return None
     by_year: dict[int, dict[str, str]] = defaultdict(dict)
     sources = []
+    lists = [l for l in lists if l["year"] not in LIST_SKIPPED.get(cc, {})]
+    if not lists:
+        return None
     for lst in sorted(lists, key=lambda l: l["year"]):
         sources.append((lst["year"], lst["url"]))
         for iso, name in lst["dates"]:
             assert int(iso[:4]) == lst["year"], (cc, iso, lst["year"])
             by_year[lst["year"]].setdefault(iso, name)
     added = []
+    extra = list(STATUTE_ADDED.get(cc, []))
+    if cc in EASTER_SUNDAY:
+        extra += [(easter(y), "Easter Sunday", EASTER_SUNDAY[cc]) for y in sorted(by_year)]
     if True:  # primary and secondary lists alike
-        for iso, name, why in STATUTE_ADDED.get(cc, []):
+        for iso, name, why in extra:
             y = int(iso[:4])
             if y in by_year and iso not in by_year[y]:
                 by_year[y][iso] = name
