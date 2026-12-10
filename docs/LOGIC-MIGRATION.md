@@ -119,6 +119,10 @@ Queues: `:weekday` (no weekend day, not occupied) and `:workday` (a working day:
 | `:za-public-holidays-act-s-2-1` | Act 36 of 1994 s. 2(1) | kept; Sunday → the Monday only if free |
 | `:ke-cap-110-s-4` | Cap. 110 s. 4 | Sunday → moves, `:weekday`; Saturday kept |
 | `:mw-cap-18-05-s-4` | Cap. 18:05 s. 4 | weekend → moves, `:weekday` |
+| `:yu-sfrj-6-73-art-2` | Sl. list SFRJ 6/73 čl. 2 st. 2 | kept; Sunday → `:workday` after both days of the pair (YUCS 1973–1997) |
+| `:yu-srj-29-97-art-2` | Sl. list SRJ 29/97 čl. 2 st. 2 | kept; Sunday → `:workday`, not 9 May (YUCS, CSXX) |
+| `:rs-43-2001-art-3` | Sl. glasnik RS 43/2001 čl. 3 st. 4 (2001 text) | kept; Sunday → the next day only if free (CSXX Sretenje) |
+| `:an-pb-1954-92-art-1-2` | P.B. 1954 no. 92 art. 1 lid 2; Arbeidsregeling 2000 art. 23 lid 2 | Labour Day: Sunday, or a decree's Queen's Day on 1 May → moves, `:workday` (ANHH) |
 | `:tt-chap-19-05-s-3-2` | TT Chap. 19:05 s. 3(2) | kept; Sunday, or the later-named of two on one day → queue `:tt-next-day` (no Sunday, Saturday allowed) |
 | `:bb-cap-352-proviso-a`, `-b`, `-c` | BB Cap. 352 First Schedule proviso (a), (b), (c) | (a) Sunday → moves, `:weekday`; (b) 1 Aug: Sunday moves, Monday kept, both → `:weekday` (the Tuesday); (c) Christmas kept, Sunday → `:weekday` |
 | `:bs-ch-36-s-3`, `:gd-cap-25-schedule` | BS Ch. 36 s. 3 proviso; GD Cap. 25 Schedule note | kept; Sunday → the next day only if free |

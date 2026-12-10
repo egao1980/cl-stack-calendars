@@ -410,6 +410,12 @@ What changed in 0.62.0 (#166, small European states, part 3):
 
 - **XK, MD, AL, VA, IM** answer from rule calendars: XK from 2009, MD from 2004, AL from 2019, VA from 2000, IM from 2013. XK and AL weekend rules chain to the next working days; Bajram dates from the yearly lists, tabular estimates elsewhere (`:provisional`). MD, VA and IM are `:secondary` (transfers not collected, no official list, the Act unread). BA stays on the corpus (entity model, #199).
 
+What changed in 0.73.0 (#166, former states, part 2):
+
+- **YUCS** (Yugoslavia, 1973-2003, alias `YU`): the 6/73 and 29/97 federal days with their Sunday rules as two rule modules. **CSXX** (Serbia and Montenegro, 2003-2006): the union law plus Serbia's 43/2001; Montenegro's own days left out. Both `:secondary` (working week not confirmed).
+- **ANHH** (Netherlands Antilles, 1955-2010, alias `AN`): P.B. 1954 no. 92 and Arbeidsregeling 2000 days, Labour Day moves as a rule module from 1977, 8 decree rows (Queen's Day moves, one-off days); island days and Carnival Monday left out. Sunday-only week.
+- Details: `docs/AUTHORITIES.md`, "Former states".
+
 What changed in 0.72.0 (#166, former states, part 1):
 
 - **CSHH, DDDE** answer under their ISO 3166-3 codes (registry only, as USSR; `DD` is an alias of DDDE, `CS` is none). CSHH 1947-1992: the 248/1946 and 93/1951 days of rest with their eras and 186 decree rows 1962-1990 (bridge days, moved days, working Saturdays); Sunday-only week to 1968-09-28. DDDE 1952-1990: the 1952 VO, 1967 VO and AGB lists, alternate free Saturdays 1966-1967 and the Easter / Whit working Saturdays 1968-1977 as statute rules, 8 May 1985; gold 1990. Outside coverage: `calendar-out-of-range`. No lookup chains to CZ, SK or DE. docs/AUTHORITIES.md, "Former states".
