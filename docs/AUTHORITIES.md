@@ -166,6 +166,26 @@ There are 93 codes in `data/countries/` that have corpus days but no hand starte
 
 Neither kind is normative. `normative-coverage-by-population` reports them as `:corpus-derived` / `:corpus`, and `normative-calendar-codes` leaves them out. Every `define-calendar` starter reports `calendar-provenance` `:normative`. Either way the days are only as good as date-holidays; #37 compares the corpus with Python `holidays`.
 
+Since 0.55.0 a corpus day's `explain-holiday` is `:listed` and cites its corpus row ("date-holidays corpus, not normative: …"), never a statute.
+
+### Aliases for renamed states
+
+Since 0.55.0 (`src/aliases.lisp`, `register-calendar-alias`). An alias gives its target's own calendar object from `find-calendar` and `country-calendar`, so it answers exactly as the target and reports the target's code and provenance. The ISO 3166-3 four-letter code is always registered; the old alpha-2 code only where it is not a current code. The target is looked up on each call, so a target with no calendar (KI, TL today) gives the normal `calendar-not-found`.
+
+| Aliases | Target | Renamed | What |
+|---|---|---|---|
+| BU, BUMM | MM | 1989-06-18 | Burma → Myanmar |
+| ZR, ZRCD | CD | 1997-05-17 | Zaire → Democratic Republic of the Congo |
+| HV, HVBF | BF | 1984-08-04 | Upper Volta → Burkina Faso |
+| DY, DYBJ | BJ | 1975-11-30 | Dahomey → Benin |
+| RH, RHZW | ZW | 1980-04-18 | Southern Rhodesia → Zimbabwe |
+| NH, NHVU | VU | 1980-07-30 | New Hebrides → Vanuatu |
+| AIDJ | DJ | 1977-06-27 | French Afars and Issas → Djibouti (AI is Anguilla) |
+| GEHH | KI | 1979-07-12 | Gilbert and Ellice Islands → Kiribati (GE is Georgia; no KI calendar yet) |
+| TP, TPTL | TL | 2002-05-20 | East Timor → Timor-Leste (no TL calendar yet) |
+
+Reused withdrawn codes stay with their current holders: AI (Anguilla), GE (Georgia), and likewise BQ, SK and CS are never aliases. `register-calendar-alias` refuses a current code (`calendar-error`, `continue` registers it anyway).
+
 The six **stubs** (`ABH`, `NCY`, `OST`, `PMR`, `PS`, `SOL`) have `:days ()`. They are not registered, so `(find-calendar "PS" :errorp nil)` is NIL. `(country-calendar "PS")` has `country-calendar-stub-p` true and `calendar-coverage` `:none`, and its `holiday-p` signals `calendar-out-of-range`. `(country-calendar "PS" :strict nil)` answers NIL instead.
 
 ## Coverage per calendar

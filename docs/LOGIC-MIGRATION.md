@@ -1,6 +1,6 @@
 # Holiday rules on the logic family: migration design
 
-**Status:** phase 4 of 6 done (#150), 2026-12-10, cl-stack-calendars 0.54.0 on logic-protocol 0.7.0 / logic-backend-datalog 0.7.0. The logic engine is part of the primary system and answers by default (`*calendar-engine*` `:logic`); the old year maps stay one release behind `:legacy`. The sweep of every registered calendar against exact adjudicated day and name lists is a standing CI gate (phase 3). `cl-stack-calendars/logic` is an alias system. First written as draft PR #57 on 0.4.1 (2026-11-27); phase 1 was 0.52.0, phase 2 0.53.0.
+**Status:** phase 4 of 6 done (#150), 2026-12-10, cl-stack-calendars 0.55.0 on logic-protocol / logic-backend-datalog 0.8.0. The logic engine is part of the primary system and answers by default (`*calendar-engine*` `:logic`) for every calendar kind since 0.55.0: rule, composite, corpus (`country-calendar`), data and exchange calendars (§2.8); the old year maps and lookups stay one release behind `:legacy`. The sweep of every registered calendar against exact adjudicated day and name lists is a standing CI gate (phase 3). `cl-stack-calendars/logic` is an alias system. First written as draft PR #57 on 0.4.1 (2026-11-27); phase 1 was 0.52.0, phase 2 0.53.0.
 
 **Why:** the workspace rule *rules and logic go through the logic family* ([logic.md](https://github.com/egao1980/cl-stack/blob/main/docs/capabilities/logic.md), Track L). The engine review (#27, #28, #29, #31, #33, #34, #36) found that most of the engine's correctness bugs came from hand-rolled precedence. Many of those were fixed in place since (0.5.0–0.51.2), but the engine still decides observance with an `ecase` policy table (`observance-moves`), a `claimed` set threaded through a placement loop, and seven whole-year pass functions written in Lisp. Moving them to rule modules makes each decision cite its statute and makes explanations free.
 
@@ -150,6 +150,42 @@ Knowledge time fits the fact layer, not the rules. Since phase 2 a data-derived 
 
 Where the dates come from: `calendar-row-provenance` (a generic function per calendar class). Done for TH and TH-BANK (every data/th row and block head has `:issued` / `:published`) and for the TH substitute-rule eras (`*th-substitute-eras*`). Many other data files carry the dates too (PL, the EU members, African and MENA statutes, 53 exchange files), but the primary system's loaders drop them: `calendar-transfer` and `calendar-working-day` have no slot for them. Adding those slots is a primary-system change, left for the #93 work (issue #161).
 
+### 2.8 Date-list calendars (0.55.0, #166)
+
+`country-holiday-calendar` (the date-holidays corpus, and a `normative-country-calendar` loaded with `:types`), `data-calendar` and `exchange-holiday-calendar` answer from logic year models too (`src/logic/lists.lisp`). A listed day is a base fact; Lisp builds the facts and orders the names for display.
+
+Base facts per (calendar, year), the year itself (no substitutes, so no window):
+
+- `(listed D NAME TYPE ROW)`: one per listed row; ROW indexes the model's row vector, which keeps the row's source for `explain-holiday` (TYPE `:none` for an untyped data row);
+- `(row-kind ROW KIND)`: `:corpus`, `:normative` (a starter's holiday, for a wrapper with `:types`), `:data`;
+- `(counted-type TYPE)`: the `:types` a country calendar was loaded with, else every type in the rows (a wrapper without `:types`: `:public`);
+- `(normative-starter)`: a hand starter replaces the corpus `:public` rows;
+- `(weekend-dow D)`: the weekend in force on D (a wrapper: the starter's rest days); `(working-override D)` where a kind has decree working days (none today).
+
+Module `:listed-days`:
+
+```lisp
+(rule (replaced ?r)     :- (listed ?d ?n :public ?r) (row-kind ?r :corpus) (normative-starter))
+(rule (counted ?d ?r)   :- (listed ?d ?n ?t ?r) (counted-type ?t) (not (replaced ?r)))
+(rule (holiday-day ?d)  :- (counted ?d ?r))
+(rule (rest-dow ?d)     :- (weekend-dow ?d) (not (working-override ?d)))
+(rule (day-status ?d ?r)     :- (counted ?d ?r))
+(rule (day-status ?d 0)      :- (day ?d) (not (rest-dow ?d)) (not (holiday-day ?d)))
+(rule (day-status ?d :rest)  :- (rest-dow ?d))
+```
+
+The cached model leaves the 365 `(day D)` facts out: a business day is a day with no status, which is what `(day-status D 0)` derives (they are built for `explain-holiday`). A GT year model costs about 0.07 ms this way, 0.37 ms with the day facts.
+
+**Exchanges**: one model per exchange calendar and year joins its notices, the year model of its rule set and its civil bases: `(notice-closed D NAME I)` / `(notice-open D NOTE I)` (I the notice's position), `(rule-holiday D NAME)` from the rule set's own logic model, `(base-holiday D NAME B)` for each base B on its active days, `(base-except B NAME)`, `(base-unknown D B)` for a day a strict base does not cover. Module `:exchange-closures` holds the precedence that was Lisp: a notice's closure unless a later notice opens the day; else a notice's opening; else the exchange's rules; else the first base (`:min` over B) with a holiday not in its `:except`; a notice that opens a weekend day makes it a trading day. A day the first deciding base does not cover reads back `:ask`, and `holiday-p` asks that base, which signals `calendar-out-of-range` as before (XICE before 2000).
+
+**Versioned calendars**: a snapshot is a calendar, and so a fact set of its own kind; `versioned-calendar` reads the snapshot's model.
+
+`explain-holiday`: a listed row explains as `:listed`, citing the row: "date-holidays corpus, not normative: DATE NAME TYPE (source, license; data/countries/CC.sexp)", "data-calendar NAME row: DATE NAME (file)", or the exchange notice (title, URI, issued). A wrapper's starter day explains through the starter, an exchange's rule day through its rule set, a base's day through the base calendar plus the base row's `:authority`; a notice that opens a day is `:working-day`. Corpus days never cite a statute.
+
+Coverage and strictness are checked before the model is read, exactly as before (`call-with-coverage`, same restarts); `holidays-between` reads the year tables only when the whole range is covered, else it goes day by day and signals on the first uncovered day.
+
+New country calendars: docs/NEW-COUNTRY.md (statute rules + `data/<cc>/proclaimed.sexp` through one loader).
+
 ---
 
 ## 3. Order-dependent bugs: where each one stands
@@ -207,7 +243,7 @@ Compared day by day (`holiday-p`, `business-day-p`) and by name (`holidays-betwe
 
 ### 4.2 Sweep: every registered calendar, 1990–2050
 
-Entries: the 160 registered rule calendars plus the rule sets inside the 46 registered exchange calendars that have rules (206 in all), each over 1990–2050; then the 59 per-year decree constructors, each on its own year Y; then the 3 registered composites. The 71 `country-holiday-calendar`s are date lists with no observance step.
+Entries: the 160 registered rule calendars plus the rule sets inside the 46 registered exchange calendars that have rules (206 in all), each over 1990–2050; then the 59 per-year decree constructors, each on its own year Y; then the 3 registered composites. The date-list kinds have their own sweep (`sweep-list-kinds-1990-2050`, 0.55.0): every corpus code over its coverage and two years each side, every normative code with `:types '(:bank)`, and all 60 exchange calendars over 1990–2050, logic model against the old lookup (exchanges: the old lookup over the same logic answers of their rule sets and bases). Zero differences.
 
 | | Entries | Phase 1 (missing policies on the nominal date) | Phase 2 |
 |---|---|---|---|
@@ -293,6 +329,19 @@ Where the time goes now (sb-sprof, 100 × cold 2000–2040): TH: `copy-program` 
 
 Primary `cl-repo test` wall time, fasls cached: 34.5 s on 0.54.1 (54.2 s on 0.54.0, 37.7 s on 0.53.0).
 
+**0.55.0, date-list kinds** (same test and Mac, `performance-numbers-list-kinds`; legacy = the old hash lookup, which needs no year model):
+
+| Calendar | Cold `holidays-between` 2000–2040, legacy | logic | ratio | 14,975 `business-day-p` warm, legacy | logic |
+|---|---|---|---|---|---|
+| GT (corpus) | 0.007 s | 0.003 s | 0.5× | 5.1 ms | 7.3 ms |
+| AO (corpus) | 0.007 s | 0.003 s | 0.4× | 5.1 ms | 7.3 ms |
+| DE `:types (:public :bank)` | 0.009 s | 0.007 s | 0.8× | 6.1 ms | 4.3 ms |
+| XPAR (exchange) | 0.008 s | 0.017 s | 2.2× | 6.0 ms | 4.7 ms |
+| NYSE (exchange) | 0.012 s | 0.031 s | 2.5× | 8.8 ms | 8.0 ms |
+| data calendar, 3 rows a year | 0.0008 s | 0.0025 s | 2.9× | 0.8 ms | 4.2 ms |
+
+Cold `holidays-between` on a list kind reads year tables (the old path called `holiday-p` per day), so the corpus got faster. A cold walk of 14,975 `business-day-p` calls builds 41 year models: GT 10–17 ms against 5 ms. Warm lookups are O(1) hash reads of the cached model; a corpus calendar's warm `business-day-p` costs about 0.5 µs (coverage check plus two lookups). Exchanges against 0.54.1 (rule set on logic, notices and bases in Lisp): NYSE 0.025 s → 0.031 s, XPAR 0.014 s → 0.017 s cold.
+
 Proofs: a substitute's proof is now one aggregate step (height 10 for RU 1994-05-03, 4 with `:depth 3`), and still lists every statute used.
 
 ---
@@ -304,7 +353,7 @@ Proofs: a substitute's proof is now one aggregate step (height 10 for RU 1994-05
 New:
 
 - `*calendar-engine*`: `:logic` (default) or `:legacy` (the old year maps, for one release; removed in phase 5). A special variable, bound per call tree; other threads see the global value. Legacy year maps sit under integer keys, logic models under `:logic-year-models` / `:logic-nominals`, a composite's models in its own slot, so the engines never serve each other's entries. An unknown value is a `type-error`.
-- `explain-holiday calendar date &key depth` → a list of `holiday-explanation` (`holiday-explanation-status`, `-name`, `-authorities`, `-modules`, `-proof`). Status `:holiday` (the rule's own date), `:substitute` (a day a statute derives: substitute, in lieu, 振替休日, 国民の休日), `:decree`, `:working-day`, `:weekend`, `:suppressed` or `:business-day`. Authorities: the statutes of the rule modules the proof used (not the engine's own contract modules), then the data rows at its leaves (a rule's `:authority`, a decree row's). A plain business day gives `("no rule applies")`. For a rule calendar it always uses the logic engine, whatever `*calendar-engine*` is; composite, versioned and exchange calendars explain through their parts, other kinds give the status alone.
+- `explain-holiday calendar date &key depth` → a list of `holiday-explanation` (`holiday-explanation-status`, `-name`, `-authorities`, `-modules`, `-proof`). Status `:holiday` (the rule's own date), `:substitute` (a day a statute derives: substitute, in lieu, 振替休日, 国民の休日), `:decree`, `:listed` (a row of a date list: corpus, data file, exchange notice; since 0.55.0), `:working-day`, `:weekend`, `:suppressed` or `:business-day`. Authorities: the statutes of the rule modules the proof used (not the engine's own contract modules), then the data rows at its leaves (a rule's `:authority`, a decree row's). A plain business day gives `("no rule applies")`. For a rule calendar it always uses the logic engine, whatever `*calendar-engine*` is; composite, versioned and exchange calendars explain through their parts; since 0.55.0 corpus and data calendars explain their rows (§2.8).
 
 Visible changes at the switch: the two corrected days (#159, #160) and the 70 name differences of `tests/logic/adjudicated-name-differences.sexp` (§4.2). Not done: `explain-business-day` as a separate function (the `:business-day` / `:weekend` / `:working-day` statuses of `explain-holiday` carry the proof).
 
@@ -316,6 +365,7 @@ Visible changes at the switch: the two corrected days (#159, #160) and the 70 na
 2. **Every policy and pass** — **done in 0.53.0**: logic-protocol / logic-backend-datalog 0.7.0 aggregates; the substitute queue on `min`/`max`; statute modules for AU, KZ, BG, LV, SN, ZW, ZM, SG, ZA, KE, MW and NYSE Rule 7.2; the exchange atoms; the HK, KR (#84), MY, TH, TH-BANK, TW and VN passes; `:bridge :adjacent`; the § 6103(b) decision; `known` facts (#93); shared rule programs with `:assume` overlays.
 3. **`compare-engines` in CI** over 1990–2050 for every calendar and per-year decree constructor, against exact adjudicated day and name lists — **done**: workflow `sweep-logic.yml` (weekly + path-filtered pull requests), name comparison everywhere, the window-edge property, MY-KUL 2007-01-02 settled on Bursa Malaysia's 2006/2007 list.
 4. **Switch** — **done in 0.54.0**: `rule-calendar` / `composite-calendar` read the logic year model; the old map stays one release behind `*calendar-engine* :legacy`. The existing primary suite passes under `:logic` with one test changed (the #160 collision, now engine-aware) and under `:legacy` (`cl-stack-calendars/legacy-tests`, a CI job); `explain-holiday` for RU 1994-05-03 names ТК РФ ст. 112 and ПП № 351.
+4b. **Every kind on the engine** — **done in 0.55.0** (#166): corpus, data and exchange calendars as listed-day facts (§2.8), `explain-holiday` `:listed`, the proclaimed-days loader for new countries (docs/NEW-COUNTRY.md), aliases for renamed states.
 5. **Delete** `observance-moves`, `place-substitute`, `%observe-rule-entries`, the sandwich / furikae functions and the pass functions.
 6. **Corpus inference** on sat-protocol with the coverage gate (#33).
 

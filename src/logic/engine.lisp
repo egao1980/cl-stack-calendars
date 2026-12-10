@@ -14,7 +14,9 @@
   program
   (holidays (make-hash-table :test 'eql) :type hash-table)   ; RD → names
   (business (make-hash-table :test 'eql) :type hash-table)   ; RD → T
-  (rest (make-hash-table :test 'eql) :type hash-table))      ; RD → T: a rest day of the week
+  (rest (make-hash-table :test 'eql) :type hash-table)      ; RD → T: a rest day of the week
+  (rows nil)                                                 ; list kinds: row id → LIST-ROW
+  (ask nil))                                                 ; exchanges: RD → T, a base decides outside its coverage
 
 ;;; Caches, portable (no weak or synchronized tables): year models live in the
 ;;; calendar's own engine cache under one key, so they go away with the

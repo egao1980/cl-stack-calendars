@@ -57,9 +57,16 @@ this never builds a constructor entry."
   "Look up the calendar registered under NAME. Signals CALENDAR-NOT-FOUND
 unless ERRORP is NIL, in which case NIL is returned instead. A name
 registered with REGISTER-CALENDAR-CONSTRUCTOR is built on first lookup and
-again after CLEAR-DATA-CACHES."
+again after CLEAR-DATA-CACHES. An alias (REGISTER-CALENDAR-ALIAS) gives its
+target's calendar."
   (multiple-value-bind (entry presentp) (gethash name *calendar-registry*)
     (cond (presentp (%resolve-registry-entry entry))
+          ((calendar-alias-target name)
+           (let ((target (calendar-alias-target name)))
+             (multiple-value-bind (entry presentp) (gethash target *calendar-registry*)
+               (cond (presentp (%resolve-registry-entry entry))
+                     (errorp (%alias-not-found name target))
+                     (t nil)))))
           (errorp (error 'calendar-not-found :calendar-name name))
           (t nil))))
 
@@ -70,3 +77,47 @@ again after CLEAR-DATA-CACHES."
 (defun list-registered-calendars ()
   "All currently registered calendar names."
   (loop for name being the hash-keys of *calendar-registry* collect name))
+
+;;; --- aliases for renamed states -------------------------------------------
+;;;
+;;; An alias names the calendar of another code: FIND-CALENDAR and
+;;; COUNTRY-CALENDAR give the target's own calendar object, so it answers
+;;; exactly as the target and reports the target's code and provenance. The
+;;; target is looked up on each call: with no calendar for it the lookup
+;;; signals CALENDAR-NOT-FOUND as for any unknown name.
+
+(defvar *calendar-aliases*
+  #+sbcl (make-hash-table :test 'equal :synchronized t)
+  #-sbcl (make-hash-table :test 'equal)
+  "ALIAS → (TARGET RENAMED NOTE).")
+
+(defun register-calendar-alias (alias target &key renamed note)
+  "Make ALIAS name TARGET's calendar. RENAMED is the (Y M D) of the rename,
+NOTE says what was renamed. An ALIAS that is itself a registered calendar or
+a corpus code (a current code) signals CALENDAR-ERROR; CONTINUE registers it
+anyway. Returns ALIAS."
+  (check-type alias string)
+  (check-type target string)
+  (when (or (calendar-registered-p alias)
+            (member alias (ignore-errors (country-calendar-codes)) :test #'string=))
+    (cerror "Register the alias anyway."
+            'calendar-error
+            :message (format nil "~a is a current code; an alias would hide it" alias)))
+  (setf (gethash alias *calendar-aliases*) (list target renamed note))
+  alias)
+
+(defun calendar-alias-target (name)
+  "The code NAME is an alias of, or NIL. Second value: (RENAMED NOTE)."
+  (let ((entry (gethash name *calendar-aliases*)))
+    (when entry (values (first entry) (rest entry)))))
+
+(defun list-calendar-aliases ()
+  "Every alias as (ALIAS TARGET RENAMED NOTE), sorted by alias."
+  (sort (loop for k being the hash-keys of *calendar-aliases* using (hash-value v)
+              collect (cons k v))
+        #'string< :key #'first))
+
+(defun %alias-not-found (alias target)
+  (error 'calendar-not-found
+         :calendar-name alias
+         :message (format nil "no calendar ~a (alias of ~a, which has none)" alias target)))

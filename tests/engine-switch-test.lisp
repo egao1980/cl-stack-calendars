@@ -136,10 +136,14 @@
   ;; (#158), so this runs on SBCL.
   #+sbcl
   (let ((engine *calendar-engine*))
-    (dolist (c (list (find-calendar "JP") (find-calendar "KR") (find-calendar "DE-BY")))
-      (if (typep c 'composite-calendar)
-          (mapc #'clear-calendar-cache (composite-calendar-calendars c)) ; new stamp: cold
-          (clear-calendar-cache c))
+    (dolist (c (list (find-calendar "JP") (find-calendar "KR") (find-calendar "DE-BY")
+                     (country-calendar "GT") (find-calendar "NYSE")))
+      (cond ((typep c 'composite-calendar)
+             (mapc #'clear-calendar-cache (composite-calendar-calendars c))) ; new stamp: cold
+            ((typep c 'cl-stack-calendars::exchange-holiday-calendar)
+             (clear-calendar-cache c)
+             (clear-calendar-cache (cl-stack-calendars::exchange-calendar-rules c)))
+            (t (clear-calendar-cache c)))
       (let* ((n 6)
              (results (make-array n :initial-element nil))
              (threads (loop for i below n

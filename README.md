@@ -366,6 +366,15 @@ What changed in 0.54.1:
 
 - **Faster cold years**: on logic-protocol / logic-backend-datalog 0.8.0. Each year is a `copy-program` of one shared, compiled rule set; a year model costs about 0.3–0.6 ms. `holidays-between` on a rule calendar reads the year models' holiday tables instead of calling `holiday-p` per day. Cold `holidays-between` 2000–2040 is now 1.0–2.6× the legacy engine (was 1.7–8.2×); `cl-repo test` takes 34.5 s (54.2 s on 0.54.0, 37.7 s on 0.53.0). No change in answers.
 
+What changed in 0.55.0 (#166):
+
+- **Every calendar kind on the logic engine**: `country-calendar` (the corpus, and a starter wrapper with `:types`), `data-calendar` and exchange calendars answer from logic year models too. A listed day is a `(listed …)` fact; an exchange's notices, rule set and bases are joined in one program, so which one closes or opens a day is a rule (docs/LOGIC-MIGRATION.md §2.8). Same answers as 0.54.1 (sweep: every corpus code and exchange, 0 differences); `*calendar-engine* :legacy` still selects the old lookups.
+- **`explain-holiday` for listed days**: status `:listed`, citing the row: the corpus row ("date-holidays corpus, not normative"), the data file row, or the exchange notice.
+- **New countries**: statute rules in `define-calendar` plus one proclaimed-days file per country, `data/<cc>/proclaimed.sexp`, read by `define-proclaimed-days` / `make-proclaimed-calendar`; rows keep their authority, issued and published dates and confidence. [docs/NEW-COUNTRY.md](docs/NEW-COUNTRY.md).
+- **Aliases for renamed states**: `(find-calendar "BU")` is Myanmar's calendar, `(country-calendar "ZR")` the DR Congo's; BU/BUMM, ZR/ZRCD, HV/HVBF, DY/DYBJ, RH/RHZW, NH/NHVU, AIDJ, GEHH, TP/TPTL. `list-calendar-aliases`. Table: docs/AUTHORITIES.md.
+- **Speed**: cold `holidays-between` on a corpus calendar is faster (year tables); exchanges 1.2× 0.54.1 cold; warm lookups O(1).
+- `data-calendar-source`; `add-data-calendar-holiday` drops the cached year models.
+
 ```sh
 cl-repo test                                             # primary suite (logic engine)
 cl-repo test cl-stack-calendars/legacy-tests             # the same suite under :legacy

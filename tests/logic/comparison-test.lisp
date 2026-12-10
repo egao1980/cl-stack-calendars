@@ -614,7 +614,7 @@ differs from the default one."
 for 14,975 BUSINESS-DAY-P calls after it, under ENGINE."
   (let ((cal:*calendar-engine* engine)
         (a (dt:make-date 2000 1 1)) (b (dt:make-date 2040 12 31)))
-    (cal:holiday-p calendar (dt:make-date 1990 6 1)) ; shared rule program built
+    (cal:holiday-p calendar (dt:make-date 2005 6 1)) ; shared rule program built
     (clear-engine-caches calendar)
     (list (seconds (lambda () (cal:holidays-between calendar a b)))
           (seconds (lambda ()
@@ -632,4 +632,90 @@ for 14,975 BUSINESS-DAY-P calls after it, under ENGINE."
                   code (first old) (first new) (/ (first new) (max (first old) 1e-6))
                   (* 1000 (second old)) (* 1000 (second new)))
           (ok t code)))
+      (skip "set CAL_LOGIC_SWEEP=1")))
+
+;;; --- date-list kinds (0.55.0): corpus, normative :TYPES, exchanges ----------
+;;;
+;;; Every corpus code over its coverage and two years on each side, every
+;;; normative code with :TYPES (:BANK) (corpus rows on the starter's weekend),
+;;; and every exchange calendar, 1990-2050: the logic year model against the
+;;; old Lisp lookup. Exchanges compare with the old lookup run over the same
+;;; logic answers of their rule sets and bases, so only the joining is
+;;; tested (the rule calendars have their own sweep above). Zero differences.
+
+(defun list-answers (calendar date)
+  (flet ((try (thunk) (handler-case (funcall thunk) (cal:calendar-out-of-range () :oor))))
+    (list (try (lambda () (multiple-value-list (cal:holiday-p calendar date))))
+          (try (lambda () (and (cal:business-day-p calendar date) t)))
+          (and (cal:weekend-day-p calendar date) t)
+          (try (lambda () (mapcar (lambda (o) (list (cal:holiday-observance-name o)
+                                                    (cal:holiday-observance-type o)))
+                                  (cal:holiday-info calendar date)))))))
+
+(defun list-kind-diffs (calendar y0 y1)
+  (loop for rd from (dt:date-rd (dt:make-date y0 1 1)) to (dt:date-rd (dt:make-date y1 12 31))
+        for d = (dt:date-from-rd rd)
+        for new = (let ((cal:*calendar-engine* :logic)) (list-answers calendar d))
+        for old = (let ((cal:*calendar-engine* :legacy)) (list-answers calendar d))
+        unless (equal new old) collect (list (iso d) old new)))
+
+(defun old-exchange-answers (c d)
+  (let ((cal:*calendar-engine* :logic))
+    (flet ((try (thunk) (handler-case (funcall thunk) (cal:calendar-out-of-range () :oor))))
+      (let* ((hol (try (lambda ()
+                         (multiple-value-list
+                          (cal::call-with-coverage
+                           c d (cal:calendar-strict-p c)
+                           (lambda () (cal::%legacy-exchange-holiday-p c d)))))))
+             (weekend (and (not (cal:exchange-calendar-opened-p c d))
+                           (member (dt:date-day-of-week d) (cal:weekend-days-on c d)) t)))
+        (list hol (cond (weekend nil) ((eq hol :oor) :oor) (t (not (first hol)))) weekend)))))
+
+(defun new-exchange-answers (c d)
+  (let ((cal:*calendar-engine* :logic))
+    (flet ((try (thunk) (handler-case (funcall thunk) (cal:calendar-out-of-range () :oor))))
+      (list (try (lambda () (multiple-value-list (cal:holiday-p c d))))
+            (try (lambda () (and (cal:business-day-p c d) t)))
+            (and (cal:weekend-day-p c d) t)))))
+
+(defun sweep-list-kinds ()
+  "(LABEL DIFFERENCE-COUNT FIRST) for every list-kind calendar that differs."
+  (let ((out '()))
+    (flet ((note (label diffs) (when diffs (push (list label (length diffs) (first diffs)) out))))
+      (dolist (code (cal:country-calendar-codes))
+        (let* ((c (cal:country-calendar code))
+               (cov (cal:calendar-coverage c))
+               (y0 (if (consp cov) (- (car cov) 2) 2018))
+               (y1 (if (consp cov) (+ (cdr cov) 2) 2022)))
+          (if (typep c 'cal::normative-country-calendar)
+              (note (format nil "~a :bank" code)
+                    (list-kind-diffs (cal:country-calendar code :types '(:bank)) 1998 2042))
+              (note code (list-kind-diffs c y0 y1)))))
+      (dolist (name (cal:exchange-calendar-names))
+        (let ((c (cal:find-calendar name)))
+          (note name (loop for rd from (dt:date-rd (dt:make-date 1990 1 1))
+                             to (dt:date-rd (dt:make-date 2050 12 31))
+                           for d = (dt:date-from-rd rd)
+                           for old = (old-exchange-answers c d)
+                           for new = (new-exchange-answers c d)
+                           unless (equal old new) collect (list (iso d) old new))))))
+    (nreverse out)))
+
+(deftest sweep-list-kinds-1990-2050
+  (if (uiop:getenv "CAL_LOGIC_SWEEP")
+      (report "date-list kinds: logic model vs the old lookup" (sweep-list-kinds) '())
+      (skip "set CAL_LOGIC_SWEEP=1 for every corpus code and exchange")))
+
+(deftest performance-numbers-list-kinds
+  (if (uiop:getenv "CAL_LOGIC_SWEEP")
+      (dolist (c (list (cal:country-calendar "GT") (cal:country-calendar "AO")
+                       (cal:country-calendar "DE" :types '(:public :bank))
+                       (cal:find-calendar "XPAR")))
+        (let ((old (engine-timings c :legacy))
+              (new (engine-timings c :logic)))
+          (format t "~&;; perf ~a: holidays-between 2000-2040 cold legacy ~,3f s, logic ~,3f s (~,1fx); ~
+14975 business-day-p warm legacy ~,1f ms, logic ~,1f ms~%"
+                  (cal:calendar-name c) (first old) (first new) (/ (first new) (max (first old) 1e-6))
+                  (* 1000 (second old)) (* 1000 (second new)))
+          (ok t (cal:calendar-name c))))
       (skip "set CAL_LOGIC_SWEEP=1")))

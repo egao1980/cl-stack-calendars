@@ -26,4 +26,11 @@
    #:logic-explain-holiday #:proof-authorities
    #:composite-year-model #:logic-composite-holiday-p #:logic-composite-business-day-p
    #:composite-calendar-year-model #:engine-stamp
-   #:logic-composite-calendar-holiday-p #:logic-composite-calendar-business-day-p))
+   #:logic-composite-calendar-holiday-p #:logic-composite-calendar-business-day-p
+   ;; date-list kinds and exchanges (lists.lisp)
+   #:list-row #:list-row-rd #:list-row-name #:list-row-type #:list-row-kind #:list-row-source
+   #:list-year-rows #:list-year-facts #:list-year-model #:list-rest-day-p #:list-counted-types
+   #:list-date-rows #:list-holiday-p #:list-business-day-p #:list-weekend-day-p
+   #:list-holidays-between #:row-citation
+   #:exchange-year-facts #:exchange-year-model #:exchange-holiday-p
+   #:exchange-weekend-day-p #:exchange-business-day-p))

@@ -20,7 +20,7 @@ under another."
         (setf (%rule-calendar-cache calendar) (%make-calendar-cache)))))
 
 (defmacro %cached ((calendar key) &body compute)
-  "The cache entry KEY of rule CALENDAR, computed by COMPUTE when missing."
+  "The cache entry KEY of CALENDAR (an ENGINE-CACHE-MIXIN), computed by COMPUTE when missing."
   (let ((cache (gensym "CACHE")) (k (gensym "KEY")) (v (gensym "V")) (hit (gensym "HIT")))
     `(let ((,cache (%current-calendar-cache ,calendar))
            (,k ,key))
@@ -34,11 +34,15 @@ under another."
     (dolist (d dates set)
       (setf (gethash (date-rd (funcall key d)) set) t))))
 
-(defclass rule-calendar (weekend-spec-mixin holiday-calendar)
+(defclass engine-cache-mixin ()
+  ((cache :initform (%make-calendar-cache) :accessor %rule-calendar-cache
+          :documentation "Year models and day sets (#34). Replaced, never
+cleared in place, when an input changes (CLEAR-CALENDAR-CACHE)."))
+  (:documentation "A calendar whose answers come from cached logic year
+models: rule, country (corpus), data and exchange calendars."))
+
+(defclass rule-calendar (engine-cache-mixin weekend-spec-mixin holiday-calendar)
   ((name :initarg :name :initform nil :accessor calendar-name)
-   ;; Year → holiday map, plus working-day / suppressed-date sets (#34).
-   ;; Replaced (never cleared in place) when a SETF accessor changes inputs.
-   (cache :initform (%make-calendar-cache) :accessor %rule-calendar-cache)
    (rules :initarg :rules :initform nil :accessor calendar-rules)
    ;; Years the rules are known to hold, (FROM . TO), for data-derived rule
    ;; calendars (corpus-inferred starters); NIL = unbounded statute rules.
@@ -81,7 +85,12 @@ set names it). NIL keeps the holiday's own name.")
    ;; Dates that rules would mark as holidays but a proclamation/decree
    ;; suppressed or moved (e.g. UK Spring BH relocated for a Jubilee).
    (suppressed-dates :initarg :suppressed-dates :initform nil
-                     :accessor calendar-suppressed-dates))
+                     :accessor calendar-suppressed-dates)
+   (row-provenance :initarg :row-provenance :initform nil
+                   :reader %calendar-row-provenance
+                   :documentation "NIL, or a table (KIND . RD) → PROCLAIMED-ROW for
+the data rows MAKE-PROCLAIMED-CALENDAR loaded (KIND :TRANSFER-TO,
+:WORKING-OVERRIDE or :SUPPRESSED): their issued and published dates."))
   (:documentation "A HOLIDAY-CALENDAR driven by a declarative list of holiday
 RULES — normally built via DEFINE-CALENDAR. Observance policies on rules must
 cite their normative authority (:AUTHORITY). TRANSFERS encode annual Government
@@ -271,7 +280,7 @@ a rule holiday after a transfer."
   "Drop CALENDAR's cached year maps and day sets. SETF of a RULE-CALENDAR
 accessor does this itself; call it after changing a rule or a list in place.
 Returns CALENDAR."
-  (when (typep calendar 'rule-calendar)
+  (when (typep calendar 'engine-cache-mixin)
     (setf (%rule-calendar-cache calendar) (%make-calendar-cache)))
   calendar)
 

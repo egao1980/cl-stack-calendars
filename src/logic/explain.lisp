@@ -125,9 +125,13 @@ in MODULES, left out of AUTHORITIES.")
               ((base-p (list 'suppressed rd))
                (list (%explanation
                       calendar :suppressed nil (prove (list 'day-status rd 0)) depth
-                      (%row-citations calendar (remove-if-not (lambda (f) (and (eq (first f) 'nominal)
-                                                                                (= (second f) rd)))
-                                                              facts)))))
+                      (append
+                       (let* ((table (cal::%calendar-row-provenance calendar))
+                              (row (and table (gethash (cons :suppressed rd) table))))
+                         (and row (list (cal::%proclaimed-citation row))))
+                       (%row-citations calendar (remove-if-not (lambda (f) (and (eq (first f) 'nominal)
+                                                                                 (= (second f) rd)))
+                                                               facts))))))
               (t
                (let ((e (%explanation calendar :business-day nil (prove (list 'day-status rd 0)) depth)))
                  (setf (slot-value e 'authorities) (list "no rule applies"))
@@ -157,11 +161,3 @@ has one, else the composite's status."
             when (cal:holiday-p c date)
               append (cal:explain-holiday c date :depth depth))
       (%status-explanation calendar date)))
-
-(defmethod cal:explain-holiday ((calendar cal::exchange-holiday-calendar) date &key depth)
-  "Through the exchange's rule set when it makes DATE a holiday."
-  (let ((rules (cal::exchange-calendar-rules calendar)))
-    (multiple-value-bind (hp name) (cal:holiday-p calendar date)
-      (if (and hp rules (equal (nth-value 1 (cal:holiday-p rules date)) name))
-          (cal:explain-holiday rules date :depth depth)
-          (%status-explanation calendar date)))))

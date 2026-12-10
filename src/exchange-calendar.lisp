@@ -97,7 +97,7 @@ A :COMPUTED clause names its date function (EXCHANGE-DATE-FUNCTION)."
            (apply #'make-computed-holiday-rule
                   :compute (exchange-date-function function) (common rest))))))))
 
-(defclass exchange-holiday-calendar (weekend-spec-mixin holiday-calendar)
+(defclass exchange-holiday-calendar (engine-cache-mixin weekend-spec-mixin holiday-calendar)
   ((name :initarg :name :initform nil :accessor calendar-name)
    (title :initarg :title :initform nil :reader exchange-calendar-title)
    (authority :initarg :authority :initform nil :reader exchange-calendar-authority)
@@ -189,23 +189,37 @@ circular moving a holiday) revokes the closure."
           (opening (values :open opening)))))
 
 (defmethod holiday-p ((calendar exchange-holiday-calendar) date)
+  "Under :LOGIC the exchange's year model: notices, its rule set and its bases
+joined in one program, the precedence below as rules (module
+:EXCHANGE-CLOSURES). Under :LEGACY the same order in Lisp: a notice's closure
+or opening, else the rules, else the first active base."
+  (when (%logic-engine-p)
+    (return-from holiday-p (cl-stack-calendars/logic:exchange-holiday-p calendar date)))
+  (%legacy-exchange-holiday-p calendar date))
+
+(defun %exchange-bases-holiday-p (calendar date)
+  "The first active base of CALENDAR with a holiday on DATE not in its :EXCEPT
+list: (values T NAME), else NIL. The logic model asks this only for a day a
+base outside its own coverage decides, so the base signals as it would."
+  (dolist (base (exchange-calendar-bases calendar) (values nil nil))
+    (when (%base-active-p base date)
+      (multiple-value-bind (hp name)
+          (holiday-p (find-calendar (getf base :calendar)) date)
+        (when (and hp (not (member name (getf base :except) :test #'equal)))
+          (return (values t name)))))))
+
+(defun %legacy-exchange-holiday-p (calendar date)
   (let ((rd (date-rd date)))
     (multiple-value-bind (state row) (%notice-day-state calendar rd)
       (case state
-        (:closed (return-from holiday-p (values t (first row))))
-        (:open (return-from holiday-p (values nil nil)))))
+        (:closed (return-from %legacy-exchange-holiday-p (values t (first row))))
+        (:open (return-from %legacy-exchange-holiday-p (values nil nil)))))
     (let ((rules (exchange-calendar-rules calendar)))
       (when rules
         (multiple-value-bind (hp name) (holiday-p rules date)
           (when hp
-            (return-from holiday-p (values t name))))))
-    (dolist (base (exchange-calendar-bases calendar))
-      (when (%base-active-p base date)
-        (multiple-value-bind (hp name)
-            (holiday-p (find-calendar (getf base :calendar)) date)
-          (when (and hp (not (member name (getf base :except) :test #'equal)))
-            (return-from holiday-p (values t name))))))
-    (values nil nil)))
+            (return-from %legacy-exchange-holiday-p (values t name))))))
+    (%exchange-bases-holiday-p calendar date)))
 
 (defmethod calendar-coverage ((calendar exchange-holiday-calendar))
   (%exchange-calendar-coverage calendar))
@@ -246,8 +260,19 @@ about whether DATE trades (EXCHANGE-SETTLEMENT-DAY-P)."
 
 (defmethod weekend-day-p ((calendar exchange-holiday-calendar) date)
   "A weekend day that a notice opens (a make-up Saturday) is not a weekend day."
-  (and (not (exchange-calendar-opened-p calendar date))
-       (call-next-method)))
+  (if (%logic-engine-p)
+      (cl-stack-calendars/logic:exchange-weekend-day-p calendar date)
+      (and (not (exchange-calendar-opened-p calendar date))
+           (call-next-method))))
+
+(defmethod business-day-p ((calendar exchange-holiday-calendar) date)
+  "Under :LOGIC the year model's trading days; outside a strict calendar's
+coverage through HOLIDAY-P, so it signals."
+  (if (and (%logic-engine-p)
+           (or (not (calendar-strict-p calendar))
+               (date-covered-p (%exchange-calendar-coverage calendar) date)))
+      (cl-stack-calendars/logic:exchange-business-day-p calendar date)
+      (call-next-method)))
 
 (defun %notice-row-values (table date)
   (let ((row (gethash (date-rd date) table)))
