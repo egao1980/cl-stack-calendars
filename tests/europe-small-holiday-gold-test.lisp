@@ -207,3 +207,79 @@
                 (2026 11 14 t "Njegošev dan second day on a Saturday (notice 09.11.2026)")
                 (2026 11 16 nil "a Saturday is not replaced")
                 (2025 1 7 nil "Božić: paid leave for believers only"))))
+
+;;; --- Kosovo ----------------------------------------------------------------------
+
+(define-caribbean-gold-tests "XK" kosovo-holidays-calendar)
+
+(deftest xk-statute-spot-dates
+  (%spot "XK" '((2025 4 21 t "neni 2.1 (j)-(k): both Easter Mondays on one day")
+                (2025 4 22 nil "one day for both Easters (2025 calendar)")
+                (2024 2 19 t "neni 4: Independence Day on a Saturday -> Monday")
+                (2022 1 3 t "neni 4: 1-2 January on Saturday and Sunday -> Monday")
+                (2022 1 4 t "neni 4: ... and Tuesday (the following working days)")
+                (2009 2 17 t "first Independence Day under the law")
+                (2024 11 28 nil "neni 5.5: a memorial day, no day off")))
+  (ok (eq :primary (xk-confidence 2025)))
+  (ok (eq :provisional (xk-confidence 2015)) "Bajram estimated: no calendar found")
+  (ok (xk-provisional-year-p 2026) "after the last calendar found"))
+
+;;; --- Moldova ---------------------------------------------------------------------
+
+(deftest md-statute-spot-dates
+  ;; No yearly list; Codul muncii art. 111 alin. (1).
+  (%spot "MD" '((2025 1 8 t "lit. b): 7 and 8 January")
+                (2025 4 28 t "lit. e): Paştele Blajinilor, Monday a week after Easter (20 Apr)")
+                (2013 12 25 nil "25 December only from LP310/2013")
+                (2014 12 25 t "lit. i1), from 2014")
+                (2025 8 31 t "lit. i): Limba noastră")
+                (2025 3 10 nil "no weekend rule: 8 March on a Saturday is not replaced")))
+  (ok (eq :normative (calendar-provenance (country-calendar "MD"))))
+  (ok (eq :secondary (md-confidence 2020)) "government transfers (alin. 5) not collected"))
+
+;;; --- Albania ---------------------------------------------------------------------
+
+(define-caribbean-gold-tests "AL" albania-holidays-calendar)
+
+(deftest al-statute-spot-dates
+  (%spot "AL" '((2025 4 21 t "both Easters on 20 April: one Monday")
+                (2025 4 22 nil "no second Monday in 2025")
+                (2022 1 4 t "1-2 January on the weekend -> Monday and Tuesday")
+                (2022 5 3 t "1 May on a Sunday, Monday 2 May is Bajram -> Tuesday")
+                (2023 11 22 nil "Dita e Alfabetit from 2024")
+                (2025 5 15 nil "VKM day for some state institutions only")
+                (2020 10 19 nil "19 October replaced by 5 September (Law 1/2018)")))
+  (ok (eq :provisional (al-confidence 2020)) "no 2020 list: Bajram estimated")
+  (ok (eq :primary (al-confidence 2024)))
+  (ok (eq :provisional (al-confidence 2026)) "the lists give provisional Bajram dates")
+  (ok (al-provisional-year-p 2028) "after the last list"))
+
+;;; --- Holy See --------------------------------------------------------------------
+
+(deftest va-statute-spot-dates
+  ;; RGCR art. 50; no yearly list.
+  (%spot "VA" '((2025 8 14 t "n. 7: the eve of the Assumption")
+                (2025 8 16 t "n. 7: the day after (a Saturday)")
+                (2025 12 27 t "n. 9: San Giovanni")
+                (2025 4 22 t "n. 6: Easter Tuesday")
+                (2025 2 11 t "n. 3: founding of the State")
+                (2025 3 13 t "n. 1: Francis's anniversary (died 21 Apr 2025)")
+                (2025 5 8 nil "the election day is no anniversary")
+                (2026 5 8 t "n. 1: Leo XIV's first anniversary")
+                (2013 3 13 nil "the election day itself")
+                (2005 10 16 nil "John Paul II died 2 Apr 2005")))
+  (ok (eq :normative (calendar-provenance (country-calendar "VA"))))
+  (ok (eq :secondary (va-confidence 2025)) "no official yearly list"))
+
+;;; --- Isle of Man -----------------------------------------------------------------
+
+(define-caribbean-gold-tests "IM" isle-of-man-holidays-calendar)
+
+(deftest im-statute-spot-dates
+  (%spot "IM" '((2025 7 7 t "Tynwald Day on a Saturday -> Monday (gov.im 2025)")
+                (2025 7 5 nil "the list names only the Monday")
+                (2021 8 27 t "TT replacement bank holiday")
+                (2021 6 4 nil "no TT holiday in June 2021")
+                (2027 6 4 t "TT estimate: first Friday of June")))
+  (ok (eq :secondary (im-confidence 2020)) "the Act was not read")
+  (ok (im-provisional-year-p 2027) "the 2027 TT day is not published"))

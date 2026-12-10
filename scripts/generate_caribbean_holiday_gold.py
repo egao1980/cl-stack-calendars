@@ -104,6 +104,18 @@ STATUTE_ADDED: dict[str, list[tuple[str, str, str]]] = {
     "MK": [
         ("2011-10-24", "substitute non-working day (23 Oct on a Sunday)", "чл. 3 and the 2011 programme's own footnote (***); the list names only 2 May"),
     ],
+    "AL": [
+        ("2019-04-22", "substitute (Pashkët Katolike on a Sunday)", "the 2019 list's footnote: a weekend holiday gives the Monday off; no dates listed"),
+        ("2019-04-29", "substitute (Pashkët Ortodokse on a Sunday)", "the 2019 list's footnote"),
+        ("2019-08-12", "substitute (Kurban Bajrami on a Sunday)", "the 2019 list's footnote"),
+        ("2019-12-09", "substitute (Dita e Rinisë on a Sunday)", "the 2019 list's footnote"),
+        ("2021-01-04", "substitute (2 January on a Saturday)", "the 2021 list's footnote; the captured page lists only the Nov-Dec substitutes"),
+        ("2021-03-15", "substitute (Dita e Verës on a Sunday)", "the 2021 list's footnote"),
+        ("2021-04-05", "substitute (Pashkët Katolike on a Sunday)", "the 2021 list's footnote"),
+        ("2021-05-03", "substitute (1 May on a Saturday)", "the 2021 list's footnote"),
+        ("2021-05-04", "substitute (Pashkët Ortodokse on a Sunday)", "the 2021 list's footnote: the following working days, Monday and Tuesday"),
+        ("2021-09-06", "substitute (Shenjt Tereza on a Sunday)", "the 2021 list's footnote"),
+    ],
     "AG": [
         ("2026-05-01", "Day following the general election", "Schedule item 9 (Act 8 of 2014); polling day 30 April 2026, after the March list"),
     ],
@@ -174,6 +186,16 @@ def easter(year: int) -> str:
 # CC -> [(ISO date, why)]: list days the Act says are no holiday (a weekend
 # day the Act moves); recorded in the fixture's :statute-removed.
 STATUTE_REMOVED: dict[str, list[tuple[str, str]]] = {
+    "AL": [
+        ("2022-05-25", "VKM 18.05.2022: the list says only the BoA Tirana seat closes (not national)"),
+        ("2025-05-15", "VKM 09.04.2025: some state institutions only"),
+        ("2025-05-16", "VKM 09.04.2025: some state institutions only"),
+    ],
+    "XK": [
+        ("2024-03-31", "neni 2.1 (j): the holiday is Easter Monday; the list prints the Sunday as festa"),
+        ("2024-05-05", "neni 2.1 (k): Easter Monday is the holiday"),
+        ("2025-04-20", "neni 2.1 (j)-(k): Easter Monday is the holiday"),
+    ],
     "JE": [
         ("2010-05-09", "1952 Act Schedule: the ninth day of May, if a week day; gov.je prints the Sunday date"),
         ("2027-05-09", "2010 Act Sch. Pt 1 para 5(2): weekday or Saturday only; gov.je prints the Sunday 'no substitute'"),
