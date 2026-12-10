@@ -528,6 +528,12 @@
    #:saint-vincent-and-the-grenadines-holidays-calendar #:vc-confidence #:vc-provisional-year-p
    #:british-virgin-islands-holidays-calendar #:vg-confidence #:vg-provisional-year-p
    #:vc-carnival-monday-estimate #:vg-birthday-friday-estimate
+   #:gibraltar-holidays-calendar #:gi-confidence #:gi-provisional-year-p
+   #:jersey-holidays-calendar #:je-confidence #:je-provisional-year-p
+   #:guernsey-holidays-calendar #:gg-confidence #:gg-provisional-year-p
+   #:canary-islands-holidays-calendar #:ic-confidence #:ic-provisional-year-p
+   #:monaco-holidays-calendar #:mc-confidence #:mc-provisional-year-p
+   #:gi-sovereign-birthday-estimate
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p

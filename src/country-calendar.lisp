@@ -180,7 +180,12 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("AI" . anguilla-holidays-calendar)
     ("BZ" . belize-holidays-calendar)
     ("VC" . saint-vincent-and-the-grenadines-holidays-calendar)
-    ("VG" . british-virgin-islands-holidays-calendar))
+    ("VG" . british-virgin-islands-holidays-calendar)
+    ("GI" . gibraltar-holidays-calendar)
+    ("JE" . jersey-holidays-calendar)
+    ("GG" . guernsey-holidays-calendar)
+    ("IC" . canary-islands-holidays-calendar)
+    ("MC" . monaco-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -271,7 +276,15 @@ birthday dates, no weekend 19 December days, no one-off days; BZ (from
 2021 12 October, the notices' moves; VC (from 2019): Carnival on the first
 Monday of July, no one-off days; VG (from 2015): H. L. Stoutt birthday on
 the first Monday of March, old Territory Day and St. Ursula's Day after
-2021, no Great March days, no one-off days; #166). The corpus file stays
+2021, no Great March days, no one-off days; GI: Workers' Memorial Day before
+2012, weekend dates next to their substitutes, the Orders' moves and one-off
+days, Commonwealth Day after 2020; JE: no one-off days or moved Spring Bank
+Holidays, a Sunday Liberation Day, 2020-05-04 missing; GG: no Summer Bank
+Holiday in any year, Liberation Day 2010 on the Sunday, 2002 and 2012 Spring
+Bank Holidays; IC: Monday substitutes the decrees never chose, no Santiago
+2002-2005, Jueves Santo 2007; MC: Sainte Dévote Mondays, no New Year,
+Assumption or All Saints Mondays, no 2019 and 2024 Immaculate Conception
+Mondays, no one-off days; #166). The corpus file stays
 as shipped; its days are no longer consulted.")
 
 (defclass normative-country-calendar (country-holiday-calendar)

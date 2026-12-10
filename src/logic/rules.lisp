@@ -583,6 +583,84 @@ YMD, MONTH-START."
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :vg-cap-199-s-5) (not (weekend-dow ?d)))
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :vg-cap-199-s-5) (weekend-dow ?d)))
 
+;;; --- Small European states (#166): each statute's own words ----------------
+
+(define-rule-module :gi-bfda-s-2-orders
+    (:authority ("Banking and Financial Dealings Act (Gibraltar) 1973-20 s. 2(2)-(3) — the Government may by order appoint bank and public holidays and another day in place of one; the Schedule: 27th December in a year in which 25th or 26th December is a Sunday"
+                 "Bank and Public Holidays Orders 2000-2026 — each Order keeps a Saturday or Sunday holiday on the next weekday not already a holiday, and lists only that day; the Orders' other moves are rows in data/gi/proclaimed.sexp")
+     :uri ("https://gibraltarlaws.gov.gi/uploads/legislations/banking-and-financial-dealings/1973-20/1973-20(14-06-07).pdf"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :gi-bfda-s-2-orders) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :gi-bfda-s-2-orders) (weekend-dow ?d)))
+
+(define-rule-module :je-1952-schedule
+    (:authority ("Public Holidays and Bank Holidays (Jersey) Act 1952 (R&O.3038), Schedule — New Year's Day, if a week day; the second day of January, if New Year's Day falls on a Sunday; the twenty-sixth day of December, if a week day; the twenty-seventh day of December, if either Christmas Day or the twenty-sixth day of December falls on a Sunday (a week day includes a Saturday: a Saturday 26 December needed its own Act in 1998 and 2009); Christmas Day is a customary holiday"
+                 "Public Holidays and Bank Holidays (Jersey) Act 2004 (R&O.123/2004, in force 12 Oct 2004), inserting — the third day of January, if New Year's Day falls on a Saturday; the twenty-eighth day of December if Christmas Day falls on a Saturday")
+     :uri ("https://web.archive.org/web/20241224061844/http://www.jerseylaw.je/laws/enacted/Pages/RO-3038.aspx"
+           "https://www.jerseylaw.je/laws/enacted/Pages/RO-123-2004.aspx")
+     :needs ((weekday 6 7)))
+  ;; :je-1952-sunday-moves (New Year's Day to 11 Oct 2004, Boxing Day): a
+  ;; Sunday gives the next free weekday instead.
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :je-1952-sunday-moves) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :je-1952-sunday-moves) (weekday ?d 7))
+  ;; :je-2004-new-year: a Saturday stays and adds 3 January; a Sunday moves.
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :je-2004-new-year) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :je-2004-new-year) (weekend-dow ?d))
+  ;; :je-1952-christmas stays; a Sunday adds the next free weekday (27th).
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :je-1952-christmas))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :je-1952-christmas) (weekday ?d 7))
+  ;; :je-2004-christmas: a Saturday adds one too (28th, after Boxing Day's 27th).
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :je-2004-christmas))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :je-2004-christmas) (weekend-dow ?d)))
+
+(define-rule-module :je-2010-schedule-1
+    (:authority ("Public Holidays and Bank Holidays (Jersey) Act 2010 (R&O.96/2010), Schedule Part 1 — para 1: \"weekday\" means Monday to Friday; para 3: 1st January if it is a weekday, else Monday 3rd (Saturday) or Monday 2nd January (Sunday); para 7(2)-(5): 26th December if it is a weekday; Saturday → Monday 28th; Sunday → Monday 27th and Tuesday 28th; Monday → Tuesday 27th also")
+     :uri ("https://www.jerseylaw.je/laws/current/PDFs/RO_96_2010.pdf"))
+  ;; New Year's Day and Boxing Day move off the weekend; Christmas Day (a
+  ;; customary holiday, para 7(1)) stays and takes the next free weekday:
+  ;; together they give the days of para 7(3)-(5).
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :je-2010-schedule-1) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :je-2010-schedule-1) (weekend-dow ?d))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :je-2010-christmas))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :je-2010-christmas) (weekend-dow ?d)))
+
+(define-rule-module :je-liberation-day
+    (:authority ("Public Holidays and Bank Holidays (Jersey) Act 2010 (R&O.96/2010), Schedule Part 1 para 5(2) — Liberation Day (9th May) is to be observed as a public holiday if it is a weekday or Saturday; no substitute (1952 Act Schedule: the ninth day of May, if a week day)")
+     :uri ("https://www.jerseylaw.je/laws/current/PDFs/RO_96_2010.pdf")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :je-liberation-day) (not (weekday ?d 7))))
+
+(define-rule-module :gg-1994-sunday
+    (:authority ("Public Holidays Ordinance, 1994 (Guernsey) s. 1 before the 2009 substitution — only Sunday substitutes were automatic: New Year's Day on a Sunday gives 2 January, Christmas Day or Boxing Day on a Sunday gives the next free weekday; Saturday substitutes needed their own Ordinance (1993, 1998, 2004). The 1994 text was not read: inferred from those Ordinances (secondary)")
+     :uri ("https://web.archive.org/web/20250427183127/https://guernseylegalresources.gg/CHttpHandler.ashx?documentid=55185")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :gg-1994-sunday))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :gg-1994-sunday) (weekday ?d 7)))
+
+(define-rule-module :gg-2009-s-1
+    (:authority ("Public Holidays Ordinance, 1994 (Guernsey) s. 1 as substituted by the Public Holidays Ordinance, 2009 (No. VI of 2010, in force 15 Dec 2009) — (a) New Year's Day, if a weekday; (b) 2nd January when New Year's Day falls on a Sunday; (c) 3rd January when it falls on a Saturday; (i) 26th December, Boxing Day, if a weekday; (j) 27th December when Christmas Day or Boxing Day falls on a Sunday; (k) 28th December when Christmas Day or Boxing Day falls on a Saturday; \"weekday\" does not include a Saturday")
+     :uri ("https://web.archive.org/web/20230930101652/https://guernseylegalresources.gg/CHttpHandler.ashx?documentid=55179"))
+  ;; :gg-2009-s-1 (New Year's Day, Boxing Day) moves off the weekend;
+  ;; :gg-2009-christmas (Christmas Day, a customary holiday) stays and takes
+  ;; the next free weekday: together the days of (j) and (k).
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :gg-2009-s-1) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :gg-2009-s-1) (weekend-dow ?d))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :gg-2009-christmas))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :gg-2009-christmas) (weekend-dow ?d)))
+
+(define-rule-module :mc-loi-798-art-1-al-2
+    (:authority ("Loi n° 798 du 18 février 1966 portant fixation des jours fériés légaux (Monaco), art. 1er al. 2 — lorsque la fête du Prince régnant, le premier jour de l'an, le premier mai, les jours de l'Assomption, de la Toussaint et de la Noël tombent un dimanche, le lundi qui suit sera jour férié légal (the Direction du Travail circulars: « reporté au lundi », the Sunday is not listed)")
+     :uri ("https://legimonaco.mc/tnc/loi/1966/02-18-798/")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :mc-loi-798-art-1-al-2) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :mc-loi-798-art-1-al-2) (weekday ?d 7)))
+
+(define-rule-module :ic-et-37-2-decree
+    (:authority ("Estatuto de los Trabajadores (RDLeg 2/2015, before it RDLeg 1/1995) art. 37.2 and RD 2001/1983 art. 45.2-45.3 — the rest of a holiday on a Sunday moves to the Monday, but the autonomous communities may replace those Mondays with their own days; the Canary Islands decree of each year lists the region's days and never the Sunday, and names a Monday only when it chooses one (rows in data/ic/proclaimed.sexp)")
+     :uri ("https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430"
+           "https://www.boe.es/buscar/act.php?id=BOE-A-1983-20906")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ic-et-37-2-decree) (not (weekday ?d 7))))
+
 (define-rule-module :next-weekday
     (:authority "Mechanical atoms :NEXT-WEEKDAY / :MONDAY: a weekend holiday moves to the next free weekday")
   (rule (observed ?d ?n) :- (nominal-live ?d ?n ?p) (next-weekday-policy ?p) (not (weekend-dow ?d)))

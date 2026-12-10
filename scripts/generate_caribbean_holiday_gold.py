@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build the Commonwealth Caribbean gold fixtures (egao1980/cl-stack-calendars#166):
+"""Build the gold fixtures of the #166 rule calendars (egao1980/cl-stack-calendars#166:
+the Commonwealth Caribbean, then the small European states and territories):
 data/tests/<cc>-holiday-gold.sexp from the official lists marked "primary" and
 <cc>-secondary-holiday-gold.sexp from the other lists.
 
@@ -86,6 +87,20 @@ STATUTE_ADDED: dict[str, list[tuple[str, str, str]]] = {
         ("2023-05-29", "Whit Monday", "Cap. 199 Schedule; the 2023 list copy (bvi.org.uk) leaves it out"),
         ("2023-06-16", "Sovereign's Birthday", "Government release of 29 Mar 2023, replacing the 9 June of the list"),
     ],
+    "JE": [
+        ("2010-12-25", "Christmas Day (Saturday)", "customary general holiday (2010 Act Sch. Pt 1 para 7(1)); gov.je prints only the substitute days"),
+        ("2011-12-25", "Christmas Day (Sunday)", "customary general holiday; gov.je prints only the substitute days"),
+        ("2021-12-25", "Christmas Day (Saturday)", "customary general holiday; gov.je prints only the substitute days"),
+        ("2022-12-25", "Christmas Day (Sunday)", "customary general holiday; gov.je prints only the substitute days"),
+        ("2027-12-25", "Christmas Day (Saturday)", "customary general holiday; gov.je prints only the substitute days"),
+        ("2023-05-08", "Coronation of His Majesty King Charles III", "R&O.14/2023, after the January 2023 snapshot"),
+    ],
+    "GG": [
+        ("2021-12-25", "Christmas Day (Saturday)", "customary law holiday; gov.gg prints only the substitute days"),
+        ("2022-12-25", "Christmas Day (Sunday)", "customary law holiday; gov.gg prints only the substitute days"),
+        ("2027-12-25", "Christmas Day (Saturday)", "customary law holiday; gov.gg prints only the substitute days"),
+        ("2022-09-19", "State Funeral of Queen Elizabeth II", "States of Guernsey announcement of 10 Sep 2022 (BBC News); the gov.gg list leaves it out (secondary)"),
+    ],
     "AG": [
         ("2026-05-01", "Day following the general election", "Schedule item 9 (Act 8 of 2014); polling day 30 April 2026, after the March list"),
     ],
@@ -110,6 +125,18 @@ STATUTE_ADDED: dict[str, list[tuple[str, str, str]]] = {
 # CC -> {year: why}: lists left out of the gold (they give fixed dates only).
 LIST_SKIPPED: dict[str, dict[int, str]] = {
     "LC": {2001: "the 2001 government page lists only the fixed dates"},
+    # MC: one Journal de Monaco circular per holiday; years where the site
+    # search missed some are left out (the rules still answer them).
+    "MC": {
+        1999: "before coverage",
+        2000: "no circular found for 1, 20 November, 8, 25 December",
+        2001: "no circular found for 1 January",
+        2003: "no circular found for 27 January",
+        2007: "no circular found for Ascension",
+        2009: "no circular found for Whit Monday, 19 November",
+        2011: "no circular found for January-November days",
+        2020: "no circular found for Fete-Dieu",
+    },
 }
 
 # CC whose Act makes Easter Sunday a holiday though the lists leave it out.
@@ -136,6 +163,10 @@ def easter(year: int) -> str:
 # CC -> [(ISO date, why)]: list days the Act says are no holiday (a weekend
 # day the Act moves); recorded in the fixture's :statute-removed.
 STATUTE_REMOVED: dict[str, list[tuple[str, str]]] = {
+    "JE": [
+        ("2010-05-09", "1952 Act Schedule: the ninth day of May, if a week day; gov.je prints the Sunday date"),
+        ("2027-05-09", "2010 Act Sch. Pt 1 para 5(2): weekday or Saturday only; gov.je prints the Sunday 'no substitute'"),
+    ],
     "MS": [
         ("2020-12-26", "Cap. 6.09 Schedule para 3 (Act 3 of 2017): a Saturday holiday is kept on the Monday; the 2020 list prints the nominal date (the 2022-2026 lists print only the day kept)"),
     ],

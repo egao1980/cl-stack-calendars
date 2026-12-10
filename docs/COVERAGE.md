@@ -59,7 +59,9 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | GBLO | normative | — | — | — | — | — | — | — | — |
 | GD | normative | yes | nationwide | 2007–2026 | — | — | — | secondary 2027–2040 | 22: Bank Holidays Act, Cap. 25, Revised Laws of Grenada (Chapter No. 27 o… |
 | GE | normative | — | — | — | — | — | — | — | — |
+| GG | normative | yes | nationwide | 2019–2027 | — | — | — | secondary 2003; secondary 2006–2009 | 19: Public Holidays Ordinance, 2009, Ordinance No. VI of 2010; made and i… |
 | GH | normative | — | — | — | — | — | — | — | — |
+| GI | normative | yes | nationwide | 2000–2026 | — | — | 2027 | provisional 2002; provisional 2027–2040 | 63: Banking and Financial Dealings Act, Act No. 1973-20 (amended 1975-12,… |
 | GN | normative | — | — | — | — | — | — | — | — |
 | GR | normative | yes | public sector | 2000–2040 | — | — | — | — | 7: ΠΝΠ της 29.12.1980 (κυρώθηκε με τον Ν. 1157/1981): αργίες του δημοσίου |
 | GT | normative | — | — | — | — | — | — | — | — |
@@ -68,6 +70,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | HR | normative | yes | nationwide | 2000–2040 | — | — | — | — | 5: Zakon o blagdanima, spomendanu i neradnim danima u Republici Hrvatskoj |
 | HT | normative | — | — | — | — | — | — | — | — |
 | HU | normative | yes | nationwide | 2000–2040 | — | — | — | — | 27: 1992. évi XXII. törvény a Munka Törvénykönyvéről, 125. § (3) |
+| IC | normative | yes | Spain, Comunidad Autónoma de Canarias | 2000–2027 | — | — | 2028 | provisional 2028–2040 | 32: Real Decreto Legislativo 2/2015, de 23 de octubre, Texto refundido de… |
 | ID | normative | yes | nationwide | 2005–2040 | — | — | 2028 | — | 4: SKB 3 Menteri tentang Hari Libur Nasional dan Cuti Bersama, 2014-2027… |
 | ID-CUTI | normative | — | — | — | — | — | — | — | — |
 | IE | normative | yes | nationwide | 2000–2040 | — | — | — | — | 4: Organisation of Working Time Act 1997 (No. 20 of 1997), Second Schedu… |
@@ -76,6 +79,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | IQ | normative | — | federal | 2019–2040 | — | — | 2027 | estimated 2000–2018; provisional 2027–2040 | 66: قانون العطلات الرسمية رقم (110) لسنة 1972 |
 | IR | normative | yes | nationwide | 2000–2040 | — | — | 2027 | provisional 2027–2040 | 34: قانون تقویم (Majlis law adopting the Solar Hijri calendar, 11 Farvard… |
 | IT | normative | yes | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 7: Legge 27 maggio 1949, n. 260, Disposizioni in materia di ricorrenze f… |
+| JE | normative | yes | nationwide | 2010–2027 | — | — | — | secondary 2003–2008 | 27: Public Holidays and Bank Holidays (Jersey) Law 1951, L.6/1951, chapte… |
 | JM | normative | yes | nationwide | 2017–2027 | — | — | 2032 | secondary 2021; provisional 2027; provisional 2032; provisional 2038 | 7: The Holidays (Public General) Act, Cap. 148 (Laws of Jamaica); Law 38… |
 | JO | normative | — | — | — | — | — | — | — | — |
 | JP | normative | — | — | — | — | cao-jp 1955–2027; vacanza 2020–2026 | — | — | — |
@@ -97,6 +101,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | LV | normative | yes | nationwide | 2000–2040 | 2018–2023 (festival years) | — | — | — | 28: Likums "Par svētku, atceres un atzīmējamām dienām" (until 22 Apr 2002… |
 | LY | normative | — | — | — | — | — | — | — | — |
 | MA | normative | yes | public administrations | 2003–2040 | — | — | 2027 | estimated 2000–2002; secondary 2003–2026; provisional 2027–2040 | 103: Décret n° 2-77-169 du 9 rabii I 1397 (28 février 1977) fixant la list… |
+| MC | normative | yes | nationwide | 2002–2027 | — | — | 2030 | provisional 2030 | 29: Loi n° 798 du 18 février 1966 portant fixation des jours fériés légau… |
 | MG | normative | yes | nationwide | 2006–2040 | 2000–2023 (secondary sources) | — | 2027 | estimated 2000; secondary 2001; estimated 2002–2003; secondary 2004–2005; estimated 2008; secondary 2010; estimated 2021; secondary 2023; provisional 2027–2040 | 40: Décret n° 62-150 du 28 mars 1962 déterminant les modalités d'applicat… |
 | ML | normative | — | — | — | — | — | — | — | — |
 | MM | normative | — | — | — | — | — | — | — | — |
