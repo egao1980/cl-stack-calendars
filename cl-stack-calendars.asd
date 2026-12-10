@@ -1,13 +1,18 @@
 (defsystem "cl-stack-calendars"
-  :version "0.53.0"
+  :version "0.54.0"
   :description "Holiday and trading calendars for cl-stack (business days, sessions, versioned as-of)"
   :author "Nikolai Matiushev"
   :license "MIT"
-  :depends-on ((:version "datetime-protocol" "0.5.0") (:version "datetime-protocol/calendars" "0.5.0") "cl-stack-pathlib")
+  :depends-on ((:version "datetime-protocol" "0.5.0") (:version "datetime-protocol/calendars" "0.5.0") "cl-stack-pathlib"
+               ;; The logic engine (#150 phase 4): observance as Datalog rules.
+               (:version "logic-protocol" "0.7.0")
+               (:version "logic-backend-datalog" "0.7.0")
+               (:version "atomic-protocol" "0.1.1"))
 
   :serial t
   :pathname "src"
   :components ((:file "package")
+               (:file "logic/package")
                (:file "conditions")
                (:file "data")
                (:file "protocol")
@@ -44,7 +49,11 @@
                (:file "starter-subnational")
                (:file "exchange-date-functions")
                (:file "exchange-calendar")
-               (:file "exchange-hours"))
+               (:file "exchange-hours")
+               (:file "logic/rules")
+               (:file "logic/facts")
+               (:file "logic/engine")
+               (:file "logic/explain"))
   :in-order-to ((test-op (test-op "cl-stack-calendars/tests"))))
 
 (defsystem "cl-stack-calendars/tests"
@@ -85,32 +94,36 @@
                (:file "exchange-calendar-test")
                (:file "exchange-engine-test")
                (:file "cme-calendar-test")
-               (:file "data-root-test"))
+               (:file "data-root-test")
+               (:file "engine-switch-test"))
   :perform (test-op (o c)
                     (unless (symbol-call :rove :run c)
                       (error "tests failed for ~A" (component-name c)))))
 
-;;; Shadow engine (docs/LOGIC-MIGRATION.md, #150): observance precedence as
-;;; stratified Datalog on the cl-stack logic family. The primary system does
-;;; not load it; released behaviour is unchanged.
-(defsystem "cl-stack-calendars/logic"
-  :description "Shadow engine: holiday observance and precedence as logic-protocol rules (Datalog backend)"
+;;; The primary suite again with *CALENDAR-ENGINE* :LEGACY (the old year
+;;; maps, kept for one release as a rollback).
+(defsystem "cl-stack-calendars/legacy-tests"
+  :description "cl-stack-calendars/tests under *CALENDAR-ENGINE* :LEGACY"
   :author "Nikolai Matiushev"
   :license "MIT"
-  :depends-on ("cl-stack-calendars"
-               (:version "logic-protocol" "0.7.0")
-               (:version "logic-backend-datalog" "0.7.0")
-               (:version "atomic-protocol" "0.1.1"))
-  :pathname "src/logic"
-  :serial t
-  :components ((:file "package")
-               (:file "rules")
-               (:file "facts")
-               (:file "engine"))
+  :depends-on ("cl-stack-calendars/tests")
+  :perform (test-op (o c)
+                    (progv (list (find-symbol "*CALENDAR-ENGINE*" "CL-STACK-CALENDARS")) '(:legacy)
+                      (unless (symbol-call :rove :run "cl-stack-calendars/tests")
+                        (error "tests failed for ~A under :legacy" (component-name c))))))
+
+;;; Since 0.54.0 the logic engine is part of the primary system; this alias
+;;; keeps (asdf:load-system "cl-stack-calendars/logic") working for 0.52-0.53
+;;; users.
+(defsystem "cl-stack-calendars/logic"
+  :description "Alias of cl-stack-calendars (the logic engine moved into it in 0.54.0)"
+  :author "Nikolai Matiushev"
+  :license "MIT"
+  :depends-on ("cl-stack-calendars")
   :in-order-to ((test-op (test-op "cl-stack-calendars/logic/tests"))))
 
 (defsystem "cl-stack-calendars/logic/tests"
-  :description "Shadow engine vs the current engine (USFED, GBLO, JP, RU + decrees), RU production-calendar gold, proofs; CAL_LOGIC_SWEEP=1 for every calendar"
+  :description "Logic engine vs the legacy engine (USFED, GBLO, JP, RU + decrees), RU production-calendar gold, proofs; CAL_LOGIC_SWEEP=1 for every calendar"
   :depends-on ("cl-stack-calendars/logic" "rove")
   :pathname "tests/logic"
   :serial t

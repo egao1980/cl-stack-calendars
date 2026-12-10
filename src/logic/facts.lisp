@@ -48,6 +48,7 @@ observe their nominal date only, and passes and bridges are left out."
     (:zm-cap-272-s-2-2 :substitute-queue :zm-cap-272-s-2-2)
     (:sg-holidays-act-s-4-2 :substitute-queue :sg-holidays-act-s-4-2)
     (:sunday-next :substitute-queue :sunday-next)
+    (:jp-furikae :substitute-queue :jp-furikae-rule)
     (:za-public-holidays-act-s-2-1 :za-public-holidays-act-s-2-1)
     (:sunday-monday :sunday-monday)
     (:ke-cap-110-s-4 :substitute-queue :ke-cap-110-s-4)

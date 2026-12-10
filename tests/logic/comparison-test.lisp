@@ -1,5 +1,12 @@
 (in-package #:cl-stack-calendars/logic/tests)
 
+;;; Since 0.54.0 the protocol functions (CAL:HOLIDAY-P, …) read the logic
+;;; engine. This suite compares the logic year models (LOGIC-HOLIDAY-P, …)
+;;; with the old engine, so the protocol side runs under :LEGACY here.
+(defvar *saved-engine* nil)
+(setup (setf *saved-engine* cal:*calendar-engine* cal:*calendar-engine* :legacy))
+(teardown (setf cal:*calendar-engine* *saved-engine*))
+
 ;;;; The shadow engine against the current engine, 2000-2040, for USFED (in
 ;;;; lieu), GBLO (exclusive substitutes), JP (振替休日 + 国民の休日) and RU
 ;;;; (ТК РФ ст. 112: registered with every decree, statute only, and each
@@ -592,30 +599,37 @@ differs from the default one."
               (window-edge-failures entries 1990 2050 6)
               '()))))
 
-;;; Phase 2 target: cold HOLIDAYS-BETWEEN 2000-2040 within 3x of the engine
-;;; on KR, CN, JP, RU and TH. Printed, not asserted (timings vary by host).
+;;; Cold and warm timings of both engines through the protocol (phase 4
+;;; report, docs/LOGIC-MIGRATION.md §5). Printed, not asserted.
+
+(defun clear-engine-caches (calendar)
+  "Drop CALENDAR's year maps and year models (an exchange's rule set's too)."
+  (cal:clear-calendar-cache calendar)
+  (when (typep calendar 'cal::exchange-holiday-calendar)
+    (let ((r (cal::exchange-calendar-rules calendar)))
+      (when r (cal:clear-calendar-cache r)))))
+
+(defun engine-timings (calendar engine)
+  "(COLD WARM): seconds for HOLIDAYS-BETWEEN 2000-2040 from empty caches, and
+for 14,975 BUSINESS-DAY-P calls after it, under ENGINE."
+  (let ((cal:*calendar-engine* engine)
+        (a (dt:make-date 2000 1 1)) (b (dt:make-date 2040 12 31)))
+    (cal:holiday-p calendar (dt:make-date 1990 6 1)) ; shared rule program built
+    (clear-engine-caches calendar)
+    (list (seconds (lambda () (cal:holidays-between calendar a b)))
+          (seconds (lambda ()
+                     (loop for rd from (dt:date-rd a) to (dt:date-rd b)
+                           do (cal:business-day-p calendar (dt:date-from-rd rd))))))))
 
 (deftest performance-numbers
-  ;; For docs/LOGIC-MIGRATION.md §5: cold HOLIDAYS-BETWEEN 2000-2040 on both
-  ;; engines (the shared rule program warmed by one other year first), then
-  ;; warm BUSINESS-DAY-P.
   (if (uiop:getenv "CAL_LOGIC_SWEEP")
-      (dolist (code '("KR" "CN" "JP" "RU" "TH" "GBLO" "USFED"))
+      (dolist (code '("KR" "CN" "JP" "RU" "TH" "USFED" "NYSE"))
         (let* ((c (cal:find-calendar code))
-               (a (dt:make-date 2000 1 1)) (b (dt:make-date 2040 12 31))
-               (old (progn (cal:clear-calendar-cache c)
-                           (seconds (lambda () (cal:holidays-between c a b)))))
-               (new (progn (logic-holiday-p c (dt:make-date 1990 6 1))
-                           (cal:clear-calendar-cache c)
-                           (seconds (lambda () (logic-holidays-between c a b)))))
-               (warm (seconds (lambda ()
-                                (loop for rd from (dt:date-rd a) to (dt:date-rd b)
-                                      do (logic-business-day-p c (dt:date-from-rd rd))))))
-               (warm-old (seconds (lambda ()
-                                    (loop for rd from (dt:date-rd a) to (dt:date-rd b)
-                                          do (cal:business-day-p c (dt:date-from-rd rd)))))))
-          (format t "~&;; perf ~a: holidays-between 2000-2040 cold engine ~,3f s, shadow ~,3f s (~,1fx); ~
-14975 business-day-p warm engine ~,1f ms, shadow ~,1f ms~%"
-                  code old new (/ new (max old 1e-6)) (* 1000 warm-old) (* 1000 warm))
+               (old (engine-timings c :legacy))
+               (new (engine-timings c :logic)))
+          (format t "~&;; perf ~a: holidays-between 2000-2040 cold legacy ~,3f s, logic ~,3f s (~,1fx); ~
+14975 business-day-p warm legacy ~,1f ms, logic ~,1f ms~%"
+                  code (first old) (first new) (/ (first new) (max (first old) 1e-6))
+                  (* 1000 (second old)) (* 1000 (second new)))
           (ok t code)))
       (skip "set CAL_LOGIC_SWEEP=1")))

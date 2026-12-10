@@ -36,6 +36,16 @@
    #:calendar-name
    #:calendar-as-of
 
+   ;; engine choice and explanations (#150 phase 4)
+   #:*calendar-engine*
+   #:explain-holiday
+   #:holiday-explanation
+   #:holiday-explanation-status
+   #:holiday-explanation-name
+   #:holiday-explanation-authorities
+   #:holiday-explanation-modules
+   #:holiday-explanation-proof
+
    ;; holiday-observance value type
    #:holiday-observance
    #:holiday-observance-p

@@ -141,9 +141,11 @@ YMD, MONTH-START."
   (rule (holiday ?d ?n) :- (transfer-to ?d ?n) (not (suppressed ?d)) (not (rule-named ?d)))
   (rule (holiday-day ?d) :- (holiday ?d ?n))
   ;; DAY-STATUS is what a year model reads back in one query: each holiday
-  ;; name, or 0 for a business day (BUSINESS-DAY, module :BUSINESS-DAY).
+  ;; name, 0 for a business day (BUSINESS-DAY, module :BUSINESS-DAY), and
+  ;; :REST for a rest day of the week (WEEKEND-DAY-P).
   (rule (day-status ?d ?n) :- (holiday ?d ?n))
-  (rule (day-status ?d 0) :- (day ?d) (not (rest-dow ?d)) (not (holiday-day ?d))))
+  (rule (day-status ?d 0) :- (day ?d) (not (rest-dow ?d)) (not (holiday-day ?d)))
+  (rule (day-status ?d :rest) :- (rest-dow ?d)))
 
 (define-rule-module :business-day
     (:authority "cl-stack-calendars engine contract: a business day is no rest day and no holiday (loaded where a program is kept for EXPLAIN)")
@@ -188,12 +190,18 @@ YMD, MONTH-START."
   (rule (substitute ?q ?t ?h ?n) :- (sub ?q ?h ?n ?t))
   ;; A policy may cancel a placed substitute (SUB-CANCELLED); the day stays
   ;; taken, so no later substitute moves onto it.
-  (rule (observed ?t ?l) :- (sub ?q ?h ?n ?t) (sub-label ?n ?l) (not (sub-cancelled ?q ?t ?h))))
+  (rule (observed ?t ?l) :- (sub ?q ?h ?n ?t) (sub-label ?n ?l) (not (sub-cancelled ?q ?t ?h)))
+  ;; A holiday that finds no free day in the window (a weekend of every
+  ;; day): the year model signals CALENDAR-ERROR when it reads this back.
+  (rule (sub-placed ?q ?h ?n) :- (sub ?q ?h ?n ?t))
+  (rule (day-status ?h :unplaced) :- (arrive ?q ?h ?n) (not (sub-placed ?q ?h ?n))))
 
 (define-rule-module :backward-substitute
     (:authority "A Saturday holiday observed on the nearest earlier weekday that is no weekend day and not occupied (the rule's own :AUTHORITY: exchange holiday rules, NYSE Rule 7.2)")
-  (rule (observed ?t ?l) :- (back-arrive ?h ?n)
-        (aggregate :max ?t ?d (back-free ?d) (< ?d ?h)) (sub-label ?n ?l))
+  (rule (back-sub ?h ?n ?t) :- (back-arrive ?h ?n) (aggregate :max ?t ?d (back-free ?d) (< ?d ?h)))
+  (rule (observed ?t ?l) :- (back-sub ?h ?n ?t) (sub-label ?n ?l))
+  (rule (back-placed ?h ?n) :- (back-sub ?h ?n ?t))
+  (rule (day-status ?h :unplaced) :- (back-arrive ?h ?n) (not (back-placed ?h ?n)))
   (rule (back-free ?d) :- (day ?d) (not (weekend-dow ?d)) (not (occupied ?d))))
 
 (define-rule-module :uk-proclamation-substitute
@@ -348,6 +356,13 @@ YMD, MONTH-START."
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n ?p) (next-weekday-policy ?p) (weekend-dow ?d))
   (rule (next-weekday-policy :next-weekday))
   (rule (next-weekday-policy :monday)))
+
+(define-rule-module :jp-furikae-rule
+    (:authority ("国民の祝日に関する法律第3条第2項 — 祝日が日曜日に当たるとき、その日後においてその日に最も近い国民の祝日でない日を休日とする（土曜は振替なし）; as a rule's :OBSERVED policy (no 第3条 calendar settings): kept, a Sunday adds the next free weekday")
+     :uri ("https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html")
+     :needs ((weekday 6 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :jp-furikae))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :jp-furikae) (weekday ?d 7)))
 
 (define-rule-module :previous-weekday
     (:authority "Mechanical atom :PREVIOUS-WEEKDAY: a weekend holiday moves to the nearest earlier free weekday")

@@ -4,7 +4,11 @@
   ((name :initarg :name :initform nil :accessor calendar-name)
    (calendars :initarg :calendars :reader composite-calendar-calendars)
    (mode :initarg :mode :initform :union :reader composite-calendar-mode)
-   (weekend-days :initarg :weekend-days :initform nil :accessor %composite-weekend-override))
+   (weekend-days :initarg :weekend-days :initform nil :accessor %composite-weekend-override)
+   ;; Logic engine: (STAMP . YEAR → model) behind an atomic reference; STAMP
+   ;; says which constituent caches the models were built from.
+   (logic-cache :initform (stack-atomic:make-atomic-reference :value nil)
+                :reader %composite-logic-cache))
   (:documentation "Combine holiday calendars.
 
 :UNION (joint settlement): a business day only when every constituent has
@@ -72,6 +76,9 @@ and weekends combine."
              t))))
 
 (defmethod business-day-p ((calendar composite-calendar) date)
+  (when (and (%logic-engine-p) (not (%composite-weekend-override calendar)))
+    (return-from business-day-p
+      (cl-stack-calendars/logic:logic-composite-calendar-business-day-p calendar date)))
   (if (%composite-weekend-override calendar)
       (call-next-method)
       ;; :UNION — open only when every constituent is open;
@@ -86,6 +93,9 @@ and weekends combine."
 (defmethod holiday-p ((calendar composite-calendar) date)
   "Name: the distinct names of the constituents that have a holiday on DATE,
 joined with \"; \" (:UNION) or \"+\" (:INTERSECTION), in constituent order."
+  (when (%logic-engine-p)
+    (return-from holiday-p
+      (cl-stack-calendars/logic:logic-composite-calendar-holiday-p calendar date)))
   (let ((names '())
         (flags '()))
     (dolist (c (composite-calendar-calendars calendar))

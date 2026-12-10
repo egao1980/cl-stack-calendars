@@ -12,6 +12,25 @@
   (:documentation "Base protocol class for all calendar kinds in
 cl-stack-calendars."))
 
+;;; --- which engine answers RULE-CALENDAR and COMPOSITE-CALENDAR queries ---
+
+(defvar *calendar-engine* :logic
+  "Which engine answers HOLIDAY-P, BUSINESS-DAY-P, WEEKEND-DAY-P (and what
+is built on them) for RULE-CALENDAR and COMPOSITE-CALENDAR: :LOGIC (the
+default since 0.54.0), the year model of the Datalog rule modules
+(docs/LOGIC-MIGRATION.md); :LEGACY, the old year maps, kept for one release
+as a rollback and removed after it. Bind it around a call tree:
+  (let ((*calendar-engine* :legacy)) (holiday-p calendar date))
+New threads see the global value. The two engines keep their cached years
+under different keys, so neither serves the other's entries.")
+
+(declaim (inline %logic-engine-p))
+(defun %logic-engine-p ()
+  "True when *CALENDAR-ENGINE* is :LOGIC; a TYPE-ERROR for an unknown value."
+  (let ((engine *calendar-engine*))
+    (check-type engine (member :logic :legacy) "an engine, :LOGIC or :LEGACY")
+    (eq engine :logic)))
+
 ;;; --- weekend policy ---------------------------------------------------
 
 (defgeneric calendar-weekend-days (calendar)

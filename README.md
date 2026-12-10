@@ -157,6 +157,8 @@ The other items of #12 were fixed earlier:
 
 Since 0.9.1 a `rule-calendar` builds each year's holiday map once and keeps it, together with its working-day and suppressed-date sets, in a per-instance synchronized table (`:synchronized t` on SBCL). Queries from several threads are safe. As an example, `holidays-between` over 41 years of KR now takes milliseconds; it used to take about a minute. A `setf` of any rule-calendar accessor (`calendar-rules`, `calendar-transfers`, `calendar-working-days`, `calendar-suppressed-dates`, `calendar-weekend-days`, the sandwich and furikae settings, `calendar-observance-pass`) drops the cache. After changing a rule struct or a list in place, call `(clear-calendar-cache cal)`.
 
+Since 0.54.0 the logic engine keeps each year's model in the same per-calendar table, under its own key, behind an atomic reference to a copy-on-write table (atomic-protocol); a composite keeps its year models stamped with its constituents' caches, so a change to a constituent rebuilds them. The per-calendar table itself is synchronized on SBCL only (#158).
+
 Since 0.11.0 the corpus, exchange and registry caches are synchronized tables as well, so concurrent first use is safe. `clear-data-caches` (and with it `set-data-root` / `with-data-root`) also makes every rule calendar rebuild its year maps, because a cached year map belongs to one data root. These data-root functions are **process-wide**: they clear the caches for all threads, so don't switch roots while other threads are querying calendars against a different root.
 
 ### Errors
@@ -342,13 +344,29 @@ A CME Globex holiday is a full closure (New Year's Day, Good Friday in most year
 
 `$CL_STACK_CALENDARS_DATA` is the default when `*data-root*` is unset. Switching the root is process-wide (see Caching and threads). `*countries-data-directory*` / `*exchanges-data-directory*` still override those subtrees.
 
-## Shadow logic engine (`cl-stack-calendars/logic`)
+## Logic engine
 
-A second system expresses observance and precedence as Datalog rule modules that cite their statutes (logic-protocol + logic-backend-datalog 0.7, with aggregates). The primary system does not load it, and its dependencies are not the primary system's. Since 0.53.0 it covers every observance policy, exchange atom and whole-year pass (HK, KR, MY, TH, TW, VN). Over 1990–2050 it matches the engine on every registered calendar except one day where the engine is wrong (`tests/logic/adjudicated-differences.sexp`). Plan, results and timings: [docs/LOGIC-MIGRATION.md](docs/LOGIC-MIGRATION.md) (#150).
+Since 0.54.0 `rule-calendar` and `composite-calendar` (and everything built on them: exchange rule sets, `versioned-calendar`, the per-year constructors) answer `holiday-p`, `business-day-p`, `weekend-day-p` and with them `holidays-between`, holiday names and types from a year model of Datalog rule modules (logic-protocol + logic-backend-datalog 0.7). Each module is one statute's observance rule and cites it. Lisp computes the nominal dates and the decree rows; the rules decide which day wins. Plan, results and timings: [docs/LOGIC-MIGRATION.md](docs/LOGIC-MIGRATION.md) (#150).
+
+What changed for users in 0.54.0:
+
+- **New dependencies**: logic-protocol 0.7.0, logic-backend-datalog 0.7.0, atomic-protocol 0.1.1 (cl-stack core; `cl-repo` fetches them). `cl-stack-calendars/logic` is now an alias of the primary system.
+- **`*calendar-engine*`**: `:logic` (default) or `:legacy`, the old year maps, kept for this one release as a rollback. Bind it around a call tree: `(let ((*calendar-engine* :legacy)) …)`. New threads see the global value. The two engines cache under different keys.
+- **`explain-holiday calendar date &key depth`**: a list of `holiday-explanation` (status `:holiday`, `:substitute`, `:decree`, `:working-day`, `:weekend`, `:suppressed` or `:business-day`; name; authorities; rule modules; the proof).
+  ```lisp
+  (explain-holiday (find-calendar "RU") (make-date 1994 5 3))
+  ;; => (#<HOLIDAY-EXPLANATION :SUBSTITUTE "Праздник Весны и Труда" (…)>)
+  ;;    authorities: ТК РФ ст. 112 ч. 2 …, Пост. Правительства РФ от 22.04.1994 № 351 …
+  ```
+- **Two corrected days**: MY-KUL / `kuala-lumpur-holidays-calendar :year 2007` 2007-01-02 is a holiday (Act 369 s. 3: Hari Raya Haji on Sunday 31 Dec 2006, 1 Jan already a holiday; Bursa Malaysia's 2006/2007 list; #159). A `:us-federal-in-lieu` Saturday holiday whose Friday is already a holiday stays on that Friday with both names (5 U.S.C. § 6103(b)(1); #160; no registered calendar has such a collision).
+- **Names**: coinciding holidays keep every name also across New Year (AE, DZ, IQ, JO, KW, NG, SD, TR 2007-01-01) and on days with two rows of an official list (BD, IN); the TH / TH-BANK New Year substitute is named for both days ("Substitute for New Year's Eve (…) and New Year's Day (…)"); JP 1992-05-04 and 1998-05-04 are 振替休日 (祝日法 第3条第3項 as enacted in 1985). The full list: `tests/logic/adjudicated-name-differences.sexp`.
+- **Speed**: the first query of a year costs about 1–2 ms (a few times the old engine); repeated queries are faster than before.
 
 ```sh
-cl-repo test cl-stack-calendars/logic                    # ~10 s
-CAL_LOGIC_SWEEP=1 cl-repo test cl-stack-calendars/logic  # + every calendar 1990–2050 (~40 s)
+cl-repo test                                             # primary suite (logic engine)
+cl-repo test cl-stack-calendars/legacy-tests             # the same suite under :legacy
+cl-repo test cl-stack-calendars/logic                    # engine comparison, proofs (~10 s)
+CAL_LOGIC_SWEEP=1 cl-repo test cl-stack-calendars/logic  # + every calendar 1990–2050 (~60 s)
 ```
 
 ## License

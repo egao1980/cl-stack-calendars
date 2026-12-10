@@ -1,7 +1,7 @@
-;;;; Shadow engine (docs/LOGIC-MIGRATION.md, #150): holiday observance and
-;;;; precedence as logic-protocol rules on the Datalog backend. Nothing in the
-;;;; primary CL-STACK-CALENDARS system loads or calls this package; the
-;;;; released engine is unchanged.
+;;;; The logic engine (docs/LOGIC-MIGRATION.md, #150): holiday observance and
+;;;; precedence as logic-protocol rules on the Datalog backend. Since 0.54.0
+;;;; part of the primary system: RULE-CALENDAR and COMPOSITE-CALENDAR read
+;;;; its year models unless CL-STACK-CALENDARS:*CALENDAR-ENGINE* is :LEGACY.
 
 (defpackage #:cl-stack-calendars/logic
   (:use #:cl)
@@ -21,7 +21,9 @@
    #:calendar-row-provenance #:module-facts #:queue-forms
    ;; engine (engine.lisp)
    #:year-model #:year-model-year #:year-model-program #:year-model-holidays
-   #:year-model-business #:build-year-model #:calendar-year-model #:clear-logic-cache
-   #:logic-holiday-p #:logic-business-day-p #:logic-holidays-between
+   #:year-model-business #:year-model-rest #:build-year-model #:calendar-year-model #:clear-logic-cache
+   #:logic-holiday-p #:logic-business-day-p #:logic-weekend-day-p #:logic-holidays-between
    #:logic-explain-holiday #:proof-authorities
-   #:composite-year-model #:logic-composite-holiday-p #:logic-composite-business-day-p))
+   #:composite-year-model #:logic-composite-holiday-p #:logic-composite-business-day-p
+   #:composite-calendar-year-model #:engine-stamp
+   #:logic-composite-calendar-holiday-p #:logic-composite-calendar-business-day-p))

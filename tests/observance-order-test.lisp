@@ -44,8 +44,13 @@
     (ok (business-day-p ru (make-date 1994 5 4)))))
 
 (deftest observance-nearest-weekday-skips-claimed
-  "Xmas on Saturday cannot take Friday 24 (already a holiday): it is not lost."
-  (ok (equal '(("2021-12-23" "Xmas") ("2021-12-24" "Eve"))
+  "Xmas on Saturday is not lost. 5 U.S.C. § 6103(b)(1) names the Friday
+immediately before and no other day, also when it is a holiday already, so
+both names stay on Friday 24 (#160). The :LEGACY engine moves Xmas on to
+Thursday 23 (the old behaviour, kept for its one release)."
+  (ok (equal (if (eq *calendar-engine* :legacy)
+                 '(("2021-12-23" "Xmas") ("2021-12-24" "Eve"))
+                 '(("2021-12-24" "Eve; Xmas")))
              (observance-days (make-instance 'probe-order-nearest)
                               (make-date 2021 12 20) (make-date 2021 12 31)))))
 
