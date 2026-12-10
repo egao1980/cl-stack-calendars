@@ -121,6 +121,9 @@ STATUTE_ADDED: dict[str, list[tuple[str, str, str]]] = {
         ("2019-01-01", "New Year's Day", "Arbeidsregeling 2000 art. 23(1)(a); the schedule page for 2019 leaves it out"),
         ("2023-01-01", "New Year's Day", "Arbeidsregeling 2000 art. 23(1)(a); the schedule page for 2023 leaves it out"),
     ],
+    "CW": [
+        ("2023-05-28", "Pinksterzondag", "Arbeidsregeling 2000 art. 23(1)(f), still in the 2022 consolidation; the Government list leaves out this Sunday"),
+    ],
     "TO": [
         ("2021-12-26", "Boxing Day (Sunday)", "Cap. 8.11 s. 2(a): the day immediately succeeding Christmas Day, not moved; the PMO list prints only the Monday Cabinet added"),
         ("2026-06-26", "200th year of the arrival of Christianity", "Cabinet special day (s. 2(b)), after the November 2025 list (Matangi Tonga, secondary)"),
@@ -238,6 +241,12 @@ STATUTE_REMOVED: dict[str, list[tuple[str, str]]] = {
 # The header's parenthesis names the scope (generate-coverage-table.lisp).
 LABEL_NAME: dict[str, str] = {"CC": "Cocos Keeling Islands"}
 
+# Weekend eras written into the fixture (default Saturday-Sunday).
+WEEKENDS: dict[str, str] = {"BN": "((nil 5 7))"}
+
+# A list may print a day of the next year (BN 2006: 1 January 2007 in lieu).
+NEXT_YEAR_DROPPED: set[str] = {"BN"}
+
 
 def q(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
@@ -255,6 +264,8 @@ def fixture(cc: str, research: dict, lists: list[dict], kind: str) -> str | None
         sources.append((lst["year"], lst["url"]))
         for iso, name in lst["dates"]:
             if cc in NAME_DROPPED and NAME_DROPPED[cc] in name:
+                continue
+            if cc in NEXT_YEAR_DROPPED and int(iso[:4]) == lst["year"] + 1:
                 continue
             assert int(iso[:4]) == lst["year"], (cc, iso, lst["year"])
             by_year[lst["year"]].setdefault(iso, name)
@@ -291,7 +302,7 @@ def fixture(cc: str, research: dict, lists: list[dict], kind: str) -> str | None
     if kind != "primary":
         lines.append(" :confidence :secondary")
     lines.append(f" :gaps ({' '.join(map(str, gaps))})")
-    lines.append(" :weekends ((nil 6 7))")
+    lines.append(f" :weekends {WEEKENDS.get(cc, '((nil 6 7))')}")
     lines.append(" :sources")
     lines.append(" (")
     for act in research.get("acts", []):

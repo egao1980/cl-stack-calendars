@@ -42,3 +42,37 @@
   :years ((2000 2000 :primary) (2001 2012 :secondary)
           (2014 2016 :provisional) (2018 2019 :provisional) (2020 2020 :secondary)
           (2021 2021 :provisional) (2023 2024 :provisional) (2027 nil :provisional)))
+
+;;; --- Puerto Rico -----------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +pr-art-387+
+    "Código Político de 1902 art. 387 (1 L.P.R.A. § 71) and Ley 88-1969 § 1, as amended by Ley 111-2014 (29 Jul 2014); text from LexJuris (unofficial), https://www.lexjuris.com/lexlex/Leyes2014/lexl2014111.htm"))
+
+(define-calendar puerto-rico-holidays-calendar
+    (:register "PR" :constructor puerto-rico-holidays-calendar :coverage (2015))
+  ;; From 2015, the first full year under Ley 111-2014 (the earlier text was
+  ;; not read). The Sunday rule of art. 387 on the fixed days; no Saturday
+  ;; rule. Election days (art. 387) and Christmas Eve from noon (Ley 305-2002,
+  ;; a half day) are left out; Governor's proclamations were not found.
+  (:fixed "Año Nuevo" 1 1 :observed :pr-cp-art-387 :authority #.+pr-art-387+)
+  (:fixed "Día de Reyes" 1 6 :observed :pr-cp-art-387 :authority #.+pr-art-387+)
+  (:nth-weekday "Natalicio de Martin Luther King, Jr." 1 :monday 3 :authority #.+pr-art-387+)
+  (:nth-weekday "Día de los Presidentes y de los Próceres de Puerto Rico" 2 :monday 3
+   :authority "Ley 88-1969 § 1(2) as amended by Ley 111-2014, Ley 40-2015 and Ley 152-2018 (names), https://www.lexjuris.com/lexlex/Leyes2018/lexl2018152.htm")
+  (:fixed "Día de la Abolición de la Esclavitud" 3 22 :observed :pr-cp-art-387 :authority #.+pr-art-387+)
+  (:easter "Viernes Santo" -2 :authority #.+pr-art-387+)
+  (:nth-weekday "Día de la Conmemoración de los Muertos en la Guerra" 5 :monday -1 :authority #.+pr-art-387+)
+  (:fixed "Día de la Independencia de los Estados Unidos" 7 4 :observed :pr-cp-art-387 :authority #.+pr-art-387+)
+  (:fixed "Día de la Constitución del Estado Libre Asociado" 7 25 :observed :pr-cp-art-387 :authority #.+pr-art-387+)
+  (:nth-weekday "Día del Trabajo" 9 :monday 1 :authority #.+pr-art-387+)
+  (:nth-weekday "Día de la Raza" 10 :monday 2 :authority "Ley 88-1969 § 1(7) as amended by Ley 111-2014: the second Monday of October")
+  (:fixed "Día del Veterano" 11 11 :observed :pr-cp-art-387 :authority #.+pr-art-387+)
+  (:fixed "Día de la Cultura Puertorriqueña y del Descubrimiento de Puerto Rico" 11 19 :observed :pr-cp-art-387
+   :authority "Ley 91 de 6 de mayo de 1938 § 1 as amended by Ley 111-2014 art. 4; art. 387")
+  (:nth-weekday "Día de Acción de Gracias" 11 :thursday 4 :authority #.+pr-art-387+)
+  (:fixed "Navidad" 12 25 :observed :pr-cp-art-387 :authority #.+pr-art-387+))
+
+(define-proclaimed-days "PR" puerto-rico-holidays-calendar "pr/proclaimed.sexp"
+  ;; The statute text is an unofficial copy (LexJuris).
+  :years ((2015 nil :secondary)))

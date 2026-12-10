@@ -802,6 +802,38 @@ YMD, MONTH-START."
   (rule (observed ?m ?l) :- (nominal-live ?d ?n :nf-ea-s-9-k-l) (weekend-dow ?d)
         (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l)))
 
+;; Brunei, Bahrain, Aruba, Puerto Rico.
+
+(define-rule-module :bn-pmo-circular-in-lieu
+    (:authority ("PMO circulars on public holidays (Surat Keliling Jabatan Perdana Menteri 11/2005, 8/2009, 8/2017, 11/2018, 6/2019, 10/2021, 4/2022, 4/2023) — a holiday on a Friday or Sunday (the weekly rest days) is replaced 'sebagai ganti' by the next day that is no rest day and no holiday (Friday -> Saturday, Sunday -> Monday); a Saturday holiday stays")
+     :uri ("http://web.archive.org/web/20220125022931/http://jpm.gov.bn/Circulars%20PDF%20Library/jpmsk06-2019.pdf"
+           "http://web.archive.org/web/20250428091155/https://www.jpm.gov.bn/Circulars%20PDF%20Library/jpmsk04-2023.pdf"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bn-pmo-circular-in-lieu) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :bn-pmo-circular-in-lieu) (weekend-dow ?d)))
+
+(define-rule-module :bh-pm-circular-compensation
+    (:authority ("Prime Minister's holiday circulars 2021-2026 (pmo.gov.bh) — a holiday on the weekly holiday (Friday, Saturday) stays and is compensated by the next working day that is no holiday (New Year 2022 -> Sunday 2 January; Ashura 2025 -> Monday 7 July; Eid al-Adha 2026 -> Sunday 31 May)")
+     :uri ("https://www.pmo.gov.bh/en/article/hrh-the-crown-prince-and-prime-minister-issues-new-year-holiday-circular"
+           "https://www.pmo.gov.bh/en/article/hrh-the-crown-prince-and-prime-minister-issues-ashura-holiday-circular-1447"
+           "https://www.pmo.gov.bh/en/article/hrh-the-crown-prince-and-prime-minister-issues-circular-on-the-eid-al-adha-holiday-2026"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bh-pm-circular-compensation))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :bh-pm-circular-compensation) (weekend-dow ?d)))
+
+(define-rule-module :aw-av-2013-art-22-2
+    (:authority ("Arbeidsverordening 2013 (AB 2013 no. 14) art. 22(2) — Indien de Dag van de Arbeid op een zondag valt of op een dag dat wordt aangemerkt als feest- en herdenkingsdag, wordt de eerstvolgende werkdag als de Dag van de Arbeid aangemerkt; a Saturday stays. The clash (Ascension Day on 1 May) next falls in 2160, so only the Sunday case is a rule")
+     :uri ("https://web.archive.org/web/20250212184919/https://cuatro.sim-cdn.nl/arubaoverheid2858bd/uploads/ab2013no.14_0.pdf?cb=WDbZKYCl")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :aw-av-2013-art-22-2) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :aw-av-2013-art-22-2) (weekday ?d 7)))
+
+(define-rule-module :pr-cp-art-387
+    (:authority ("Código Político de 1902 art. 387 (1 L.P.R.A. § 71) as amended by Ley 111-2014 — Siempre que cualquiera de dichos días ocurriere en domingo, será día de fiesta el lunes siguiente (the Sunday is a día de fiesta too); no Saturday rule")
+     :uri ("https://www.lexjuris.com/lexlex/Leyes2014/lexl2014111.htm")
+     :needs ((weekday 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :pr-cp-art-387))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :pr-cp-art-387) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
 (define-rule-module :arbeidsregeling-2000-art-23-2
     (:authority ("Landsverordening Arbeidsregeling 2000 (P.B. 2000, no. 67) art. 23(2), continued as Arbeidswet 2000 BES art. 23(2) (from 10 Oct 2010) and in Sint Maarten (art. 23(3a), AB 2012, no. 19, for 1 July) — De Dag van de Arbeid wordt jaarlijks gevierd op 1 mei, tenzij die dag op een zondag valt of op die dag de verjaardag van de Koning(in) officieel wordt gevierd, in welke gevallen de Dag van de Arbeid op de eerst volgende werkdag wordt gevierd; a Saturday stays")
      :uri ("https://lokaleregelgeving.overheid.nl/CVDR10375"

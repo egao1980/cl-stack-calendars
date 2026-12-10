@@ -266,3 +266,107 @@
   (ok (sr-provisional-year-p 2026) "religious days are estimates")
   (ok (eq :provisional (sr-confidence 2015)))
   (ok (%corpus-answers-p "SR" 2006 11 25) "before 2007 the corpus answers"))
+
+;;; --- Brunei ------------------------------------------------------------------------
+
+(define-caribbean-gold-tests "BN" brunei-holidays-calendar)
+
+(deftest bn-circular-spot-dates
+  (%spot "BN" '((2018 6 18 t "Hari Raya Friday 15 June -> Monday 18 (queue)")
+                (2018 6 19 t "Hari Raya Sunday 17 June -> Tuesday 19")
+                (2018 6 15 nil "Friday: replaced")
+                (2006 7 15 t "Saturday holiday stays")
+                (2010 9 13 t "Hari Raya: Saturday occupied, Sunday rest -> Monday")))
+  (ok (equal '(5 7) (calendar-weekend-days (find-calendar "BN"))) "Friday and Sunday")
+  (ok (eq :primary (bn-confidence 2023)))
+  (ok (%corpus-answers-p "BN" 2015 2 23) "years with no circular stay on the corpus")
+  (ok (%corpus-answers-p "BN" 2021 2 23)))
+
+;;; --- Fiji --------------------------------------------------------------------------
+
+(define-caribbean-gold-tests "FJ" fiji-holidays-calendar)
+
+(deftest fj-gazette-spot-dates
+  (%spot "FJ" '((2026 10 12 t "GN 95/2026: Fiji Day (Observed)")
+                (2026 10 10 nil "GN 95/2026 rescinds GN 70/2025 (Fiji Day on Saturday)")
+                (2023 5 15 t "Day off for Girmit Day")
+                (2016 6 24 t "National Sports Day")))
+  (ok (%corpus-answers-p "FJ" 2020 9 7) "2018-2022 stay on the corpus")
+  (ok (%corpus-answers-p "FJ" 2015 9 7) "before 2016 the corpus answers")
+  (ok (%corpus-answers-p "FJ" 2028 10 10) "after 2027 the corpus answers")
+  (ok (date-covered-p (calendar-coverage (find-calendar "FJ")) (make-date 2024 1 1)))
+  (ng (date-covered-p (calendar-coverage (find-calendar "FJ")) (make-date 2020 1 1)))
+  (ok (equal '(2016 . 2027) (coverage-span (calendar-coverage (find-calendar "FJ"))))))
+
+(deftest fj-holidays-between-crosses-the-gaps
+  "HOLIDAYS-BETWEEN on COUNTRY-CALENDAR joins starter and corpus pieces."
+  (let* ((cc (country-calendar "FJ"))
+         (all (holidays-between cc (make-date 2017 12 1) (make-date 2023 1 31)))
+         (dates (mapcar (lambda (o) (date-rd (holiday-observance-date o))) all)))
+    (ok (member (date-rd (make-date 2017 12 25)) dates) "2017 from the list")
+    (ok (member (date-rd (make-date 2023 1 2)) dates) "2023 from the list")
+    (ok (every (lambda (o) (holiday-p cc (holiday-observance-date o))) all)
+        "each day agrees with HOLIDAY-P")))
+
+;;; --- Curaçao -----------------------------------------------------------------------
+
+(define-caribbean-gold-tests "CW" curacao-holidays-calendar)
+
+(deftest cw-statute-spot-dates
+  (%spot "CW" '((2009 12 15 t "Koninkrijksdag, art. 23(1)(j) (P.B. 2008, no. 50)")
+                (2011 12 15 nil "left out of the Government list (followed from 2010-10-10)")
+                (2011 10 10 t "Dia di Pais Kòrsou (Government list)")
+                (2009 10 10 nil "not before country status")
+                (2025 4 26 t "King's Day on Sunday -> Saturday before")
+                (2016 5 2 t "art. 23(2): Labour Day Sunday -> Monday")
+                (2023 5 28 t "Whit Sunday, art. 23(1)(f)")))
+  (ok (eq :secondary (cw-confidence 2023)))
+  (ok (eq :primary (cw-confidence 2009)))
+  (ok (%corpus-answers-p "CW" 2007 10 10) "before 2008 the corpus answers"))
+
+;;; --- Aruba -------------------------------------------------------------------------
+
+(define-caribbean-gold-tests "AW" aruba-holidays-calendar)
+
+(deftest aw-statute-spot-dates
+  (%spot "AW" '((2022 5 2 t "art. 22(2): Labour Day Sunday -> Monday")
+                (2022 5 1 nil "the Sunday is not kept")
+                (2025 4 26 t "King's Day Sunday -> Saturday (DAO)")
+                (2017 3 18 t "Flag Day on a Saturday, no substitute")
+                (2017 3 17 nil "no Friday substitute")
+                (2023 4 9 nil "no Easter Sunday in Aruba")))
+  (ok (eq :secondary (aw-confidence 2013)))
+  (ok (%corpus-answers-p "AW" 2012 1 25) "before 2013 the corpus answers"))
+
+;;; --- Puerto Rico -------------------------------------------------------------------
+
+(define-caribbean-gold-tests "PR" puerto-rico-holidays-calendar)
+
+(deftest pr-statute-spot-dates
+  ;; Ley 111-2014 text (LexJuris); no list.
+  (%spot "PR" '((2017 1 1 t "art. 387: Sundays are días de fiesta")
+                (2017 1 2 t "art. 387: Sunday -> the next Monday")
+                (2022 12 26 t "Christmas Sunday -> Monday")
+                (2021 12 25 t "Christmas on a Saturday stays")
+                (2021 12 24 nil "no Saturday rule; Christmas Eve is a half day")
+                (2015 10 12 t "Día de la Raza, second Monday of October")
+                (2015 7 27 nil "Barbosa repealed by Ley 111-2014")
+                (2024 3 29 t "Viernes Santo")))
+  (ok (eq :secondary (pr-confidence 2020)))
+  (ok (%corpus-answers-p "PR" 2014 7 27) "before 2015 the corpus answers"))
+
+;;; --- Bahrain -----------------------------------------------------------------------
+
+(define-caribbean-gold-tests "BH" bahrain-holidays-calendar)
+
+(deftest bh-circular-spot-dates
+  (%spot "BH" '((2022 1 2 t "New Year on Saturday compensated on Sunday 2 January")
+                (2022 8 8 t "Ashura 2022 (circular)")
+                (2022 8 9 t "Ashura 2022 (circular)")
+                (2025 7 7 t "Ashura Saturday compensated on Monday 7 July")
+                (2026 5 26 t "Arafah Day 2026")
+                (2026 5 31 t "Eid al-Adha on Friday compensated on Sunday 31 May")
+                (2026 6 16 t "Hijri New Year 1448")))
+  (ok (equal '(5 6) (calendar-weekend-days (find-calendar "BH"))) "Friday and Saturday")
+  (ok (eq :secondary (bh-confidence 2024)))
+  (ok (%corpus-answers-p "BH" 2021 12 16) "before 2022 the corpus answers"))

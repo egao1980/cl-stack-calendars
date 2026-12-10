@@ -14,10 +14,10 @@
           collect code))
 
 (deftest corpus-only-codes-are-labelled
-  "The 48 codes registered from the corpus are labelled, none as normative."
+  "The 42 codes registered from the corpus are labelled, none as normative."
   (let ((codes (%corpus-only-codes)))
-    (ok (= 48 (length codes)) (format nil "~d corpus-only codes" (length codes)))
-    (dolist (code '("BH" "BN" "CW" "DJ" "BA" "AW" "PR" "FJ" "AD" "VI"))
+    (ok (= 42 (length codes)) (format nil "~d corpus-only codes" (length codes)))
+    (dolist (code '("BI" "BW" "CF" "DJ" "BA" "ER" "GA" "GM" "AD" "VI"))
       (ok (member code codes :test #'string=) (format nil "~a corpus-only" code)))))
 
 (deftest corpus-derived-codes-match-the-docs
@@ -56,7 +56,7 @@ almost no day the corpus lacks."
   (ok (eq :normative (calendar-provenance (find-calendar "GB"))))
   (ok (eq :corpus (calendar-provenance (country-calendar "FR"))))
   (ok (eq :normative (calendar-provenance (country-calendar "DE"))) "DE defers to its starter (#24)")
-  (ok (eq :corpus (calendar-provenance (find-calendar "BH"))))
+  (ok (eq :corpus (calendar-provenance (find-calendar "DJ"))) "BH became normative in 0.65.0 (#166)")
   (ok (eq :corpus-derived (calendar-provenance (make-corpus-inferred-calendar "AD")))))
 
 (deftest corpus-derived-rules-say-so

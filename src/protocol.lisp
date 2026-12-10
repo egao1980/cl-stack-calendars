@@ -123,19 +123,36 @@ kind must implement this."))
   (:documentation "The years CALENDAR has holiday data for: NIL when it is not
 bounded (rule calendars built from statute), (FROM-YEAR . TO-YEAR) for a
 data-derived calendar, (FROM-YEAR . NIL) for one modeled from FROM-YEAR on
-(the NYSE from 1953), or :NONE for an empty stub. A strict calendar signals
-CALENDAR-OUT-OF-RANGE from HOLIDAY-P outside its coverage."))
+(the NYSE from 1953), a list of such ranges for a calendar with gaps (FJ:
+((2016 . 2017) (2023 . 2027))), or :NONE for an empty stub. A strict
+calendar signals CALENDAR-OUT-OF-RANGE from HOLIDAY-P outside its coverage."))
 
 (defmethod calendar-coverage ((calendar holiday-calendar))
   nil)
+
+(defun coverage-ranges (coverage)
+  "COVERAGE (see CALENDAR-COVERAGE) as a list of (FROM . TO) ranges: NIL for
+an unbounded or :NONE coverage."
+  (cond ((or (null coverage) (eq coverage :none)) nil)
+        ((consp (car coverage)) coverage)
+        (t (list coverage))))
+
+(defun coverage-span (coverage)
+  "The single (FROM . TO) range around every range of COVERAGE; COVERAGE
+itself when it is NIL, :NONE or one range."
+  (if (and (consp coverage) (consp (car coverage)))
+      (cons (reduce #'min coverage :key #'car)
+            (and (every #'cdr coverage) (reduce #'max coverage :key #'cdr)))
+      coverage))
 
 (defun date-covered-p (coverage date)
   "True when DATE lies inside COVERAGE (see CALENDAR-COVERAGE). A NIL TO-YEAR
 is open-ended: (1953) covers 1953 onward."
   (cond ((null coverage) t)
         ((eq coverage :none) nil)
-        (t (and (<= (car coverage) (date-year date))
-                (or (null (cdr coverage)) (<= (date-year date) (cdr coverage)))))))
+        (t (let ((y (date-year date)))
+             (some (lambda (r) (and (<= (car r) y) (or (null (cdr r)) (<= y (cdr r)))))
+                   (coverage-ranges coverage))))))
 
 (defun call-with-coverage (calendar date strict thunk)
   "Call THUNK (HOLIDAY-P's body) when DATE is covered or STRICT is NIL.

@@ -461,6 +461,8 @@
    #:country-calendar-stub-p
    #:calendar-strict-p
    #:date-covered-p
+   #:coverage-ranges
+   #:coverage-span
    #:invalid-convention
    #:invalid-convention-convention
    #:no-business-day
@@ -559,6 +561,13 @@
    #:nf-sovereigns-birthday
    #:american-samoa-holidays-calendar #:as-confidence #:as-provisional-year-p
    #:suriname-holidays-calendar #:sr-confidence #:sr-provisional-year-p
+   #:brunei-holidays-calendar #:bn-confidence #:bn-provisional-year-p
+   #:fiji-holidays-calendar #:fj-confidence #:fj-provisional-year-p
+   #:curacao-holidays-calendar #:cw-confidence #:cw-provisional-year-p
+   #:aruba-holidays-calendar #:aw-confidence #:aw-provisional-year-p
+   #:puerto-rico-holidays-calendar #:pr-confidence #:pr-provisional-year-p
+   #:bahrain-holidays-calendar #:bh-confidence #:bh-provisional-year-p
+   #:bh-islamic-estimate
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p
