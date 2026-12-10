@@ -6,6 +6,9 @@
 ;;;; nominals of YEAR-1, YEAR and YEAR+1 that fall inside it are asserted, so
 ;;;; a substitute or in-lieu day that crosses New Year (#27 item 3) sees the
 ;;;; other year's holidays. Only holidays inside YEAR are read back.
+;;;;
+;;;; Lisp only builds facts here: dates, names, eras and data rows. Which
+;;;; day wins is decided by the rule modules (RULES.LISP).
 
 (define-condition unsupported-observance (cal:calendar-error)
   ((policy :initarg :policy :reader unsupported-observance-policy)
@@ -13,7 +16,8 @@
   (:documentation "The shadow engine has no rule module for a rule's OBSERVED
 policy, its :BRIDGE, or the calendar's :OBSERVANCE-PASS (RULE is NIL then).
 Restarts: SKIP-RULE drops the rule from this year's facts; CONTINUE observes
-the nominal date only (or, for a pass or bridge, leaves it out).")
+the nominal date only (or, for a pass or bridge, leaves it out). Since phase
+2 no registered calendar signals it.")
   (:report (lambda (c s)
              (format s "logic shadow engine: no rule module for ~s~@[ (rule ~s)~]"
                      (unsupported-observance-policy c)
@@ -22,23 +26,66 @@ the nominal date only (or, for a pass or bridge, leaves it out).")
 
 (defmacro with-unsupported-as-nominal (&body body)
   "Run BODY, answering every UNSUPPORTED-OBSERVANCE with CONTINUE: such rules
-observe their nominal date only, and passes and bridges are left out. The
-all-calendar sweep uses it to count what phase 2 still has to port."
+observe their nominal date only, and passes and bridges are left out."
   `(handler-bind ((unsupported-observance
                     (lambda (c) (declare (ignore c)) (continue))))
      ,@body))
+
+;;; --- which modules a calendar loads (data) ---------------------------------
 
 (defparameter *policy-modules*
   '((:none :nominal-observance)
     (:us-federal-in-lieu :us-federal-in-lieu)
     (:uk-proclamation-substitute :substitute-queue :uk-proclamation-substitute)
-    (:ru-tk-112-transfer :substitute-queue :ru-tk-112-transfer))
-  "Statute keyword → rule modules that implement it. Data, read once per
-year: which modules a calendar loads is a lookup, not a decision chain.")
+    (:ru-tk-112-transfer :substitute-queue :ru-tk-112-transfer)
+    (:au-substitute-day :substitute-queue :au-substitute-day)
+    (:kz-holidays-law-art-5 :substitute-queue :kz-holidays-law-art-5)
+    (:bg-kt-154-2 :substitute-queue :bg-kt-154-2)
+    (:lv-holidays-law-art-1 :substitute-queue :lv-holidays-law-art-1)
+    (:substitute-next :substitute-queue :substitute-next)
+    (:sn-loi-74-52-art-2 :substitute-queue :sn-loi-74-52-art-2)
+    (:zw-cap-10-21-s-2-1 :substitute-queue :zw-cap-10-21-s-2-1)
+    (:zm-cap-272-s-2-2 :substitute-queue :zm-cap-272-s-2-2)
+    (:sg-holidays-act-s-4-2 :substitute-queue :sg-holidays-act-s-4-2)
+    (:sunday-next :substitute-queue :sunday-next)
+    (:za-public-holidays-act-s-2-1 :za-public-holidays-act-s-2-1)
+    (:sunday-monday :sunday-monday)
+    (:ke-cap-110-s-4 :substitute-queue :ke-cap-110-s-4)
+    (:sunday-to-monday :substitute-queue :sunday-to-monday)
+    (:mw-cap-18-05-s-4 :substitute-queue :mw-cap-18-05-s-4)
+    (:next-weekday :substitute-queue :next-weekday)
+    (:monday :substitute-queue :next-weekday)
+    (:previous-weekday :backward-substitute :previous-weekday)
+    (:nearest-weekday :substitute-queue :backward-substitute :nearest-weekday)
+    (:nyse-rule-7-2 :substitute-queue :backward-substitute :nyse-rule-7-2))
+  "Statute keyword or mechanical atom → rule modules that implement it. Data:
+which modules a calendar loads is a lookup, not a decision chain.")
 
-(defconstant +counter-limit+ 64
-  "SUCC facts 0..64: more pending substitutes than this in one window would
-leave the queue stuck (no calendar comes close: the worst is about 10).")
+(defparameter *pass-modules*
+  '((cal::hk-cap149-pass :pass-queue :hk-cap149)
+    (cal::kr-daeche-gonghyuil-pass :pass-queue :kr-daeche-gonghyuil)
+    (cal::my-cuti-ganti-pass :pass-queue :my-cuti-ganti)
+    (cal::th-government-substitute-pass :pass-queue :th-substitute :th-government-units)
+    (cal::th-bank-substitute-pass :pass-queue :th-substitute :th-bank-units)
+    (cal::tw-bujia-pass :pass-queue :tw-bujia)
+    (cal::vn-nghi-bu-pass :pass-queue :vn-nghi-bu))
+  "The calendar's :OBSERVANCE-PASS → rule modules that replace it.")
+
+(defparameter *statute-eras*
+  '((:kr-daeche-gonghyuil
+     (:kr-2013 (2013 11 5) "대통령령 제24828호")
+     (:kr-2021 (2021 8 4) "대통령령 제31930호")
+     (:kr-2023 (2023 5 4) "대통령령 제33448호")
+     (:kr-2026 (2026 5 1) "대통령령 제36290호"))
+    (:tw-bujia
+     (:tw-spring-from (2003 1 1) "公務人員週休二日實施辦法 第3條 (2002-08-30 修正)")
+     (:tw-children-from (2013 1 1) "紀念日及節日實施辦法 第5條")
+     (:tw-weekend-from (2015 1 1) "紀念日及節日實施辦法 第5條之1"))
+    (:vn-nghi-bu
+     (:vn-two-day-rest (1999 10 2) "QĐ 188/1999/QĐ-TTg")))
+  "Module → (ERA-KEY (Y M D) ACT): the day each cited version starts. The TH
+eras come from CL-STACK-CALENDARS::*TH-SUBSTITUTE-ERAS*, which carries the
+resolutions' issued and published dates.")
 
 (defun year-window (year)
   "Inclusive RD bounds of YEAR's fact window."
@@ -46,9 +93,10 @@ leave the queue stuck (no calendar comes close: the worst is about 10).")
           (dt:date-rd (dt:make-date (1+ year) 1 31))))
 
 (defun %bound-rd (bound default)
-  "A :FROM-style bound (NIL, year integer or DATE) as an RD integer."
+  "A :FROM-style bound (NIL, year integer, DATE or (Y M D)) as an RD integer."
   (cond ((null bound) default)
         ((integerp bound) (dt:date-rd (dt:make-date bound 1 1)))
+        ((consp bound) (dt:date-rd (apply #'dt:make-date bound)))
         (t (dt:date-rd bound))))
 
 (defun %rule-policy (calendar rule nominal)
@@ -58,100 +106,268 @@ leave the queue stuck (no calendar comes close: the worst is about 10).")
          (or (cal::rule-observed rule) :none))
         (t :none)))
 
-(defun %checked-policy (rule policy)
+(defun %checked-policy (policy rule)
   "POLICY when a module implements it, else what the UNSUPPORTED-OBSERVANCE
 restarts choose: :NONE (CONTINUE), or a non-local exit (SKIP-RULE)."
+  (if (assoc policy *policy-modules*)
+      policy
+      (restart-case (error 'unsupported-observance :policy policy :rule rule)
+        (continue () :report "Observe the nominal date only." :none))))
+
+(defun %checked-bridge (rule)
+  "T when RULE has a bridge the shadow implements (:ADJACENT), NIL when it has
+none or the CONTINUE restart leaves an unknown one out."
   (let ((bridge (cal::rule-bridge rule)))
-    (when bridge
-      (restart-case (error 'unsupported-observance :policy (list :bridge bridge) :rule rule)
-        (continue () :report "Leave the bridge out." nil)))
-    (if (assoc policy *policy-modules*)
-        policy
-        (restart-case (error 'unsupported-observance :policy policy :rule rule)
-          (continue () :report "Observe the nominal date only." :none)))))
+    (cond ((null bridge) nil)
+          ((eq bridge :adjacent) t)
+          (t (restart-case (error 'unsupported-observance :policy (list :bridge bridge) :rule rule)
+               (continue () :report "Leave the bridge out." nil))))))
+
+;;; --- nominal dates, cached per calendar and year ---------------------------
+
+(defun %year-nominals (calendar year)
+  "((RULE . DATE) …): every valid nominal date of every rule of CALENDAR in
+YEAR, computed once per calendar (the calendar's engine cache, dropped with it)."
+  (let ((table (cal::%cached (calendar :logic-nominals) (make-hash-table :test 'eql))))
+    (or (gethash year table)
+        (setf (gethash year table)
+              (loop for rule in (cal:calendar-rules calendar)
+                    append (loop for nominal in (cal::rule-nominal-dates rule year)
+                                 when (cal::rule-valid-at-p rule nominal)
+                                   collect (cons rule nominal)))))))
 
 (defun %nominal-facts (calendar lo hi)
-  (let ((facts '()))
-    (dolist (rule (cal:calendar-rules calendar) facts)
-      (restart-case
-          (loop with year0 = (dt:date-year (dt:date-from-rd lo))
-                for y from year0 to (+ year0 2)
-                do (dolist (nominal (cal::rule-nominal-dates rule y))
-                     (when (and (<= lo (dt:date-rd nominal) hi)
-                                (cal::rule-valid-at-p rule nominal))
-                       (push (list 'nominal (dt:date-rd nominal)
-                                   (or (cal:holiday-rule-name rule) "")
-                                   (%checked-policy rule (%rule-policy calendar rule nominal)))
-                             facts))))
-        (skip-rule ()
-          :report "Leave this rule out of the logic facts."
-          nil)))))
+  "NOMINAL and BRIDGED facts for the rules' dates in [LO, HI]."
+  (let ((facts '()) (skipped '()))
+    (loop with year0 = (dt:date-year (dt:date-from-rd lo))
+          for y from year0 to (+ year0 2)
+          do (loop for (rule . nominal) in (%year-nominals calendar y)
+                   for rd = (dt:date-rd nominal)
+                   when (and (<= lo rd hi) (not (member rule skipped :test #'eq)))
+                     do (restart-case
+                            (let ((name (or (cal:holiday-rule-name rule) "")))
+                              (push (list 'nominal rd name
+                                          (%checked-policy (%rule-policy calendar rule nominal) rule))
+                                    facts)
+                              (when (%checked-bridge rule)
+                                (pushnew (list 'bridged name) facts :test #'equal)))
+                          (skip-rule ()
+                            :report "Leave this rule out of the logic facts."
+                            (push rule skipped)))))
+    facts))
+
+;;; --- calendar-independent day facts, shared across calendars ---------------
+
+(defvar *day-facts* (stack-atomic:make-atomic-reference :value '())
+  "Alist (YEAR . RELATION) → the fact list of RELATION over YEAR's window.
+The lists are never modified once published.")
+
+(defun %build-day-facts (year relation)
+  (multiple-value-bind (lo hi) (year-window year)
+    (loop for rd from lo to hi
+          for date = (dt:date-from-rd rd)
+          collect (ecase relation
+                    (day (list 'day rd))
+                    (weekday (list 'weekday rd (dt:date-day-of-week date)))
+                    (next-day (list 'next-day rd (1+ rd)))
+                    (ymd (list 'ymd rd (dt:date-year date) (dt:date-month date)
+                               (dt:date-day date)))))))
+
+(defun %day-facts (year relation)
+  (let ((key (cons year relation)))
+    (or (cdr (assoc key (stack-atomic:atomic-reference-value *day-facts*) :test #'equal))
+        (let ((facts (%build-day-facts year relation)))
+          (when (eq relation 'next-day) (setf facts (butlast facts)))
+          (stack-atomic:atomic-reference-update
+           *day-facts* (lambda (old) (acons key facts old)))
+          facts))))
+
+;;; --- module selection ------------------------------------------------------
+
+(defun %pass-modules (calendar)
+  "Modules of CALENDAR's whole-year pass; for one the shadow lacks, signal
+UNSUPPORTED-OBSERVANCE (CONTINUE leaves it out)."
+  (let ((pass (cal:calendar-observance-pass calendar)))
+    (when pass
+      (or (cdr (assoc pass *pass-modules*))
+          (restart-case (error 'unsupported-observance :policy (list :observance-pass pass))
+            (continue () :report "Leave the whole-year pass out." nil))))))
 
 (defun calendar-rule-modules (calendar facts)
   "Rule module names CALENDAR needs, given its year FACTS."
-  (let ((modules (list :core-precedence :nominal-observance :decree-transfers)))
+  (let ((modules (list :core-precedence :nominal-observance)))
     (dolist (f facts)
-      (when (eq (first f) 'nominal)
-        (dolist (m (cdr (assoc (fourth f) *policy-modules*)))
-          (pushnew m modules))))
+      (case (first f)
+        (nominal (dolist (m (cdr (assoc (fourth f) *policy-modules*)))
+                   (pushnew m modules)))
+        (bridged (pushnew :bridge-adjacent modules))))
     (when (cal::calendar-furikae-chain-p calendar)
       (pushnew :jp-shukujitsu modules)
       (pushnew :jp-furikae modules))
     (when (cal::calendar-sandwich-holidays-p calendar)
       (pushnew :jp-shukujitsu modules)
       (pushnew :jp-kokumin-no-kyujitsu modules))
+    (dolist (m (%pass-modules calendar))
+      (pushnew m modules))
     (nreverse modules)))
 
-(defun %check-observance-pass (calendar)
-  "Signal UNSUPPORTED-OBSERVANCE for CALENDAR's whole-year pass, if any: the
-shadow engine has no module for it yet (phase 2). CONTINUE leaves it out."
-  (let ((pass (cal:calendar-observance-pass calendar)))
-    (when pass
-      (restart-case (error 'unsupported-observance :policy (list :observance-pass pass))
-        (continue () :report "Leave the whole-year pass out." nil)))))
+(defun modules-needs (modules)
+  "Optional base relations (WEEKDAY, NEXT-DAY, YMD) MODULES read."
+  (let ((needs '()))
+    (dolist (m modules needs)
+      (dolist (r (rule-module-needs (find-rule-module m)))
+        (pushnew r needs)))))
+
+;;; --- facts a pass module needs: eras and day names --------------------------
+
+(defun %ymd-rd (spec)
+  (and spec (dt:date-rd (apply #'dt:make-date spec))))
+
+(defgeneric module-facts (module calendar lo hi nominals)
+  (:documentation "Extra base facts MODULE needs for CALENDAR's window [LO, HI],
+given the window's NOMINAL facts: eras and day names. Default: the module's
+*STATUTE-ERAS*.")
+  (:method (module calendar lo hi nominals)
+    (declare (ignore calendar lo hi nominals))
+    (loop for (key ymd) in (cdr (assoc module *statute-eras*))
+          collect (list 'era key (%ymd-rd ymd)))))
+
+(defun %name-labels (kind control nominals)
+  (let ((out '()))
+    (dolist (f nominals out)
+      (let ((n (third f)))
+        (unless (string= n "")
+          (pushnew (list 'label kind n (format nil control n)) out :test #'equal))))))
+
+(defmethod module-facts ((module (eql :hk-cap149)) calendar lo hi nominals)
+  (declare (ignore calendar lo hi))
+  (%name-labels :hk "The day following ~a" nominals))
+
+(defmethod module-facts ((module (eql :tw-bujia)) calendar lo hi nominals)
+  (append (call-next-method) (%name-labels :tw "補假 (~a)" nominals)))
+
+(defmethod module-facts ((module (eql :vn-nghi-bu)) calendar lo hi nominals)
+  (append (call-next-method) (%name-labels :vn "Nghỉ bù ~a" nominals)))
+
+(defmethod module-facts ((module (eql :th-substitute)) calendar lo hi nominals)
+  (declare (ignore lo hi))
+  ;; Eras of the วันหยุดชดเชย rule, with the resolutions' dates (#93).
+  (let ((facts '())
+        (bank (eq (cal:calendar-observance-pass calendar) 'cal::th-bank-substitute-pass))
+        (each nil) (one nil))
+    (dolist (era cal::*th-substitute-eras*)
+      (let ((from (%ymd-rd (getf era :from))))
+        (case (getf era :rule)
+          (:each (unless each (setf each from)))
+          (:one-per-weekend (unless one (setf one from))))
+        (push (list 'known :era from
+                    (or (%ymd-rd (getf era :issued)) :unknown)
+                    (or (%ymd-rd (getf era :published)) :unknown))
+              facts)))
+    (push (list 'era :th-each each) facts)
+    (push (list 'era :th-one one) facts)
+    ;; "Substitute for A and B": the names on each weekend, by date then name.
+    (let ((weekends (make-hash-table)))
+      (dolist (f nominals)
+        (destructuring-bind (rd name) (list (second f) (third f))
+          (let ((dow (dt:date-day-of-week (dt:date-from-rd rd))))
+            (when (and (>= dow 6) (string/= name "")
+                       (not (and bank (string= name cal::*th-mid-year-name*))))
+              (push (cons rd name) (gethash (+ rd (- 7 dow)) weekends))))))
+      (maphash (lambda (sunday hols)
+                 (let ((names (remove-duplicates
+                               (mapcar #'cdr (sort (copy-list hols)
+                                                   (lambda (a b)
+                                                     (or (< (car a) (car b))
+                                                         (and (= (car a) (car b))
+                                                              (string< (cdr a) (cdr b)))))))
+                               :test #'string= :from-end t)))
+                   (push (list 'label :th sunday (format nil "Substitute for ~{~a~^ and ~}" names))
+                         facts)))
+               weekends))
+    facts))
+
+;;; --- knowledge time of data rows (#93) ---------------------------------------
+
+(defgeneric calendar-row-provenance (calendar)
+  (:documentation "A function of (KIND RD) → (values ISSUED PUBLISHED), RDs of
+the act and its publication, for CALENDAR's data rows (KIND :TRANSFER-TO,
+:TRANSFER-FROM, :WORKING-OVERRIDE or :SUPPRESSED), or NIL when the loaded data
+keeps no such dates. Used for (KNOWN KIND RD ISSUED PUBLISHED) facts.")
+  (:method (calendar) (declare (ignore calendar)) nil))
+
+(defun %th-provenance (blocks)
+  "Provenance from data/th block rows (each row and block head has :ISSUED and
+:PUBLISHED, possibly NIL)."
+  (let ((table (make-hash-table :test 'equal)))
+    (loop for (nil . plist) in blocks
+          for head = (getf plist :block)
+          do (dolist (row (getf plist :rows))
+               (let ((kind (if (eq (getf row :kind) :suppressed) :suppressed :transfer-to))
+                     (rd (%ymd-rd (getf row :date))))
+                 (setf (gethash (cons kind rd) table)
+                       (cons (%ymd-rd (or (getf row :issued) (getf head :issued)))
+                             (%ymd-rd (or (getf row :published) (getf head :published))))))))
+    (lambda (kind rd)
+      (let ((e (gethash (cons kind rd) table)))
+        (values (car e) (cdr e))))))
+
+(defmethod calendar-row-provenance ((calendar cal::thailand-holidays-calendar))
+  (%th-provenance (cal::th-government-blocks)))
+
+(defmethod calendar-row-provenance ((calendar cal::thailand-bank-holidays-calendar))
+  (%th-provenance (cal::th-bank-blocks)))
+
+;;; --- the year's facts ---------------------------------------------------------
 
 (defun calendar-year-facts (calendar year)
-  "Base facts (a list of ground atoms) for CALENDAR's YEAR window."
-  (%check-observance-pass calendar)
+  "Base facts (a list of ground atoms) for CALENDAR's YEAR window, and as a
+second value the rule module names they need."
   (multiple-value-bind (lo hi) (year-window year)
-    (let ((facts (%nominal-facts calendar lo hi))
-          (label (cal:calendar-substitute-name calendar)))
-      (flet ((in-window-p (date) (and date (<= lo (dt:date-rd date) hi))))
+    (let* ((all (%nominal-facts calendar lo hi))
+           (nominals (remove 'nominal all :key #'first :test-not #'eq))
+           (modules (calendar-rule-modules calendar all))
+           (needs (modules-needs modules))
+           (facts (copy-list all))
+           (label (cal:calendar-substitute-name calendar))
+           (provenance (calendar-row-provenance calendar)))
+      (flet ((in-window-p (date) (and date (<= lo (dt:date-rd date) hi)))
+             (row (kind rd fact)
+               (push fact facts)
+               (when provenance
+                 (multiple-value-bind (issued published) (funcall provenance kind rd)
+                   (when (or issued published)
+                     (push (list 'known kind rd (or issued :unknown) (or published :unknown))
+                           facts))))))
         ;; Substitute labels, one per nominal name.
-        (let ((names (remove-duplicates
-                      (loop for f in facts when (eq (first f) 'nominal) collect (third f))
-                      :test #'string=)))
+        (let ((names (remove-duplicates (mapcar #'third nominals) :test #'string=)))
           (dolist (n names)
             (push (list 'sub-label n (if (and label (string/= n "")) (format nil label n) n))
                   facts)))
+        ;; The weekend in force on each day (#31 eras).
         (loop for rd from lo to hi
               for date = (dt:date-from-rd rd)
-              for dow = (dt:date-day-of-week date)
-              do (push (list 'day rd) facts)
-                 (push (list 'weekday rd dow) facts)
-                 (push (list 'ymd rd (dt:date-year date) (dt:date-month date) (dt:date-day date))
-                       facts)
-                 ;; The weekend in force on that day (#31 eras).
-                 (when (member dow (cal:weekend-days-on calendar date))
-                   (push (list 'weekend-dow rd) facts))
-                 (when (< rd hi) (push (list 'next-day rd (1+ rd)) facts)))
+              do (when (member (dt:date-day-of-week date) (cal:weekend-days-on calendar date))
+                   (push (list 'weekend-dow rd) facts)))
         (push (list 'window-start lo) facts)
         (dolist (wd (cal:calendar-working-days calendar))
           (let ((d (cal:calendar-working-day-date wd)))
-            (when (in-window-p d) (push (list 'working-override (dt:date-rd d)) facts))))
+            (when (in-window-p d)
+              (row :working-override (dt:date-rd d) (list 'working-override (dt:date-rd d))))))
         (dolist (d (cal:calendar-suppressed-dates calendar))
-          (when (in-window-p d) (push (list 'suppressed (dt:date-rd d)) facts)))
+          (when (in-window-p d)
+            (row :suppressed (dt:date-rd d) (list 'suppressed (dt:date-rd d)))))
         (dolist (tr (cal:calendar-transfers calendar))
           (let ((to (cal:calendar-transfer-to tr))
                 (from (cal:calendar-transfer-from tr)))
             (when (in-window-p to)
-              (push (list 'transfer-to (dt:date-rd to)
-                          (or (cal:calendar-transfer-name tr) "перенос выходного"))
-                    facts))
+              (row :transfer-to (dt:date-rd to)
+                   (list 'transfer-to (dt:date-rd to)
+                         (or (cal:calendar-transfer-name tr) "перенос выходного"))))
             (when (in-window-p from)
-              (push (list 'transfer-from (dt:date-rd from)) facts))))
-        ;; Eras. A missing bound means "always"; a DATE bound is honoured
-        ;; to the day.
+              (row :transfer-from (dt:date-rd from) (list 'transfer-from (dt:date-rd from))))))
+        ;; Calendar-level eras. A missing bound means "always"; a DATE bound
+        ;; is honoured to the day.
         (when (cal::calendar-sandwich-holidays-p calendar)
           (push (list 'era :sandwich-from (%bound-rd (cal::calendar-sandwich-from calendar) 0))
                 facts))
@@ -160,6 +376,9 @@ shadow engine has no module for it yet (phase 2). CONTINUE leaves it out."
           (push (list 'era :furikae-chain-from
                       (%bound-rd (cal::calendar-furikae-chain-from calendar) 0))
                 facts))
-        (loop for n from 0 below +counter-limit+
-              do (push (list 'succ n (1+ n)) facts))
-        facts))))
+        (dolist (m modules)
+          (setf facts (nconc (module-facts m calendar lo hi nominals) facts))))
+      ;; Calendar-independent day facts, shared (never modified).
+      (dolist (r (cons 'day needs))
+        (setf facts (append (%day-facts year r) facts)))
+      (values facts modules))))

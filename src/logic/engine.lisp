@@ -61,13 +61,12 @@ calendar slot drops its year models by itself."
   "A fresh YEAR-MODEL for CALENDAR (a RULE-CALENDAR) and YEAR. The program
 (several MB of indexed facts) is kept only with KEEP-PROGRAM, for EXPLAIN;
 the cache holds the two small tables."
-  (let* ((facts (calendar-year-facts calendar year))
-         (modules (calendar-rule-modules calendar facts))
-         (program (lp:make-program :rules (%rules-for modules) :facts facts))
-         (model (%read-model program year)))
-    (unless keep-program
-      (setf (year-model-program model) nil))
-    model))
+  (multiple-value-bind (facts modules) (calendar-year-facts calendar year)
+    (let* ((program (lp:make-program :rules (%rules-for modules) :facts facts))
+           (model (%read-model program year)))
+      (unless keep-program
+        (setf (year-model-program model) nil))
+      model)))
 
 (defun %year-models (calendar)
   "CALENDAR's ATOMIC-REFERENCE to YEAR → YEAR-MODEL, in its engine cache."
