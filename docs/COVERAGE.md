@@ -37,6 +37,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | BQ | normative | yes | — | — | — | — | — | secondary 2014; secondary 2025; secondary 2031; secondary 2036 | — |
 | BR | normative | — | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 8: Lei nº 662/1949 art. 1 (redação da Lei nº 10.607/2002, DOU 2002-12-20) |
 | BS | normative | yes | — | — | — | — | — | secondary 2013–2014 | — |
+| BT | normative | yes | nationwide | 2016–2026 | — | — | — | — | 5: Government holiday lists issued yearly by the Ministry of Home (and C… |
 | BW | normative | yes | nationwide | 2020–2020 | — | — | — | secondary 2007–2019; secondary 2021–2040 | 3: Public Holidays Act, Cap. 03:07 (Laws of Botswana), re-enacted with a… |
 | BY | normative | — | — | — | — | — | — | — | — |
 | BZ | normative | yes | nationwide | 2020–2027 | — | — | 2028 | provisional 2028–2040 | 11: Holidays Act, Chapter 289, Laws of Belize, Revised Edition 2011 (amen… |
@@ -140,6 +141,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | MS | normative | yes | nationwide | 2020–2026 | — | — | 2027 | provisional 2000–2012; provisional 2017; provisional 2027–2040 | 13: Public Holidays Act (Cap. 6.09), Act 19 of 1954, amended by S.R.O. 15… |
 | MT | normative | — | — | — | — | — | — | — | — |
 | MU | normative | yes | nationwide | 2015–2027 | — | — | — | — | 16: Public Holidays Act, Act 22 of 1968 (RL Mauritius, cap. P50) |
+| MV | normative | yes | nationwide | 2016–2026 | — | — | — | — | 12: Statute fixing public holidays (Employment Act, Law No. 2/2008, and/o… |
 | MW | normative | yes | nationwide | 2000–2040 | — | — | 2027 | estimated 2000–2012; secondary 2013; estimated 2014–2015; secondary 2016–2017; estimated 2018; secondary 2019–2020; estimated 2021–2022; secondary 2023–2024; estimated 2025; secondary 2026; provisional 2027–2040 | 11: Public Holidays Act, Chapter 18:05 (Act 11 of 1967), revised and cons… |
 | MX | normative | — | nationwide | 2000–2040 | — | — | — | — | 4: Ley Federal del Trabajo art. 74 (texto vigente, última reforma DOF 14… |
 | MY | normative | yes | nationwide | 2008–2040 | — | — | 2028 | — | 6: Holidays Act 1951 (Act 369), ss. 1(2), 2, 3, 8, 9 and First Schedule … |
@@ -250,6 +252,7 @@ For each gold year that has an official list (not provisional, not :estimated), 
 | MG | primary | 2013–2026 | -1 d: 2, 0 d: 6 | 75% |
 | MG | secondary | 2023–2023 | -1 d: 1 | 0% |
 | MU | primary | 2015–2027 | -1 d: 1, 0 d: 9, +1 d: 3 | 69% |
+| MV | primary | 2023–2026 | -1 d: 1, 0 d: 3 | 75% |
 | MW | primary | 2013–2026 | 0 d: 3, +1 d: 3, +2 d: 1, +3 d: 1 | 38% |
 | MY-KUL | primary | 2008–2027 | -1 d: 9, 0 d: 11 | 55% |
 | MY | primary | 2008–2027 | -1 d: 9, 0 d: 11 | 55% |

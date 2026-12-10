@@ -211,7 +211,8 @@ else the first active base with a holiday not in its :EXCEPT."
         (flet ((note (label diffs) (when diffs (push (list label (length diffs) (first diffs)) bad))))
           (dolist (code (country-calendar-codes))
             (let* ((c (country-calendar code))
-                   (cov (calendar-coverage c))
+                   ;; One span around a list of ranges (BT: gaps between lists).
+                   (cov (coverage-span (calendar-coverage c)))
                    (y0 (if (consp cov) (- (car cov) 2) 2018))
                    (y1 (if (and (consp cov) (cdr cov)) (+ (cdr cov) 2) 2022)))
               (if (typep c 'cl-stack-calendars::normative-country-calendar)

@@ -592,6 +592,8 @@
    #:solomon-islands-holidays-calendar #:sb-confidence #:sb-provisional-year-p
    #:nauru-holidays-calendar #:nr-confidence #:nr-provisional-year-p
    #:palau-holidays-calendar #:pw-confidence #:pw-provisional-year-p
+   #:maldives-holidays-calendar #:mv-confidence #:mv-provisional-year-p
+   #:bhutan-holidays-calendar #:bt-confidence #:bt-provisional-year-p
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p

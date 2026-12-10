@@ -197,3 +197,33 @@ ESTIMATE for a year with no circular found."
   ;; Every day is fixed or computed by OE 60/2000 (RA 4/1999 for 2000); the
   ;; official lists 2000 and 2017-2027 agree with the rules.
   :years ((2000 nil :primary)))
+
+;;; --- Maldives ----------------------------------------------------------------------
+
+(define-calendar maldives-holidays-calendar
+    (:register "MV" :constructor maldives-holidays-calendar :coverage (2016 . 2026))
+  ;; No holiday statute retrieved (mvlaw.gov.mv not readable). Every day is a
+  ;; row of data/mv/proclaimed.sexp, from the Maldives Monetary Authority's
+  ;; lists 2016-2026, which MMA says are in line with the public holidays.
+  ;; No substitute days: weekend holidays stay put, the President declares
+  ;; extra days (rows). Weekend Fri-Sat from *COUNTRY-WEEKEND-ERAS*. Left out:
+  ;; the bank-only closure on the last working day of the year.
+  )
+
+(define-proclaimed-days "MV" maldives-holidays-calendar "mv/proclaimed.sexp"
+  :years ((2016 2026 :primary)))
+;;; --- Bhutan ------------------------------------------------------------------------
+
+(define-calendar bhutan-holidays-calendar
+    (:register "BT" :constructor bhutan-holidays-calendar
+     :coverage ((2016 . 2017) (2025 . 2026)))
+  ;; No statute found: the Ministry of Home (and Cultural) Affairs issues a
+  ;; Government Holidays list each year, the lunar days (Losar, Zhabdrung
+  ;; Kuchoe, Buddhist days, Dassain) by date. Every day is a row of
+  ;; data/bt/proclaimed.sexp; only the years with a full list are covered. No
+  ;; weekend substitute in the lists. Thimphu-only days (Drubchoe, Tshechu)
+  ;; and the other Dzongkhags' tshechus are left out.
+  )
+
+(define-proclaimed-days "BT" bhutan-holidays-calendar "bt/proclaimed.sexp"
+  :years ((2016 2017 :primary) (2025 2026 :primary)))
