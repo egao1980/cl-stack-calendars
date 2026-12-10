@@ -225,7 +225,10 @@ and the shadow: (ISO OLD-HOLIDAY-NAME NEW-HOLIDAY-NAME OLD-BUSINESS NEW-BUSINESS
     (ok (h "TW" 2020 4 3) "TW 2020-04-03 兒童節")
     (ok (equal (nth-value 1 (h "TW" 2020 4 2)) "補假 (民族掃墓節)") "TW 2020-04-02 補假")
     ;; Act 369 s. 3: Sunday 31 Dec 2006 → 1 Jan is New Year's Day → 2 Jan 2007 (#159).
-    (ok (h "MY-KUL" 2007 1 2) "MY-KUL 2007-01-02 (adjudicated, engine wrong)"))
+    (ok (h "MY-KUL" 2007 1 2) "MY-KUL 2007-01-02 (adjudicated, engine wrong)")
+    ;; 祝日法 第3条第3項 (昭和60年法律第103号): a 振替休日 is no 国民の休日 before 2007.
+    (ok (equal (multiple-value-list (h "JP" 1992 5 4)) '(t "振替休日")) "JP 1992-05-04")
+    (ok (equal (multiple-value-list (h "JP" 2009 9 22)) '(t "国民の休日")) "JP 2009-09-22"))
   ;; NYSE Rule 7.2: Saturday 1 Jan 2022 leaves Friday 31 Dec 2021 open.
   (let ((nyse (cal::exchange-calendar-rules (cal:find-calendar "NYSE"))))
     (ok (not (logic-holiday-p nyse (dt:make-date 2021 12 31))) "NYSE 2021-12-31 open")
@@ -343,6 +346,23 @@ YEAR and YEAR+1, suppressed dates removed), built 3 times instead of 3 × 365."
                      unless (and (eq (not on) (not nn)) (eq ob nb))
                        collect (list (iso d) on nn ob nb))))
 
+(defun old-name (name)
+  "The engine's year-map value as HOLIDAY-P names it: NIL for T."
+  (if (eq name t) nil name))
+
+(defun fast-name-diffs (calendar y0 y1)
+  "Days in Y0..Y1 that both engines call a holiday under different names:
+(ISO OLD NEW), NEW as LOGIC-HOLIDAY-P names it."
+  (loop for y from y0 to y1
+        for old = (old-year-holidays calendar y)
+        append (loop for rd from (dt:date-rd (dt:make-date y 1 1)) to (dt:date-rd (dt:make-date y 12 31))
+                     for d = (dt:date-from-rd rd)
+                     for on = (gethash rd old)
+                     when on
+                       append (multiple-value-bind (nh nn) (logic-holiday-p calendar d)
+                                (when (and nh (not (equal (old-name on) nn)))
+                                  (list (list (iso d) (old-name on) nn)))))))
+
 (defun calendar-features (calendar y0 y1)
   "What CALENDAR uses over Y0..Y1, for the phase 2 inventory: statute
 OBSERVED keywords, :BRIDGE modes, the whole-year pass, 第3条 flags, decree
@@ -422,7 +442,8 @@ is recorded and answered with CONTINUE. Prints one line per entry with a
 difference or an unsupported feature, then a summary. Returns two values:
 ((LABEL ISO OLD NEW OLD-BUSINESS NEW-BUSINESS) …) for every differing day,
 and ((LABEL . POLICIES) …) for the entries that signalled."
-  (let ((multi 0) (multi-cals 0) (t-old 0.0) (t-new 0.0) (rows '()) (unsupported-rows '()))
+  (let ((multi 0) (multi-cals 0) (t-old 0.0) (t-new 0.0) (rows '()) (unsupported-rows '())
+        (name-rows '()))
     (dolist (entry entries)
       (destructuring-bind (label . cal-for) entry
         (let* ((unsupported '())
@@ -442,7 +463,9 @@ and ((LABEL . POLICIES) …) for the entries that signalled."
                                        (declare (ignore rd))
                                        (when (cdr names) (incf here)))
                                      (year-model-holidays (calendar-year-model c y)))
-                         append (fast-day-diffs c y y)))))
+                         append (fast-day-diffs c y y)
+                         do (dolist (n (fast-name-diffs c y y))
+                              (push (cons label n) name-rows))))))
           (when (plusp here) (incf multi-cals) (incf multi here))
           (when (or diffs unsupported)
             (format stream "~&;; ~a | ~d | ~s~%~{;;    ~s~%~}" label (length diffs) unsupported diffs))
@@ -453,7 +476,11 @@ year models ~,1f s (logic) vs ~,1f s (engine, 3 maps per year)~%"
             y0 y1 (length entries)
             (length (remove-duplicates (mapcar #'first rows) :test #'string=))
             (length rows) multi multi-cals t-new t-old)
-    (values (nreverse rows) (nreverse unsupported-rows))))
+    (let ((*print-right-margin* most-positive-fixnum))
+      (format stream "~&;; names: ~d days in ~d calendars~%~{;;    ~s~%~}"
+              (length name-rows) (length (remove-duplicates (mapcar #'first name-rows) :test #'string=))
+              (reverse name-rows)))
+    (values (nreverse rows) (nreverse unsupported-rows) (nreverse name-rows))))
 
 (defun composite-diffs (composite y0 y1)
   "Days in Y0..Y1 where the registered COMPOSITE and COMPOSITE-YEAR-MODEL
@@ -486,9 +513,12 @@ differ on holiday or business status: (ISO OLD-H NEW-H OLD-B NEW-B)."
 (defparameter *adjudicated-file*
   (asdf:system-relative-pathname "cl-stack-calendars" "tests/logic/adjudicated-differences.sexp"))
 
-(defun adjudicated-days ()
-  "(LABEL ISO) of every entry in tests/logic/adjudicated-differences.sexp."
-  (with-open-file (in *adjudicated-file* :external-format :utf-8)
+(defparameter *adjudicated-names-file*
+  (asdf:system-relative-pathname "cl-stack-calendars" "tests/logic/adjudicated-name-differences.sexp"))
+
+(defun adjudicated-days (&optional (file *adjudicated-file*))
+  "(LABEL ISO) of every entry in FILE (tests/logic/adjudicated-differences.sexp)."
+  (with-open-file (in file :external-format :utf-8)
     (let ((*read-eval* nil) (*package* (find-package '#:cl-stack-calendars/logic/tests)))
       (loop for e in (read in)
             collect (list (getf e :calendar) (getf e :date))))))
@@ -505,17 +535,62 @@ differ on holiday or business status: (ISO OLD-H NEW-H OLD-B NEW-B)."
   ;; difference fails), and no calendar may signal UNSUPPORTED-OBSERVANCE.
   ;; Opt-in: about 40 s.
   (if (uiop:getenv "CAL_LOGIC_SWEEP")
-      (multiple-value-bind (rows unsupported)
+      (multiple-value-bind (rows unsupported names)
           (progn (print-features (registered-rule-calendars) 1990 2050)
                  (sweep (registered-rule-calendars) 1990 2050))
-        (multiple-value-bind (per-year per-year-unsupported) (sweep (per-year-entries) 1990 2050)
+        (multiple-value-bind (per-year per-year-unsupported per-year-names)
+            (sweep (per-year-entries) 1990 2050)
           (let ((got (sweep-days (append rows per-year)))
                 (want (sweep-days (adjudicated-days))))
             (report "day differences = adjudicated list" got want))
+          (report "name differences = adjudicated list"
+                  (sweep-days (append names per-year-names))
+                  (sweep-days (adjudicated-days *adjudicated-names-file*)))
           (report "registered: unsupported-observance" unsupported '())
           (report "per-year: unsupported-observance" per-year-unsupported '())
           (report "composites" (remove 0 (sweep-composites 1990 2050) :key #'second) '())))
       (skip "set CAL_LOGIC_SWEEP=1 for the 1990-2050 sweep of every registered calendar")))
+
+;;; --- §8 window edge: widening the fact window changes no year model ----------
+
+(defun model-signature (model)
+  "YEAR-MODEL's holiday names and business days, sorted, for EQUAL."
+  (flet ((alist (table)
+           (sort (loop for k being the hash-keys of table using (hash-value v) collect (cons k v))
+                 #'< :key #'car)))
+    (list (alist (year-model-holidays model)) (alist (year-model-business model)))))
+
+(defun window-edge-failures (entries y0 y1 months)
+  "(LABEL YEAR) where CALENDAR's year model under a window of MONTHS months
+differs from the default one."
+  (with-unsupported-as-nominal
+    (loop for (label . cal-for) in entries
+          append (loop for y from y0 to y1
+                       for c = (funcall cal-for y)
+                       unless (equal (model-signature (build-year-model c y))
+                                     (let ((*window-months* months))
+                                       (model-signature (build-year-model c y))))
+                         collect (list label y)))))
+
+(defparameter *window-edge-codes*
+  '("USFED" "GBLO" "JP" "RU" "KR" "MY-KUL" "TH" "TW" "VN" "HK" "CN" "AU" "NYSE rules")
+  "Calendars whose substitutes, passes or decrees reach across New Year.")
+
+(deftest window-edge
+  ;; docs/LOGIC-MIGRATION.md §8: a substitute chain that starts before the
+  ;; window is not seen. Property: a window of 3 months on each side (6 with
+  ;; CAL_LOGIC_SWEEP=1, every registered calendar, 1990-2050) gives the same
+  ;; year model as the default 1 month.
+  (let ((entries (registered-rule-calendars)))
+    (report "window edge, 3 months, 2000-2030"
+            (window-edge-failures
+             (mapcar (lambda (code) (assoc code entries :test #'string=)) *window-edge-codes*)
+             2000 2030 3)
+            '())
+    (when (uiop:getenv "CAL_LOGIC_SWEEP")
+      (report "window edge, 6 months, every registered calendar, 1990-2050"
+              (window-edge-failures entries 1990 2050 6)
+              '()))))
 
 ;;; Phase 2 target: cold HOLIDAYS-BETWEEN 2000-2040 within 3x of the engine
 ;;; on KR, CN, JP, RU and TH. Printed, not asserted (timings vary by host).

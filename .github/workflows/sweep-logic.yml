@@ -1,0 +1,31 @@
+name: sweep-logic
+
+# Standing gate for the logic engine (#150 phase 3): the 1990-2050 sweep of
+# every registered calendar against tests/logic/adjudicated-differences.sexp
+# and adjudicated-name-differences.sexp, plus the window-edge property over
+# every calendar. Weekly, and on pull requests that touch the rules, the
+# starters, the data or the adjudicated lists. The normal test workflow stays
+# fast.
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/logic/**'
+      - 'src/rules.lisp'
+      - 'src/rule-calendar.lisp'
+      - 'src/starter-*.lisp'
+      - 'data/**'
+      - 'tests/logic/adjudicated-*.sexp'
+      - '.github/workflows/sweep-logic.yml'
+  workflow_dispatch:
+
+jobs:
+  sweep-logic:
+    uses: egao1980/cl-repository/.github/workflows/test-system.yml@main
+    with:
+      system: cl-stack-calendars/logic
+      os-json: '["ubuntu-latest"]'
+      env: CAL_LOGIC_SWEEP=1
