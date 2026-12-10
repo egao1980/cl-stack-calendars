@@ -205,11 +205,14 @@ redefine the other's function."
 
 (defun %suite-year (cal)
   "2024, or CAL's first covered year after it when 2024 is not covered (KM
-starts later; BT has a gap 2018-2024)."
+starts later; BT has a gap 2018-2024), or its last covered year when its
+coverage ends before 2024 (former states, #166)."
   (let* ((cov (calendar-coverage cal))
-         (from (if (consp (car cov)) (caar cov) (car cov))))
+         (from (if (consp (car cov)) (caar cov) (car cov)))
+         (to (and (consp cov) (cdr (coverage-span cov)))))
     (or (loop for y from 2024 to 2100
               when (date-covered-p cov (make-date y 6 12)) return y)
+        (and to (< to 2024) to)
         (if (and from (> from 2024)) from 2024))))
 
 (deftest all-registered-calendars-load
