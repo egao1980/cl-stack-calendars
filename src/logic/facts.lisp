@@ -104,6 +104,13 @@ observe their nominal date only, and passes and bridges are left out."
     (:iot-second-schedule-item-13 :iot-second-schedule-item-13)
     (:iot-second-schedule-items-14-15 :iot-second-schedule-items-14-15)
     (:arbeidsregeling-2000-art-23-2 :substitute-queue :arbeidsregeling-2000-art-23-2)
+    (:to-cap-8-11-s-2-proviso :to-cap-8-11-s-2-proviso)
+    (:to-cap-8-11-s-2-further-proviso :to-cap-8-11-s-2-further-proviso)
+    (:ck-pha-1999-s-3-2 :substitute-queue :ck-pha-1999-s-3-2)
+    (:nf-ea-s-9-weekend-monday :nf-ea-s-9-weekend-monday)
+    (:nf-ea-s-9-sunday-monday :nf-ea-s-9-sunday-monday)
+    (:nf-ea-s-9-b :nf-ea-s-9-b)
+    (:nf-ea-s-9-k-l :nf-ea-s-9-k-l)
     (:next-weekday :substitute-queue :next-weekday)
     (:monday :substitute-queue :next-weekday)
     (:previous-weekday :backward-substitute :previous-weekday)
@@ -468,6 +475,14 @@ second value the rule module names they need."
           (setf facts (nconc (module-facts m calendar lo hi nominals) facts))))
       ;; Days a rule may step from: within two days of a nominal date or a
       ;; decree day. NEXT-DAY and YMD are built for those only.
+      ;; MONDAY-NEAR: the Monday on or before and the Monday after each
+      ;; nominal date (TO Cap. 8.11 s. 2 moves days up to four days away).
+      (when (member 'monday-near needs)
+        (dolist (f nominals)
+          (let* ((rd (second f))
+                 (dow (dt:date-day-of-week (dt:date-from-rd rd))))
+            (pushnew (list 'monday-before rd (- rd (1- dow))) facts :test #'equal)
+            (pushnew (list 'monday-after rd (+ rd (- 8 dow))) facts :test #'equal))))
       (when (or (member 'next-day needs) (member 'ymd needs))
         (let ((near (make-hash-table)))
           (dolist (f facts)

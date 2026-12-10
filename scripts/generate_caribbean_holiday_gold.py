@@ -121,6 +121,10 @@ STATUTE_ADDED: dict[str, list[tuple[str, str, str]]] = {
         ("2019-01-01", "New Year's Day", "Arbeidsregeling 2000 art. 23(1)(a); the schedule page for 2019 leaves it out"),
         ("2023-01-01", "New Year's Day", "Arbeidsregeling 2000 art. 23(1)(a); the schedule page for 2023 leaves it out"),
     ],
+    "TO": [
+        ("2021-12-26", "Boxing Day (Sunday)", "Cap. 8.11 s. 2(a): the day immediately succeeding Christmas Day, not moved; the PMO list prints only the Monday Cabinet added"),
+        ("2026-06-26", "200th year of the arrival of Christianity", "Cabinet special day (s. 2(b)), after the November 2025 list (Matangi Tonga, secondary)"),
+    ],
     "AG": [
         ("2026-05-01", "Day following the general election", "Schedule item 9 (Act 8 of 2014); polling day 30 April 2026, after the March list"),
     ],
@@ -158,6 +162,10 @@ LIST_SKIPPED: dict[str, dict[int, str]] = {
         2020: "no circular found for Fete-Dieu",
     },
 }
+
+# TO: the 2018 and 2023 releases list only the days moved.
+LIST_SKIPPED["TO"] = {2018: "the release lists only the moved days (spot tests)",
+                      2023: "the release lists only the moved days (spot tests)"}
 
 # LI: the LLV calendars list state-staff days off, not the ArG Art. 18 days.
 for _y in (2024, 2025, 2027):

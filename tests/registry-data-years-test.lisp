@@ -102,7 +102,13 @@
     ("SX" sint-maarten-holidays-calendar)
     ("BQ" bonaire-sint-eustatius-saba-holidays-calendar)
     ("PY" paraguay-holidays-calendar)
-    ("GU" guam-holidays-calendar))
+    ("GU" guam-holidays-calendar)
+    ("PF" french-polynesia-holidays-calendar)
+    ("TO" tonga-holidays-calendar)
+    ("CK" cook-islands-holidays-calendar)
+    ("NF" norfolk-island-holidays-calendar)
+    ("AS" american-samoa-holidays-calendar)
+    ("SR" suriname-holidays-calendar))
   "Registered code → constructor that takes :YEAR. Every registered calendar
 whose constructor takes :YEAR is listed here or in *YEAR-DATA-EXCEPTIONS*.")
 

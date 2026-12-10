@@ -94,3 +94,46 @@ Sunday (the schedules 2014-2024: 2017, 2023)."
   ;; King's Day on a Sunday: the Saturday is the Netherlands' practice.
   :years ((2014 2014 :secondary) (2025 2025 :secondary) (2031 2031 :secondary)
           (2036 2036 :secondary) (2010 nil :primary)))
+
+;;; --- Suriname --------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +sr-bvd+
+    "Besluit Vrije Dagen 1971 (G.B. 1971 no. 78) art. 1 as amended (S.B. 2007 no. 98, S.B. 2012 no. 21, S.B. 2021 no. 27), https://www.sris.sr/wp-content/uploads/2021/03/S.B.-2021-no.-27-houdende-nadere-wijziging-van-het-Besluit-Vrije-Dagen-1971.pdf")
+  (defparameter +sr-2012+
+    "Besluit Vrije Dagen 1971 art. 1 as amended by S.B. 2012 no. 21 (in force 2012-02-21), https://www.sris.sr/wp-content/uploads/2021/10/SB-2012-no-21-besluit-vrije-dagen.pdf"))
+
+(define-calendar suriname-holidays-calendar
+    (:register "SR" :constructor suriname-holidays-calendar :coverage (2007))
+  ;; From 2007, the first full list read (S.B. 2007 no. 98). Days on a Sunday
+  ;; are lost (no substitute clause). The yearly dates of Holi, Divali, the
+  ;; Eids and Chinese New Year are set each year; the instrument was not
+  ;; found, so those days are estimates in every year.
+  (:fixed "Nieuwjaarsdag" 1 1 :authority #.+sr-bvd+)
+  (:computed "Chinees Nieuwjaar (estimated)" (lambda (y) (chinese-new-year-date y :location +beijing+))
+   :from (2021 2 23)
+   :authority "Besluit Vrije Dagen 1971 as amended by S.B. 2021 no. 27 (in force 2021-02-23); ESTIMATE (the library's lunisolar new year), the yearly date was not found")
+  (:fixed "Dag van Bevrijding en Vernieuwing" 2 25 :from (2012 2 21) :to (2021 2 22)
+   :authority "S.B. 2012 no. 21 art. I.C(j); removed by S.B. 2021 no. 27 (in force 2021-02-23)")
+  (:computed "Holi Phagwa (estimated)" #'gy-phagwah-estimate
+   :authority "Besluit Vrije Dagen 1971 art. 1 (Holi-dag); ESTIMATE (Phalguna Purnima, GY-PHAGWAH-ESTIMATE), the yearly date was not found")
+  (:easter "Goede Vrijdag" -2 :authority #.+sr-bvd+)
+  (:easter "Tweede Paasdag" 1 :authority #.+sr-bvd+)
+  (:fixed "Dag van de Arbeid" 5 1 :authority #.+sr-bvd+)
+  (:fixed "Keti Koti" 7 1 :authority "Besluit Vrije Dagen 1971 art. 1 (Dag der Vrijheden; Keti Koti Dey by Resolutie 1993 no. 5644, in the decree from S.B. 2007 no. 98)")
+  (:fixed "Dag der Inheemsen" 8 9 :from (2007 8 9)
+   :authority "S.B. 2007 no. 98 art. I (in force 2007-08-09), https://www.sris.sr/wp-content/uploads/2021/10/SB-2007-no-98-besluit-vrije-dagen.pdf")
+  (:fixed "Dag der Marrons" 10 10 :from (2012 2 21) :authority #.+sr-2012+)
+  (:computed "Divali (estimated)" #'my-deepavali-estimate :from (2012 2 21)
+   :authority "Besluit Vrije Dagen 1971 as amended by S.B. 2012 no. 21; ESTIMATE (MY-DEEPAVALI-ESTIMATE), the yearly date was not found")
+  (:computed "Ied-ul-Fitr (estimated)" #'eid-al-fitr
+   :authority "Besluit Vrije Dagen 1971 art. 1 (Id-ul-Fitr-dag); ESTIMATE (tabular 1 Shawwal), the yearly date was not found")
+  (:computed "Ied-ul-Adha (estimated)" #'eid-al-adha :from (2012 2 21)
+   :authority "Besluit Vrije Dagen 1971 as amended by S.B. 2012 no. 21; ESTIMATE (tabular 10 Dhu al-Hijjah), the yearly date was not found")
+  (:fixed "Onafhankelijkheidsdag" 11 25 :authority #.+sr-bvd+)
+  (:fixed "Eerste Kerstdag" 12 25 :authority #.+sr-bvd+)
+  (:fixed "Tweede Kerstdag" 12 26 :authority #.+sr-bvd+))
+
+(define-proclaimed-days "SR" suriname-holidays-calendar "sr/proclaimed.sexp"
+  ;; Holi, Divali, the Eids and Chinese New Year are estimates every year.
+  :years ((2007 nil :provisional)))

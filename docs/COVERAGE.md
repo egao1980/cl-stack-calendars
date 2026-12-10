@@ -17,6 +17,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | AL | normative | yes | nationwide | 2019–2027 | — | — | 2028 | provisional 2020; provisional 2026–2040 | 11: Ligji nr. 7651, datë 21.12.1992 "Për festat zyrtare e ditët përkujtim… |
 | AO | normative | — | — | — | — | — | — | — | — |
 | AR | normative | yes | nationwide | 2000–2040 | — | — | — | — | 16: Ley 21.329 (1976) art. 1, texto Ley 22.655 y Ley 24.445 |
+| AS | normative | yes | — | — | — | — | — | secondary 2025 | — |
 | AT | normative | — | — | — | — | — | — | — | — |
 | AU | normative | — | national | 2000–2040 | — | vacanza 2020–2026 | — | — | 4: Fair Work Act 2009 (Cth) s. 115 |
 | AX | normative | yes | — | — | — | — | — | — | — |
@@ -39,6 +40,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | CD | normative | — | — | — | — | — | — | — | — |
 | CH | normative | — | — | — | — | vacanza 2020–2026 | — | — | — |
 | CI | normative | — | — | — | — | — | — | — | — |
+| CK | normative | yes | — | — | — | — | — | secondary 2011–2012 | — |
 | CL | normative | yes | nationwide | 2000–2040 | — | — | — | — | 15: Ley 2.977 (1915) art. 1 |
 | CM | normative | — | — | — | — | — | — | — | — |
 | CN | normative | yes | nationwide | 2007–2040 | 2000–2006 (secondary sources) | — | 2028 | secondary 2000–2006; provisional 2028–2040 | 29: 全国年节及纪念日放假办法 (国务院1999年9月18日修订, 国务院令第270号) 第二条、第六条 |
@@ -125,6 +127,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | MY-KUL | normative | — | nationwide | 2008–2027 | — | — | — | — | 13: Holidays Act 1951 (Act 369), ss. 1(2), 2, 3, 8, 9 and First Schedule … |
 | MZ | normative | — | — | — | — | — | — | — | — |
 | NE | normative | — | — | — | — | — | — | — | — |
+| NF | normative | yes | — | — | — | — | — | — | — |
 | NG | normative | yes | federal | 2016–2040 | 2000–2015 (secondary sources) | — | 2027 | estimated 2000–2014; secondary 2015; provisional 2027–2040 | 93: Public Holidays Decree 1979 (Decree No. 3 of 1979) |
 | NI | normative | — | — | — | — | — | — | — | — |
 | NL | normative | yes | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 2: Algemene termijnenwet (wet van 5 juni 1964, Stb. 1964, 314), art. 3, … |
@@ -134,6 +137,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | OM | normative | — | nationwide | 2020–2040 | — | — | 2027 | estimated 2000–2019; provisional 2027–2040 | 56: المرسوم السلطاني رقم 56/91 بتحديد أيام العطلات الرسمية (Royal Decree … |
 | PA | normative | — | — | — | — | — | — | — | — |
 | PE | normative | yes | nationwide | 2000–2040 | — | — | — | — | 7: Decreto Legislativo 713 (El Peruano 1991-11-08) art. 6 |
+| PF | normative | yes | — | — | — | — | — | secondary 2011 | — |
 | PG | normative | — | — | — | — | — | — | — | — |
 | PH | normative | yes | nationwide | 2000–2040 | — | — | 2027 | — | 4: Executive Order No. 292 (Administrative Code of 1987), Book I, Chapte… |
 | PK | normative | yes | federal | 2022–2040 | 2004–2021 (secondary sources) | — | 2027 | estimated 2000–2003; secondary 2004–2021; provisional 2027–2040 | 45: Circular: Public and optional holidays for the year 2022 (2022) |
@@ -153,6 +157,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | SL | normative | — | — | — | — | — | — | — | — |
 | SN | normative | yes | nationwide | 2025–2040 | 2000–2024 (secondary sources) | — | 2027 | estimated 2000–2011; secondary 2012; estimated 2013–2014; secondary 2015; estimated 2016; secondary 2017–2022; secondary 2024; provisional 2027–2040 | 7: Loi n° 74-52 du 4 novembre 1974 relative à la fête nationale et aux f… |
 | SO | normative | — | — | — | — | — | — | — | — |
+| SR | normative | yes | — | — | — | — | 2007 | provisional 2007–2040 | — |
 | SS | normative | — | — | — | — | — | — | — | — |
 | SV | normative | — | — | — | — | — | — | — | — |
 | SX | normative | yes | nationwide | 2014–2024 | — | — | 2025 | provisional 2025–2040 | 15: Landsverordening Arbeidsregeling 2000, P.B. 2000, no. 67 (as amended … |
@@ -165,6 +170,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | TH-BANK | normative | — | Bank of Thailand, financial institutions | 2000–2040 | — | — | 2028 | provisional 2028–2040 | 35: J. C. Eade, 'Rules for interpolation in the Thai calendar: Suriyayatr… |
 | TJ | normative | — | — | — | — | — | — | — | — |
 | TN | normative | — | — | — | — | — | — | — | — |
+| TO | normative | yes | nationwide | 2021–2026 | — | — | — | secondary 2013–2017; secondary 2019; secondary 2022; secondary 2024–2040 | 6: Public Holidays Act (Cap. 8.11, 2020 Revised Edition; formerly Cap. 5… |
 | TR | normative | — | — | — | — | — | — | — | — |
 | TT | normative | yes | — | — | — | — | 2027 | provisional 2000–2007; provisional 2027–2040 | — |
 | TW | normative | yes | nationwide | 2000–2040 | — | — | 2028 | — | 6: 公務人員週休二日實施辦法 第3條、第11條 (A0030127; 2001-01-01 施行; 2002-08-30, 2014-09-2… |

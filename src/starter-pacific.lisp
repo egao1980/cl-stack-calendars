@@ -176,3 +176,169 @@ notices 2007-2027 give the third or fourth)."
   "Government of Guam holidays (\"GU\"): 1 GCA § 1000. YEAR is accepted for the registry and ignored: no yearly data."
   (declare (ignore year))
   (make-instance 'guam-holidays-calendar))
+
+;;; --- French Polynesia ----------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +pf-lp-3223-1+
+    "Code du travail de la Polynésie française art. Lp. 3223-1 (loi du pays n° 2011-15 du 4 mai 2011, in force 2011-08-01), https://lexpol.cloud.pf/document.php?document=534175"))
+
+(define-calendar french-polynesia-holidays-calendar
+    (:register "PF" :constructor french-polynesia-holidays-calendar :coverage (2011))
+  ;; The general regime of the labour code; no weekend rule. Bridge days by
+  ;; arrêté CM (Lp. 3223-2) were not collected. The list before the 2011 code
+  ;; was not read, so earlier years stay on the corpus.
+  (:fixed "Jour de l'An" 1 1 :authority #.+pf-lp-3223-1+)
+  (:fixed "Arrivée de l'Évangile" 3 5 :authority #.+pf-lp-3223-1+)
+  (:easter "Vendredi saint" -2 :authority #.+pf-lp-3223-1+)
+  (:easter "Lundi de Pâques" 1 :authority #.+pf-lp-3223-1+)
+  (:fixed "Fête du travail" 5 1 :authority "Code du travail PF art. Lp. 3223-1, Lp. 3223-4")
+  (:fixed "Fête de la Victoire 1945" 5 8 :authority #.+pf-lp-3223-1+)
+  (:easter "Ascension" 39 :authority #.+pf-lp-3223-1+)
+  (:easter "Lundi de Pentecôte" 50 :authority #.+pf-lp-3223-1+)
+  (:fixed "Fête de l'Autonomie interne" 6 29 :to (2025 6 19)
+   :authority "Code du travail PF art. Lp. 3223-1, item 8; repealed by loi du pays n° 2025-12 du 20 juin 2025 (JOPF 2025-144), https://lexpol.cloud.pf/LexpolAfficheTexte.php?texte=1021956")
+  (:fixed "Fête nationale" 7 14 :authority #.+pf-lp-3223-1+)
+  (:fixed "Assomption" 8 15 :authority #.+pf-lp-3223-1+)
+  (:fixed "Toussaint" 11 1 :authority #.+pf-lp-3223-1+)
+  (:fixed "Armistice" 11 11 :authority #.+pf-lp-3223-1+)
+  (:fixed "Matari'i - fête de l'Abondance" 11 20 :from (2025 6 20)
+   :authority "Code du travail PF art. Lp. 3223-1, item 13 inserted by loi du pays n° 2025-12 du 20 juin 2025 (JOPF 2025-144), https://lexpol.cloud.pf/LexpolAfficheTexte.php?texte=1021956")
+  (:fixed "Noël" 12 25 :authority #.+pf-lp-3223-1+))
+
+(define-proclaimed-days "PF" french-polynesia-holidays-calendar "pf/proclaimed.sexp"
+  ;; 2011: the first seven months fell under the pre-code text (not read).
+  :years ((2011 2011 :secondary) (2012 nil :primary)))
+
+;;; --- Tonga -----------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +to-s-2+
+    "Public Holidays Act (Cap. 8.11, 2020 Rev.) s. 2(a), http://web.archive.org/web/20240531232255/https://ago.gov.to/cms/images/LEGISLATION/PRINCIPAL/1919/1919-0008/PublicHolidaysAct_3.pdf")
+  (defparameter +to-s-2-moved+
+    "Public Holidays Act (Cap. 8.11) s. 2(a); s. 2 proviso (Act 10 of 2010): Tuesday or Wednesday -> the Monday before, Thursday to Sunday -> the next Monday"))
+
+(define-calendar tonga-holidays-calendar
+    (:register "TO" :constructor tonga-holidays-calendar :coverage (2013))
+  ;; From 2013: the royal birthdays before Tupou VI rest on secondary sources
+  ;; only. Christmas, Boxing Day, New Year, Good Friday, Easter Monday and
+  ;; Anzac Day are not moved; the royal birthdays only off a Sunday (Act 5 of
+  ;; 2013). Cabinet days (s. 2(b)) are rows.
+  (:fixed "New Year's Day" 1 1 :authority #.+to-s-2+)
+  (:easter "Good Friday" -2 :authority #.+to-s-2+)
+  (:easter "Easter Monday" 1 :authority #.+to-s-2+)
+  (:fixed "Anzac Day" 4 25 :authority #.+to-s-2+)
+  (:fixed "Emancipation Day" 6 4 :observed :to-cap-8-11-s-2-proviso :authority #.+to-s-2-moved+)
+  (:fixed "Official Birthday of His Majesty King Tupou VI" 7 4 :observed :to-cap-8-11-s-2-further-proviso
+   :authority "Public Holidays Act s. 2(a), Birthday of the reigning Sovereign: 4 July by Cabinet Decision of 6 July 2012 (2020 Rev. endnote 2); further proviso, Act 5 of 2013")
+  (:fixed "Birthday of the Crown Prince" 9 17 :observed :to-cap-8-11-s-2-further-proviso
+   :authority "Public Holidays Act s. 2(a), Birthday of the Heir to the Crown (Crown Prince Tupoutoʻa-ʻUlukalala, 17 September: PMO lists 2021, 2026); further proviso, Act 5 of 2013")
+  (:fixed "Constitution Day" 11 4 :observed :to-cap-8-11-s-2-proviso :authority #.+to-s-2-moved+)
+  (:fixed "King Tupou I Day" 12 4 :observed :to-cap-8-11-s-2-proviso :authority #.+to-s-2-moved+)
+  (:fixed "Christmas Day" 12 25 :authority #.+to-s-2+)
+  (:fixed "Boxing Day" 12 26 :authority #.+to-s-2+))
+
+(define-proclaimed-days "TO" tonga-holidays-calendar "to/proclaimed.sexp"
+  ;; Cabinet one-off days (s. 2(b)) were not collected for every year.
+  :years ((2018 2018 :primary) (2020 2021 :primary) (2023 2023 :primary)
+          (2026 2026 :primary) (2013 nil :secondary)))
+
+;;; --- Cook Islands ----------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +ck-pha+
+    "Public Holidays Act 1999 (Cook Islands) s. 2, First Schedule; s. 3(2), http://web.archive.org/web/20250129183702/http://www.paclii.org/ck/legis/num_act/pha1999163/"))
+
+(define-calendar cook-islands-holidays-calendar
+    (:register "CK" :constructor cook-islands-holidays-calendar :coverage (2000))
+  ;; Every Sunday is in the First Schedule, but not for employment from 1 July
+  ;; 2013; Sundays are weekend days here and not listed. Island Gospel Days
+  ;; (s. 4, one island each) are out of scope.
+  (:fixed "New Year's Day" 1 1 :observed :ck-pha-1999-s-3-2 :authority #.+ck-pha+)
+  (:fixed "The Day Following New Year's Day" 1 2 :observed :ck-pha-1999-s-3-2 :authority #.+ck-pha+)
+  (:easter "Good Friday" -2 :authority "Public Holidays Act 1999 s. 2: the date Good Friday is observed in New Zealand")
+  (:easter "Easter Monday" 1 :authority "Public Holidays Act 1999 s. 2: the date Easter Monday is observed in New Zealand")
+  (:fixed "ANZAC Day" 4 25 :authority "Public Holidays Act 1999 First Schedule; excluded from s. 3(2)")
+  (:nth-weekday "Queen's Birthday" 6 :monday 1 :to 2022
+   :authority "Public Holidays Act 1999 s. 2: the day the Sovereign's birthday is observed in New Zealand (first Monday in June)")
+  (:nth-weekday "King's Birthday" 6 :monday 1 :from 2023
+   :authority "Public Holidays Act 1999 s. 2: the day the Sovereign's birthday is observed in New Zealand (first Monday in June)")
+  (:nth-weekday "Ra o te Ui Ariki" 7 :friday 1 :from 2012
+   :authority "Public Holidays Act 1999 s. 2 as amended by 2013 No. 4 (in force 2013-06-11): the first Friday of July; 2012 (6 July) under an earlier amendment not found (Internal Affairs fact sheet 2014)")
+  (:fixed "Constitution Day" 8 4 :observed :ck-pha-1999-s-3-2 :authority #.+ck-pha+)
+  (:fixed "Cook Islands Gospel Day" 10 26 :observed :ck-pha-1999-s-3-2 :authority #.+ck-pha+)
+  (:fixed "Christmas Day" 12 25 :observed :ck-pha-1999-s-3-2 :authority #.+ck-pha+)
+  (:fixed "Boxing Day" 12 26 :observed :ck-pha-1999-s-3-2 :authority #.+ck-pha+))
+
+(define-proclaimed-days "CK" cook-islands-holidays-calendar "ck/proclaimed.sexp"
+  ;; Ra o te Ui Ariki: the first amendment (2011 or 2012) was not found.
+  :years ((2011 2012 :secondary) (2000 nil :primary)))
+
+;;; --- Norfolk Island --------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +nf-s-9+
+    "Employment Act 1988 (NI) s. 9 as substituted by the Norfolk Island Continued Laws Amendment (Public Holidays) Ordinance 2016 (F2016L01949, applies from 2017), https://www.legislation.gov.au/C2015Q00125/2022-09-20/text"))
+
+(defun nf-sovereigns-birthday (year)
+  "Employment Act 1988 (NI) s. 9(h): the first Monday after the second
+Saturday in June, or the next Monday when that Monday is the Bounty Day
+Monday (8 June on a Saturday: s. 9(g) gives Monday 10 June)."
+  (let* ((jun1 (make-date year 6 1))
+         (sat2 (+ jun1 (mod (- 6 (date-day-of-week jun1)) 7) 7))
+         (mon (+ sat2 2)))
+    (if (= (date-day-of-week (make-date year 6 8)) 6)
+        (+ mon (if (= mon (+ (make-date year 6 8) 2)) 7 0))
+        mon)))
+
+(define-calendar norfolk-island-holidays-calendar
+    (:register "NF" :constructor norfolk-island-holidays-calendar :coverage (2017))
+  ;; From 2017, the first year of the fixed s. 9 (Sovereign's Birthday and
+  ;; Show Day were declared yearly before; the declarations were not found).
+  (:fixed "New Year's Day" 1 1 :observed :nf-ea-s-9-weekend-monday :authority #.+nf-s-9+)
+  (:fixed "Australia Day" 1 26 :observed :nf-ea-s-9-b :authority #.+nf-s-9+)
+  (:fixed "Foundation Day" 3 6 :observed :nf-ea-s-9-sunday-monday :authority #.+nf-s-9+)
+  (:easter "Good Friday" -2 :authority #.+nf-s-9+)
+  (:easter "Easter Monday" 1 :authority #.+nf-s-9+)
+  (:fixed "Anzac Day" 4 25 :authority #.+nf-s-9+)
+  (:fixed "Bounty Day" 6 8 :observed :nf-ea-s-9-weekend-monday :authority #.+nf-s-9+)
+  (:computed "Sovereign's Birthday" #'nf-sovereigns-birthday :authority #.+nf-s-9+)
+  (:nth-weekday "Show Day" 10 :monday 2
+   :authority "Norfolk Island Employment (Show Day) Declaration 2017 (F2017L00192); Employment Act 1988 (NI) s. 9(i)")
+  (:nth-weekday "Thanksgiving Day" 11 :wednesday -1 :authority #.+nf-s-9+)
+  (:fixed "Christmas Day" 12 25 :observed :nf-ea-s-9-k-l :authority #.+nf-s-9+)
+  (:fixed "Boxing Day" 12 26 :observed :nf-ea-s-9-k-l :authority #.+nf-s-9+))
+
+(define-proclaimed-days "NF" norfolk-island-holidays-calendar "nf/proclaimed.sexp"
+  :years ((2017 nil :primary)))
+
+;;; --- American Samoa --------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +as-1-0501+
+    "A.S.C.A. § 1.0501, https://asbar.org/code-annotated/1-0501-public-holidays/")
+  (defparameter +as-federal+
+    "A.S.C.A. § 1.0501; § 7.1205(b): the day of observance conforms to that for federal employees (5 U.S.C. § 6103(b), EO 11582), https://asbar.org/?p=10559"))
+
+(define-calendar american-samoa-holidays-calendar
+    (:register "AS" :constructor american-samoa-holidays-calendar :coverage (2000))
+  ;; The § 1.0501 days. Federal-only days (MLK Day, Columbus Day, Juneteenth)
+  ;; are not in § 1.0501 and are out of scope. Flag Day, Manu'a Islands
+  ;; Cession Day and Good Friday have no weekend rule (not federal days).
+  (:fixed "New Year's Day" 1 1 :observed :us-federal-in-lieu :authority #.+as-federal+)
+  (:nth-weekday "Washington's Birthday" 2 :monday 3
+   :authority "A.S.C.A. § 1.0501 ('22 February'); § 7.1205(b): the federal day, the third Monday in February (5 U.S.C. § 6103(a))")
+  (:easter "Good Friday" -2 :authority #.+as-1-0501+)
+  (:fixed "American Samoa Flag Day" 4 17 :authority #.+as-1-0501+)
+  (:nth-weekday "Memorial Day" 5 :monday -1
+   :authority "A.S.C.A. § 1.0501 ('30 May'); § 7.1205(b): the federal day, the last Monday in May")
+  (:fixed "Independence Day" 7 4 :observed :us-federal-in-lieu :authority #.+as-federal+)
+  (:fixed "Manu'a Islands Cession Day" 7 16 :authority "A.S.C.A. § 1.0501, added by PL 18-21 § 1 (1983)")
+  (:nth-weekday "Labor Day" 9 :monday 1 :authority #.+as-1-0501+)
+  (:fixed "Veterans Day" 11 11 :observed :us-federal-in-lieu :authority #.+as-federal+)
+  (:nth-weekday "Thanksgiving" 11 :thursday 4 :authority #.+as-1-0501+)
+  (:fixed "Christmas" 12 25 :observed :us-federal-in-lieu :authority #.+as-federal+))
+
+(define-proclaimed-days "AS" american-samoa-holidays-calendar "as/proclaimed.sexp"
+  ;; The Governor's yearly announcements were not collected.
+  :years ((2000 nil :primary)))
