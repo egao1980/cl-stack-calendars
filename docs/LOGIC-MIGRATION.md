@@ -170,6 +170,16 @@ Queues: `:weekday` (no weekend day, not occupied) and `:workday` (a working day:
 | `:st-ct-2019-art-185-2` | São Tomé Código do Trabalho art. 185.º n.º 2 | Sat → Friday, Sun → Monday (moves) |
 | `:sz-pha-1938-s-2-a`, `-b` | Eswatini Public Holidays Act 1938 s. 2 provisos | kept; Sunday adds Monday; (b) Boxing Day on Monday adds Tuesday |
 | `:ws-pha-2008-s-2-l`, `-l-m` | Samoa Public Holidays Act 2008 s. 2 paras (l), (m) | kept; Sunday adds Monday; (m) New Year / Christmas also add Tuesday |
+| `:pw-pnca-1-s-702` | 1 PNCA § 702(a) (RPPL 2-15 § 2; RPPL 10-15 § 1) | kept; Saturday adds the Friday before, Sunday adds the Monday after; § 701 days only |
+| `:nr-psa-2016-s-81-2-a-d` | Nauru PSA 2016 s. 81(2)(a), (d) | Boxing Day on Saturday → Monday; on Sunday the (d) days stand (moves) |
+| `:nr-psa-2016-s-81-2-c-d` | Nauru PSA 2016 s. 81(2)(c), (d) | Christmas on Sunday → Tuesday; on Saturday → Monday and Tuesday (moves) |
+| `:nr-psa-2016-s-81-2-b` | Nauru PSA 2016 s. 81(2)(b) | Independence Day on Saturday or Sunday → the following Monday and Tuesday (moves) |
+| `:nr-psa-2016-s-81-2-a` | Nauru Public Service Act 2016 s. 81(2)(a) | Saturday or Sunday → the following Monday (moves) |
+| `:sb-pha-cap-151-s-2-2` | Cap. 151 s. 2(1) proviso and s. 2(2) (26 December) | kept; Sunday adds the Monday, Monday adds the Tuesday |
+| `:sb-pha-cap-151-s-2-1` | Solomon Islands Public Holidays Act Cap. 151 s. 2(1) proviso | kept; Sunday adds the Monday; Saturday not moved |
+| `:fm-fsmc-1-s-602` | 1 F.S.M.C. § 602 (PL 1-28, PL 4-86) | Saturday → the Friday before, Sunday → the Monday after (moves) |
+| `:ki-pho-cap-81-s-2-3` | Kiribati Cap. 81 s. 2(1), (3) (26 December) | kept; Saturday adds Monday, Sunday adds Monday and Tuesday, Monday adds Tuesday |
+| `:ki-pho-cap-81-s-2-1` | Kiribati Public Holidays Ordinance Cap. 81 s. 2(1) proviso | kept; Saturday or Sunday adds the next Monday |
 | `:tv-pha-s-2-3` | Tuvalu Cap. 4.50 s. 2(1), (3) | 2 Oct / 26 Dec kept; Saturday adds Monday, Sunday adds Monday and Tuesday, Monday adds Tuesday |
 | `:tv-pha-s-2-1` | Tuvalu Public Holidays Act Cap. 4.50 s. 2(1) proviso | kept; Saturday or Sunday adds the next Monday |
 | `:mh-mirc-ch-9-s-902` | Public Holidays Act 1988 (1 MIRC Ch. 9) § 902 proviso | kept; Saturday adds the Friday before, Sunday adds the Monday after |

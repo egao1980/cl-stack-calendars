@@ -587,6 +587,11 @@
    #:tuvalu-holidays-calendar #:tv-confidence #:tv-provisional-year-p
    #:timor-leste-holidays-calendar #:tl-confidence #:tl-provisional-year-p
    #:macao-holidays-calendar #:mo-confidence #:mo-provisional-year-p
+   #:kiribati-holidays-calendar #:ki-confidence #:ki-provisional-year-p
+   #:micronesia-holidays-calendar #:fm-confidence #:fm-provisional-year-p
+   #:solomon-islands-holidays-calendar #:sb-confidence #:sb-provisional-year-p
+   #:nauru-holidays-calendar #:nr-confidence #:nr-provisional-year-p
+   #:palau-holidays-calendar #:pw-confidence #:pw-provisional-year-p
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p
