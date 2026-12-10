@@ -96,7 +96,13 @@
     ("MD" moldova-holidays-calendar)
     ("AL" albania-holidays-calendar)
     ("VA" holy-see-holidays-calendar)
-    ("IM" isle-of-man-holidays-calendar))
+    ("IM" isle-of-man-holidays-calendar)
+    ("CC" cocos-keeling-islands-holidays-calendar)
+    ("CX" christmas-island-holidays-calendar)
+    ("SX" sint-maarten-holidays-calendar)
+    ("BQ" bonaire-sint-eustatius-saba-holidays-calendar)
+    ("PY" paraguay-holidays-calendar)
+    ("GU" guam-holidays-calendar))
   "Registered code → constructor that takes :YEAR. Every registered calendar
 whose constructor takes :YEAR is listed here or in *YEAR-DATA-EXCEPTIONS*.")
 

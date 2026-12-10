@@ -702,6 +702,44 @@ YMD, MONTH-START."
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :im-gov-lists) (not (weekend-dow ?d)))
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :im-gov-lists) (weekend-dow ?d)))
 
+;; --- Indian Ocean Territories, Dutch Caribbean (#166) ---
+
+(define-rule-module :iot-second-schedule-item-13
+    (:authority ("Public and Bank Holidays Act 1972 (WA)(CKI) and (WA)(CI), Second Schedule as substituted by the Cocos (Keeling) Islands Applied Laws Ordinance 1992 and the Christmas Island Applied Laws Ordinance 1992, Sch. 1 Part 29, item 13 — If a day referred to in item … falls on a Saturday or Sunday—the immediately following Monday (the notices print only the Monday, 'in lieu of')")
+     :uri ("https://www.legislation.gov.au/F2006B01318/latest/text"
+           "https://www.legislation.gov.au/F2006B00507/latest/text")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :iot-second-schedule-item-13)
+        (not (weekday ?d 6)) (not (weekday ?d 7)))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :iot-second-schedule-item-13) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :iot-second-schedule-item-13) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :iot-second-schedule-items-14-15
+    (:authority ("Public and Bank Holidays Act 1972 (WA)(CKI) and (WA)(CI), Second Schedule as substituted by the Applied Laws Ordinances 1992, Sch. 1 Part 29, items 14-15 — If the day … falls on a Saturday—the immediately following Monday; … on a Sunday or Monday—the immediately following Tuesday (Boxing Day; on Christmas Island also Chinese New Year Day 2)")
+     :uri ("https://www.legislation.gov.au/F2006B01318/latest/text"
+           "https://www.legislation.gov.au/F2006B00507/latest/text")
+     :needs ((weekday 1 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :iot-second-schedule-items-14-15)
+        (not (weekday ?d 6)) (not (weekday ?d 7)) (not (weekday ?d 1)))
+  ;; Saturday + 2 is the Monday, Sunday + 2 and Monday + 1 the Tuesday.
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :iot-second-schedule-items-14-15) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :iot-second-schedule-items-14-15) (weekday ?d 7)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :iot-second-schedule-items-14-15) (weekday ?d 1)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :arbeidsregeling-2000-art-23-2
+    (:authority ("Landsverordening Arbeidsregeling 2000 (P.B. 2000, no. 67) art. 23(2), continued as Arbeidswet 2000 BES art. 23(2) (from 10 Oct 2010) and in Sint Maarten (art. 23(3a), AB 2012, no. 19, for 1 July) — De Dag van de Arbeid wordt jaarlijks gevierd op 1 mei, tenzij die dag op een zondag valt of op die dag de verjaardag van de Koning(in) officieel wordt gevierd, in welke gevallen de Dag van de Arbeid op de eerst volgende werkdag wordt gevierd; a Saturday stays")
+     :uri ("https://lokaleregelgeving.overheid.nl/CVDR10375"
+           "https://wetten.overheid.nl/BWBR0028202/"
+           "https://web.archive.org/web/20250615040244/https://www.sintmaartengov.org/Documents/Official%20Publications/AB%2019%20Lvo%20Dag%20van%20Bevrijding.pdf")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :arbeidsregeling-2000-art-23-2) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :arbeidsregeling-2000-art-23-2) (weekday ?d 7)))
+
 (define-rule-module :next-weekday
     (:authority "Mechanical atoms :NEXT-WEEKDAY / :MONDAY: a weekend holiday moves to the next free weekday")
   (rule (observed ?d ?n) :- (nominal-live ?d ?n ?p) (next-weekday-policy ?p) (not (weekend-dow ?d)))
