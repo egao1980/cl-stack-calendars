@@ -176,3 +176,174 @@ of the Sovereign); the Orders appoint the day, sometimes a week later."
 
 (define-proclaimed-days "IC" canary-islands-holidays-calendar "ic/proclaimed.sexp"
   :years ((2000 2027 :primary) (2028 nil :provisional)))
+
+;;; --- Iceland -----------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +is-88-1971+
+    "Lög nr. 88/1971 um 40 stunda vinnuviku, 6. gr. (frídagar)")
+  (defparameter +is-church+
+    "Lög nr. 88/1971, 6. gr.: helgidagar þjóðkirkjunnar, listed in lög nr. 32/1997, 2. gr."))
+
+(defun is-first-day-of-summer (year)
+  "Sumardagurinn fyrsti: the first Thursday after 18 April (19-25 April)."
+  (let ((d (make-date year 4 19)))
+    (+ d (mod (- 4 (date-day-of-week d)) 7))))
+
+(define-calendar iceland-holidays-calendar
+    (:register "IS" :constructor iceland-holidays-calendar :coverage (2000))
+  ;; 6. gr. makes aðfangadagur jóla and gamlársdagur frídagar only from 13:00:
+  ;; part days, left out. No substitute days.
+  (:fixed "Nýársdagur" 1 1 :authority #.+is-church+)
+  (:easter "Skírdagur" -3 :authority #.+is-church+)
+  (:easter "Föstudagurinn langi" -2 :authority #.+is-church+)
+  (:easter "Páskadagur" 0 :authority #.+is-church+)
+  (:easter "Annar dagur páska" 1 :authority #.+is-church+)
+  (:computed "Sumardagurinn fyrsti" #'is-first-day-of-summer
+   :authority "Lög nr. 88/1971, 6. gr.; the date: Almanak Háskóla Íslands, rím (fyrsti fimmtudagur eftir 18. apríl, þ. e. 19.-25. apríl)")
+  (:fixed "Hátíðisdagur verkamanna" 5 1 :authority #.+is-88-1971+)
+  (:easter "Uppstigningardagur" 39 :authority #.+is-church+)
+  (:easter "Hvítasunnudagur" 49 :authority #.+is-church+)
+  (:easter "Annar dagur hvítasunnu" 50 :authority #.+is-church+)
+  (:fixed "Þjóðhátíðardagurinn" 6 17 :authority #.+is-88-1971+)
+  (:nth-weekday "Frídagur verslunarmanna" 8 :monday 1
+   :authority "Lög nr. 88/1971, 6. gr. 2. mgr. (lög nr. 94/1982: fyrsti mánudagur í ágúst, frá 1983)")
+  (:fixed "Jóladagur" 12 25 :authority #.+is-church+)
+  (:fixed "Annar dagur jóla" 12 26 :authority #.+is-church+))
+
+(defun iceland-holidays-calendar (&key year)
+  "Public holidays of Iceland (\"IS\"): Act 88/1971 6. gr., whole days only. YEAR is accepted for the registry and ignored: no yearly data."
+  (declare (ignore year))
+  (make-instance 'iceland-holidays-calendar))
+
+;;; --- Liechtenstein -----------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +li-arg-18+
+    "Arbeitsgesetz (LGBl. 1967 Nr. 6, LR 822.10) Art. 18 Abs. 2 (gesetzliche Feiertage, den Sonntagen gleichgestellt; Abs. 2 unchanged since LGBl. 1986 Nr. 85)"))
+
+(define-calendar liechtenstein-holidays-calendar
+    (:register "LI" :constructor liechtenstein-holidays-calendar :coverage (2000))
+  ;; The 13 days of Art. 18 Abs. 2, no substitutes. Karfreitag, Berchtoldstag,
+  ;; Fasnachtsdienstag, Hl. Abend, Silvester and the Feiertagsbrücken are
+  ;; days off for state staff only (LLV calendar), out of scope.
+  (:fixed "Neujahr" 1 1 :authority #.+li-arg-18+)
+  (:fixed "Hl. Drei Könige" 1 6 :authority #.+li-arg-18+)
+  (:easter "Ostermontag" 1 :authority #.+li-arg-18+)
+  (:fixed "1. Mai" 5 1 :authority #.+li-arg-18+)
+  (:easter "Christi Himmelfahrt" 39 :authority #.+li-arg-18+)
+  (:easter "Pfingstmontag" 50 :authority #.+li-arg-18+)
+  (:easter "Fronleichnam" 60 :authority #.+li-arg-18+)
+  (:fixed "Maria Himmelfahrt (Staatsfeiertag)" 8 15
+   :authority "Arbeitsgesetz Art. 18 Abs. 2 (Maria Himmelfahrt); Fristen- und Feiertagsgesetz (LGBl. 2021 Nr. 38) Art. 1 lit. n: Staatsfeiertag")
+  (:fixed "Maria Geburt" 9 8 :authority #.+li-arg-18+)
+  (:fixed "Allerheiligen" 11 1 :authority #.+li-arg-18+)
+  (:fixed "Maria Empfängnis" 12 8 :authority #.+li-arg-18+)
+  (:fixed "Weihnacht" 12 25 :authority #.+li-arg-18+)
+  (:fixed "St. Stephanstag" 12 26 :authority #.+li-arg-18+))
+
+(defun liechtenstein-holidays-calendar (&key year)
+  "Statutory holidays of Liechtenstein (\"LI\"): Arbeitsgesetz Art. 18 Abs. 2. YEAR is accepted for the registry and ignored: no yearly data."
+  (declare (ignore year))
+  (make-instance 'liechtenstein-holidays-calendar))
+
+;;; --- Åland -------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +ax-church+
+    "Kyrkolagen 1054/1993 4 kap. 3 § (to 30 Jun 2023); kyrkolagen 652/2023 1 kap. 6 § with kyrkoordningen 657/2023 1 kap. 4 § (from 1 Jul 2023); Finnish acts, labour law is state competence in Åland (självstyrelselagen 1144/1991 27 § 21 p.)")
+  (defparameter +ax-leave+
+    "Semesterlagen 162/2005 4 § 3 p. (not a vardag), as the FI calendar"))
+
+(define-calendar aland-holidays-calendar
+    (:register "AX" :constructor aland-holidays-calendar :coverage (2000))
+  ;; The FI set (finland-holidays-calendar), Swedish names. 9 June
+  ;; (självstyrelsedagen, ÅFS 1976:26: Åland and municipal offices only) and
+  ;; 30 March (flag day, ÅFS 1992:41) are out of scope. No substitutes.
+  (:fixed "Nyårsdagen" 1 1 :authority #.+ax-church+)
+  (:fixed "Trettondedag jul" 1 6 :authority #.+ax-church+)
+  (:easter "Långfredagen" -2 :authority #.+ax-church+)
+  (:easter "Påskafton" -1 :authority #.+ax-leave+)
+  (:easter "Påskdagen" 0 :authority #.+ax-church+)
+  (:easter "Annandag påsk" 1 :authority #.+ax-church+)
+  (:fixed "Första maj" 5 1 :authority #.+ax-leave+)
+  (:easter "Kristi himmelsfärdsdag" 39 :authority #.+ax-church+)
+  (:easter "Pingstdagen" 49 :authority #.+ax-church+)
+  (:computed "Midsommarafton" (lambda (y) (- (%saturday-in-range y 6 20 6 26) 1))
+   :authority "Semesterlagen 162/2005 4 § 3 p. (the Friday before midsommardagen)")
+  (:computed "Midsommardagen" (lambda (y) (%saturday-in-range y 6 20 6 26))
+   :authority #.(concatenate 'string +ax-church+ "; the Saturday after 19 June"))
+  (:computed "Alla helgons dag" (lambda (y) (%saturday-in-range y 10 31 11 6))
+   :authority #.(concatenate 'string +ax-church+ "; the Saturday after 30 October"))
+  (:fixed "Självständighetsdagen" 12 6 :authority "Lag 388/1937 1-2 §")
+  (:fixed "Julafton" 12 24 :authority #.+ax-leave+)
+  (:fixed "Juldagen" 12 25 :authority #.+ax-church+)
+  (:fixed "Annandag jul" 12 26 :authority #.+ax-church+))
+
+(defun aland-holidays-calendar (&key year)
+  "Public holidays of Åland (\"AX\"): the Finnish set, Swedish names. YEAR is accepted for the registry and ignored: no yearly data."
+  (declare (ignore year))
+  (make-instance 'aland-holidays-calendar))
+
+;;; --- North Macedonia ---------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +mk-zakon-2+
+    "Закон за празниците на Република Македонија (Сл. весник 21/98, 18/07), чл. 2"))
+
+(define-calendar north-macedonia-holidays-calendar
+    (:register "MK" :constructor north-macedonia-holidays-calendar :coverage (2010))
+  ;; чл. 2 days for all citizens; the чл. 4 days of each community or
+  ;; confession are out of scope. Coverage from the first programme found.
+  (:fixed "Нова година" 1 1 :observed :mk-zakon-cl-3 :authority #.+mk-zakon-2+)
+  (:fixed "Божик" 1 7 :observed :mk-zakon-cl-3 :authority #.+mk-zakon-2+)
+  (:easter "Велигден, вториот ден" 1 :orthodox t :authority #.+mk-zakon-2+)
+  (:fixed "Ден на трудот" 5 1 :observed :mk-zakon-cl-3 :authority #.+mk-zakon-2+)
+  (:computed "Рамазан Бајрам" (appointed-dates "mk/proclaimed.sexp" "Рамазан Бајрам")
+   :observed :mk-zakon-cl-3
+   :authority "Закон за празниците чл. 2; the day each Програма на неработни денови names (data/mk/proclaimed.sexp)")
+  (:computed "Рамазан Бајрам (estimated)"
+   (unless-appointed "mk/proclaimed.sexp" "Рамазан Бајрам" #'eid-al-fitr)
+   :observed :mk-zakon-cl-3
+   :authority "Закон за празниците чл. 2; ESTIMATE (tabular 1 Shawwal), only in a year with no programme found")
+  (:fixed "Св. Кирил и Методиј" 5 24 :observed :mk-zakon-cl-3 :authority #.+mk-zakon-2+)
+  (:fixed "Ден на Републиката" 8 2 :observed :mk-zakon-cl-3 :authority #.+mk-zakon-2+)
+  (:fixed "Ден на независноста" 9 8 :observed :mk-zakon-cl-3 :authority #.+mk-zakon-2+)
+  (:fixed "Ден на народното востание" 10 11 :observed :mk-zakon-cl-3 :authority #.+mk-zakon-2+)
+  (:fixed "Ден на македонската револуционерна борба" 10 23 :observed :mk-zakon-cl-3
+   :authority #.+mk-zakon-2+)
+  (:fixed "Св. Климент Охридски" 12 8 :observed :mk-zakon-cl-3 :authority #.+mk-zakon-2+))
+
+(define-proclaimed-days "MK" north-macedonia-holidays-calendar "mk/proclaimed.sexp"
+  :years ((2010 2025 :primary) (2026 nil :provisional)))
+
+;;; --- Montenegro --------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +me-zakon+
+    "Zakon o državnim i drugim praznicima (Sl. list RCG 27/07; Sl. list CG 36/13, 145/21, 3/23, 30/23), čl. 1-2"))
+
+(define-calendar montenegro-holidays-calendar
+    (:register "ME" :constructor montenegro-holidays-calendar :coverage (2008))
+  ;; Each holiday is two days (čl. 2), both rules. Religious days of the
+  ;; Zakon o svetkovanju vjerskih praznika are leave for believers only, out of
+  ;; scope. Coverage from 2008: the 2007 law's in-force date is secondary.
+  (:fixed "Nova godina" 1 1 :observed :me-zakon-cl-3 :authority #.+me-zakon+)
+  (:fixed "Nova godina (drugi dan)" 1 2 :observed :me-zakon-cl-3 :authority #.+me-zakon+)
+  (:fixed "Praznik rada" 5 1 :observed :me-zakon-cl-3 :authority #.+me-zakon+)
+  (:fixed "Praznik rada (drugi dan)" 5 2 :observed :me-zakon-cl-3 :authority #.+me-zakon+)
+  (:fixed "Dan nezavisnosti" 5 21 :observed :me-zakon-cl-3 :authority #.+me-zakon+)
+  (:fixed "Dan nezavisnosti (drugi dan)" 5 22 :observed :me-zakon-cl-3 :authority #.+me-zakon+)
+  (:fixed "Dan državnosti" 7 13 :observed :me-zakon-cl-3 :authority #.+me-zakon+)
+  (:fixed "Dan državnosti (drugi dan)" 7 14 :observed :me-zakon-cl-3 :authority #.+me-zakon+)
+  (:fixed "Njegošev dan" 11 13 :from 2022 :to 2022
+   :authority "Zakon o državnim i drugim praznicima as amended by Sl. list CG 145/21: one day, no substitute (Ministry notice 07.11.2022, https://www.gov.me/clanak/saopstenje-za-javnost-povodom-predstojeceg-drzavnog-praznika-njegosev-dan)")
+  (:fixed "Njegošev dan" 11 13 :from 2023 :observed :me-zakon-cl-3
+   :authority "Zakon o državnim i drugim praznicima as amended by Sl. list CG 3/23 and 30/23: two days (Ministry notice 31.10.2023, https://www.gov.me/clanak/saopstenje-za-javnost-povodom-predstojeceg-drzavnog-praznika-13-novembar-njegosev-dan-crnogorski-praznik-kulture)")
+  (:fixed "Njegošev dan (drugi dan)" 11 14 :from 2023 :observed :me-zakon-cl-3
+   :authority "Sl. list CG 3/23 and 30/23 (Ministry notice 31.10.2023)"))
+
+(defun montenegro-holidays-calendar (&key year)
+  "State holidays of Montenegro (\"ME\"): two days each, čl. 2-3. YEAR is accepted for the registry and ignored: no yearly data."
+  (declare (ignore year))
+  (make-instance 'montenegro-holidays-calendar))

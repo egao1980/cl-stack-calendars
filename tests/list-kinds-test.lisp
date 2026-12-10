@@ -195,8 +195,8 @@ else the first active base with a holiday not in its :EXCEPT."
         unless (equal old new) collect (list (suite-date-iso d) old new)))
 
 (deftest exchange-models-match-the-lisp-lookup
-  ;; NYSE (notices, rules), XPAR (family include), XWBO (base), XICE (a
-  ;; strict corpus base, 2000-2040), XTAI (make-up Saturdays), XKRX.
+  ;; NYSE (notices, rules), XPAR (family include), XWBO (base), XICE (an IS
+  ;; rule base from 2000), XTAI (make-up Saturdays), XKRX.
   (dolist (mic '("NYSE" "XPAR" "XWBO" "XICE" "XTAI" "XKRX"))
     (let ((bad (exchange-model-diffs (find-calendar mic) 1995 2045)))
       (when bad (format t "~&;; ~a: ~s~%" mic (subseq bad 0 (min 5 (length bad)))))
@@ -225,7 +225,7 @@ else the first active base with a holiday not in its :EXCEPT."
       (skip "set CAL_LOGIC_SWEEP=1 for every corpus code and exchange")))
 
 (deftest exchange-base-outside-its-coverage-signals
-  ;; XICE follows IS, a corpus calendar for 2000-2040: a 1999 weekday that no
+  ;; XICE follows IS, a rule calendar from 2000: a 1999 weekday that no
   ;; notice or rule decides is asked of IS, which signals.
   (let ((xice (find-calendar "XICE")))
     (ok (signals (holiday-p xice (make-date 1999 6 17)) 'calendar-out-of-range))
@@ -275,7 +275,7 @@ else the first active base with a holiday not in its :EXCEPT."
     (ok (eq :holiday (holiday-explanation-status (first (explain-holiday nyse (make-date 2024 7 4)))))
         "a rule day explains through the exchange's rule set"))
   (let ((es (explain-holiday (find-calendar "XICE") (make-date 2024 6 17))))
-    (ok (eq :listed (holiday-explanation-status (first es))) "an IS corpus day as XICE's base")
+    (ok (eq :holiday (holiday-explanation-status (first es))) "an IS rule day as XICE's base")
     (ok (find-if (lambda (a) (search "every listed Iceland closure" a)) (%all-citations es))
         "with the base row's authority")))
 

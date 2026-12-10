@@ -185,7 +185,12 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("JE" . jersey-holidays-calendar)
     ("GG" . guernsey-holidays-calendar)
     ("IC" . canary-islands-holidays-calendar)
-    ("MC" . monaco-holidays-calendar))
+    ("MC" . monaco-holidays-calendar)
+    ("IS" . iceland-holidays-calendar)
+    ("LI" . liechtenstein-holidays-calendar)
+    ("AX" . aland-holidays-calendar)
+    ("MK" . north-macedonia-holidays-calendar)
+    ("ME" . montenegro-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -284,7 +289,11 @@ Holiday in any year, Liberation Day 2010 on the Sunday, 2002 and 2012 Spring
 Bank Holidays; IC: Monday substitutes the decrees never chose, no Santiago
 2002-2005, Jueves Santo 2007; MC: Sainte Dévote Mondays, no New Year,
 Assumption or All Saints Mondays, no 2019 and 2024 Immaculate Conception
-Mondays, no one-off days; #166). The corpus file stays
+Mondays, no one-off days; IS: 24 and 31 December as full days; LI: no
+15 August or 1 November, Karfreitag and the bridge days; AX: 9 June and 30
+March, no All Saints' Day; MK: Orthodox Easter Sunday, Ramazan Bajram 2010
+and 2016 a day late; ME: the religious days for all, Bajram one day, no
+Njegošev dan, Independence Day before 2007; #166). The corpus file stays
 as shipped; its days are no longer consulted.")
 
 (defclass normative-country-calendar (country-holiday-calendar)

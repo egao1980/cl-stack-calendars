@@ -402,6 +402,10 @@ What changed in 0.60.0 (#166, small European states, part 1):
 
 - **GI, JE, GG, IC, MC** answer from rule calendars, from 2000. Weekend rules as each act words them; the GI yearly Orders, the IC yearly decrees, the JE and GG one-year Acts and Ordinances and the MC one-off laws as data. Gold from the official lists, 0 differences.
 
+What changed in 0.61.0 (#166, small European states, part 2):
+
+- **IS, LI, AX, MK, ME** answer from rule calendars: IS, LI, AX from 2000, MK from 2010, ME from 2008. MK Sunday rule and Рамазан Бајрам from the yearly programmes (gold 2010-2025, 0 differences); ME two-day holidays and its Sunday rule. Community, religious-leave, regional and state-staff days are out of scope.
+
 ```sh
 cl-repo test                                             # primary suite
 CAL_LOGIC_SWEEP=1 cl-repo test                           # + date-list kinds, every corpus code and exchange

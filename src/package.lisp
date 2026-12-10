@@ -534,6 +534,10 @@
    #:canary-islands-holidays-calendar #:ic-confidence #:ic-provisional-year-p
    #:monaco-holidays-calendar #:mc-confidence #:mc-provisional-year-p
    #:gi-sovereign-birthday-estimate
+   #:iceland-holidays-calendar #:is-first-day-of-summer
+   #:liechtenstein-holidays-calendar #:aland-holidays-calendar
+   #:north-macedonia-holidays-calendar #:mk-confidence #:mk-provisional-year-p
+   #:montenegro-holidays-calendar
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p

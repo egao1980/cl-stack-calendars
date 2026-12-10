@@ -5,11 +5,14 @@
  :title "Nasdaq Iceland trading days (equities)"
  :authority "Nasdaq Nordic, Exchange Holiday Schedule (yearly, trading-hours page)"
  :authority-uri "https://www.nasdaq.com/european-market-activity/trading-hours"
- :bases ((:calendar "IS" :from nil :to nil :authority "every listed Iceland closure 2008-2027 is an IS holiday (with Sumardagurinn fyrsti corrected) or 2 January (2008-2009)"))
+ :bases ((:calendar "IS" :from nil :to nil :authority "every listed Iceland closure 2008-2027 is an IS holiday, 24 or 31 December (:rules), or 2 January (2008-2009)"))
  :rules (
    ;; on top of the IS civil calendar. IS civil (data/countries/IS.sexp) must place Sumardagurinn fyrsti on the first Thursday
    ;; AFTER 18 April (19-25 Apr): Nasdaq lists 2013 25/4, 2019 Apr 25, 2024 Apr 25 — IS.sexp has 18 Apr in 2002/2013/2019/2024/2030 (bug).
-   ;; IS civil already gives Aðfangadagur (24/12) and Gamlársdagur (31/12) as closed; listed every year by Nasdaq.
+   ;; IS civil (Act 88/1971, whole days, since 0.61.0) leaves out Aðfangadagur and Gamlársdagur, frídagar only from 13:00;
+   ;; Nasdaq lists both as closed every year.
+   (:fixed "Aðfangadagur" 12 24 :from 2008 :authority "Nasdaq Nordic exchange holiday schedules 2008-2027 (nasdaqomxnordic.com/tradinghours via web.archive.org; nasdaq.com/european-market-activity/trading-hours): Iceland closed 24/12 every listed year; https://web.archive.org/web/20090207122443/http://nasdaqomxnordic.com:80/tradinghours")
+   (:fixed "Gamlársdagur" 12 31 :from 2008 :authority "Nasdaq Nordic exchange holiday schedules 2008-2027 (nasdaqomxnordic.com/tradinghours via web.archive.org; nasdaq.com/european-market-activity/trading-hours): Iceland closed 31/12 every listed year; https://web.archive.org/web/20090207122443/http://nasdaqomxnordic.com:80/tradinghours")
    ;; 2 January: closed in 2008 and 2009 per the lists (one-off notices below, not a rule: years before 2008 unknown;
    ;; 2 Jan 2012 (Monday) and later are trading days per the 2012-2027 lists). https://web.archive.org/web/20090207122443/http://nasdaqomxnordic.com:80/tradinghours
    )

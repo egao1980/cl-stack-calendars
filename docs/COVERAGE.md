@@ -18,6 +18,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | AR | normative | yes | nationwide | 2000–2040 | — | — | — | — | 16: Ley 21.329 (1976) art. 1, texto Ley 22.655 y Ley 24.445 |
 | AT | normative | — | — | — | — | — | — | — | — |
 | AU | normative | — | national | 2000–2040 | — | vacanza 2020–2026 | — | — | 4: Fair Work Act 2009 (Cth) s. 115 |
+| AX | normative | yes | — | — | — | — | — | — | — |
 | AZ | normative | — | — | — | — | — | — | — | — |
 | BB | normative | yes | nationwide | 2012–2026 | — | — | — | — | 10: Public Holidays Act, Cap. 352 (Laws of Barbados), 1968-49; amended 19… |
 | BD | normative | yes | government offices | 2013–2040 | 2002–2012 (secondary sources) | — | 2028 | estimated 2000–2001; secondary 2002–2008; estimated 2009; secondary 2010–2012; provisional 2028–2040 | 47: জনপ্রশাসন মন্ত্রণালয় বিধি-৪ শাখা প্রজ্ঞাপন: ২০১৩ সালের ছুটি (2013) |
@@ -78,6 +79,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | IN | normative | yes | Central Government offices, Delhi/New Delhi | 2002–2040 | — | — | 2028 | estimated 2000–2001; estimated 2005–2006; provisional 2028–2040 | 54: DoPT O.M. No. 12/6/2001-JCA dated 10.07.2001: Holidays to be observed… |
 | IQ | normative | — | federal | 2019–2040 | — | — | 2027 | estimated 2000–2018; provisional 2027–2040 | 66: قانون العطلات الرسمية رقم (110) لسنة 1972 |
 | IR | normative | yes | nationwide | 2000–2040 | — | — | 2027 | provisional 2027–2040 | 34: قانون تقویم (Majlis law adopting the Solar Hijri calendar, 11 Farvard… |
+| IS | normative | yes | — | — | — | — | — | — | — |
 | IT | normative | yes | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 7: Legge 27 maggio 1949, n. 260, Disposizioni in materia di ricorrenze f… |
 | JE | normative | yes | nationwide | 2010–2027 | — | — | — | secondary 2003–2008 | 27: Public Holidays and Bank Holidays (Jersey) Law 1951, L.6/1951, chapte… |
 | JM | normative | yes | nationwide | 2017–2027 | — | — | 2032 | secondary 2021; provisional 2027; provisional 2032; provisional 2038 | 7: The Holidays (Public General) Act, Cap. 148 (Laws of Jamaica); Law 38… |
@@ -95,6 +97,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | LA | normative | — | — | — | — | — | — | — | — |
 | LB | normative | — | — | — | — | — | — | — | — |
 | LC | normative | yes | nationwide | 2023–2023 | 2015–2015 (nationwide) | — | — | secondary 2000–2002; secondary 2004–2023; secondary 2025–2040 | 3: Bank Holidays Act, Cap. 17.01, Revised Laws of Saint Lucia 2023 (Act … |
+| LI | normative | yes | — | — | — | — | — | — | — |
 | LK | normative | — | — | — | — | — | — | — | — |
 | LT | normative | yes | nationwide | 2000–2040 | — | — | — | — | 1: Lietuvos Respublikos darbo kodeksas (2002), 162 straipsnis; Darbo kod… |
 | LU | normative | — | — | — | — | — | — | — | — |
@@ -102,7 +105,9 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | LY | normative | — | — | — | — | — | — | — | — |
 | MA | normative | yes | public administrations | 2003–2040 | — | — | 2027 | estimated 2000–2002; secondary 2003–2026; provisional 2027–2040 | 103: Décret n° 2-77-169 du 9 rabii I 1397 (28 février 1977) fixant la list… |
 | MC | normative | yes | nationwide | 2002–2027 | — | — | 2030 | provisional 2030 | 29: Loi n° 798 du 18 février 1966 portant fixation des jours fériés légau… |
+| ME | normative | yes | — | — | — | — | — | — | — |
 | MG | normative | yes | nationwide | 2006–2040 | 2000–2023 (secondary sources) | — | 2027 | estimated 2000; secondary 2001; estimated 2002–2003; secondary 2004–2005; estimated 2008; secondary 2010; estimated 2021; secondary 2023; provisional 2027–2040 | 40: Décret n° 62-150 du 28 mars 1962 déterminant les modalités d'applicat… |
+| MK | normative | yes | nationwide | 2010–2025 | — | — | 2026 | provisional 2026–2040 | 18: Закон за празниците на Република Македонија, Службен весник на Републ… |
 | ML | normative | — | — | — | — | — | — | — | — |
 | MM | normative | — | — | — | — | — | — | — | — |
 | MS | normative | yes | nationwide | 2020–2026 | — | — | 2027 | provisional 2000–2012; provisional 2017; provisional 2027–2040 | 13: Public Holidays Act (Cap. 6.09), Act 19 of 1954, amended by S.R.O. 15… |

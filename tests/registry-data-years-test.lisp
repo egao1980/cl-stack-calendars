@@ -86,7 +86,12 @@
     ("JE" jersey-holidays-calendar)
     ("GG" guernsey-holidays-calendar)
     ("IC" canary-islands-holidays-calendar)
-    ("MC" monaco-holidays-calendar))
+    ("MC" monaco-holidays-calendar)
+    ("IS" iceland-holidays-calendar)
+    ("LI" liechtenstein-holidays-calendar)
+    ("AX" aland-holidays-calendar)
+    ("MK" north-macedonia-holidays-calendar)
+    ("ME" montenegro-holidays-calendar))
   "Registered code → constructor that takes :YEAR. Every registered calendar
 whose constructor takes :YEAR is listed here or in *YEAR-DATA-EXCEPTIONS*.")
 
