@@ -29,11 +29,13 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | BJ | normative | — | — | — | — | — | — | — | — |
 | BM | normative | yes | nationwide | 2016–2029 | — | — | — | secondary 2000–2006; secondary 2008–2015; secondary 2022 | 20: Public Holidays Act 1947, 1947 : 35 (consolidated to 2023 : 6) |
 | BO | normative | — | — | — | — | — | — | — | — |
+| BQ | normative | yes | — | — | — | — | — | secondary 2014; secondary 2025; secondary 2031; secondary 2036 | — |
 | BR | normative | — | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 8: Lei nº 662/1949 art. 1 (redação da Lei nº 10.607/2002, DOU 2002-12-20) |
 | BS | normative | yes | — | — | — | — | — | secondary 2013–2014 | — |
 | BY | normative | — | — | — | — | — | — | — | — |
 | BZ | normative | yes | nationwide | 2020–2027 | — | — | 2028 | provisional 2028–2040 | 11: Holidays Act, Chapter 289, Laws of Belize, Revised Edition 2011 (amen… |
 | CA | normative | — | federal | 2000–2040 | — | vacanza 2020–2026 | — | — | 7: Canada Labour Code (R.S.C. 1985, c. L-2) s. 166, "general holiday" |
+| CC | normative | yes | nationwide | 2025–2025 | — | — | 2028 | provisional 2011–2012; provisional 2014–2016; provisional 2018; provisional 2028–2040 | 3: Public and Bank Holidays Act 1972 (WA)(CKI) - WA Act applied to the T… |
 | CD | normative | — | — | — | — | — | — | — | — |
 | CH | normative | — | — | — | — | vacanza 2020–2026 | — | — | — |
 | CI | normative | — | — | — | — | — | — | — | — |
@@ -43,6 +45,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | CO | normative | yes | nationwide | 2000–2040 | — | — | — | — | 2: Ley 51 de 1983 (Ley Emiliani) art. 1 |
 | CR | normative | — | — | — | — | — | — | — | — |
 | CU | normative | — | — | — | — | — | — | — | — |
+| CX | normative | yes | nationwide | 2016–2026 | — | — | 2028 | provisional 2010–2012; provisional 2014–2015; provisional 2018; provisional 2028–2040 | 4: Public and Bank Holidays Act 1972 (WA)(CI) - WA Act applied to the Te… |
 | CY | normative | yes | nationwide | 2000–2040 | — | — | — | — | 1: Central Bank of Cyprus, yearly lists of bank holidays (Τραπεζικές αργ… |
 | CZ | normative | yes | nationwide | 2000–2040 | — | — | — | — | 3: Zákon č. 93/1951 Sb., o státním svátku, o dnech pracovního klidu a o … |
 | DE | normative | yes | bundeseinheitlich | 2000–2040 | 2017–2017 (Reformationstag 2017) | vacanza 2020–2026 | — | — | 18: Einigungsvertrag vom 31. August 1990, Art. 2 Abs. 2 (Tag der Deutsche… |
@@ -67,6 +70,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | GN | normative | — | — | — | — | — | — | — | — |
 | GR | normative | yes | public sector | 2000–2040 | — | — | — | — | 7: ΠΝΠ της 29.12.1980 (κυρώθηκε με τον Ν. 1157/1981): αργίες του δημοσίου |
 | GT | normative | — | — | — | — | — | — | — | — |
+| GU | normative | yes | — | — | — | — | — | — | — |
 | GY | normative | yes | nationwide | 2019–2027 | — | — | 2028 | provisional 2000–2018; provisional 2020–2022; provisional 2026; secondary 2027; provisional 2028–2040 | 6: Public Holidays Act, Cap. 19:07 (Laws of Guyana), Act 25 of 1919; ame… |
 | HK | normative | yes | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 7: General Holidays Ordinance (Cap. 149), Schedule (replaced 35 of 1998 … |
 | HR | normative | yes | nationwide | 2000–2040 | — | — | — | — | 5: Zakon o blagdanima, spomendanu i neradnim danima u Republici Hrvatskoj |
@@ -135,6 +139,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | PK | normative | yes | federal | 2022–2040 | 2004–2021 (secondary sources) | — | 2027 | estimated 2000–2003; secondary 2004–2021; provisional 2027–2040 | 45: Circular: Public and optional holidays for the year 2022 (2022) |
 | PL | normative | yes | nationwide | 2000–2040 | — | — | — | — | 4: Ustawa z dnia 18 stycznia 1951 r. o dniach wolnych od pracy (Dz.U. 19… |
 | PT | normative | yes | nationwide | 2009–2040 | 2000–2008 (secondary sources) | — | — | — | 3: Lei n.º 7/2009, de 12 de fevereiro (Código do Trabalho), art. 234.º |
+| PY | normative | yes | — | — | — | — | 2027 | secondary 2001–2010; secondary 2012–2013; provisional 2014–2016; secondary 2017; provisional 2018–2019; secondary 2020; provisional 2021; secondary 2022; provisional 2023–2024; secondary 2025–2026; provisional 2027–2040 | — |
 | RO | normative | yes | nationwide | 2000–2040 | — | — | — | — | 8: Legea nr. 75/1996 pentru stabilirea zilelor de sărbătoare legală în c… |
 | RS | normative | — | — | — | — | — | — | — | — |
 | RU | normative | yes | — | — | — | production calendar 2000–2027 | 2028 | — | — |
@@ -150,6 +155,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | SO | normative | — | — | — | — | — | — | — | — |
 | SS | normative | — | — | — | — | — | — | — | — |
 | SV | normative | — | — | — | — | — | — | — | — |
+| SX | normative | yes | nationwide | 2014–2024 | — | — | 2025 | provisional 2025–2040 | 15: Landsverordening Arbeidsregeling 2000, P.B. 2000, no. 67 (as amended … |
 | SY | normative | — | — | — | — | — | — | — | — |
 | TARGET | normative | — | euro RTGS | 1999–2040 | — | vacanza 2020–2026 | — | — | 4: Year 2000 - Closing of TARGET on 31 December 1999 |
 | TC | normative | yes | nationwide | 2016–2018 | — | — | 2026 | provisional 2000–2015; provisional 2017; provisional 2019–2021; provisional 2023–2024; provisional 2026–2040 | 7: Public Holidays Ordinance (now Public Holidays Act), Cap. 21.02 (form… |
@@ -190,6 +196,8 @@ For each gold year that has an official list (not provisional, not :estimated), 
 |---|---|---|---|---|
 | BD | primary | 2013–2027 | -1 d: 1, 0 d: 8, +1 d: 6 | 53% |
 | BD | secondary | 2002–2012 | -1 d: 3, 0 d: 5, +1 d: 2 | 50% |
+| CC | primary | 2025–2025 | 0 d: 1 | 100% |
+| CX | primary | 2016–2026 | 0 d: 2 | 100% |
 | DZ | primary | 2021–2026 | -1 d: 2, 0 d: 4 | 67% |
 | DZ | secondary | 2009–2020 | -1 d: 5, 0 d: 3 | 38% |
 | EG | primary | 2017–2026 | -1 d: 5, 0 d: 4, +1 d: 1 | 40% |

@@ -544,6 +544,14 @@
    #:holy-see-holidays-calendar #:va-confidence #:va-provisional-year-p
    #:isle-of-man-holidays-calendar #:im-confidence #:im-provisional-year-p
    #:al-orthodox-easter #:im-tt-bank-holiday-estimate
+   #:cocos-keeling-islands-holidays-calendar #:cc-confidence #:cc-provisional-year-p
+   #:christmas-island-holidays-calendar #:cx-confidence #:cx-provisional-year-p
+   #:cx-chinese-new-year-estimate #:cx-labour-day-estimate
+   #:guam-holidays-calendar
+   #:sint-maarten-holidays-calendar #:sx-confidence #:sx-provisional-year-p
+   #:sx-carnival-day-estimate #:nl-kb-queens-day #:nl-kb-kings-day
+   #:bonaire-sint-eustatius-saba-holidays-calendar #:bq-confidence #:bq-provisional-year-p
+   #:paraguay-holidays-calendar #:py-confidence #:py-provisional-year-p
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p

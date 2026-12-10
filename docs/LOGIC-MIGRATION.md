@@ -148,6 +148,9 @@ Queues: `:weekday` (no weekend day, not occupied) and `:workday` (a working day:
 | `:xk-ligji-03-l-064-neni-4` | XK Ligji 03/L-064 neni 4 | kept; weekend → `:weekday`, chained |
 | `:al-ligji-7651` | AL Ligji 7651, Kodi i Punës neni 86 (BoA lists) | kept; weekend → `:weekday`, chained |
 | `:im-gov-lists` | IM gov.im lists (Act not read) | weekend → moves, `:weekday` |
+| `:iot-second-schedule-item-13` | CC, CX WA Act Second Schedule item 13 (Applied Laws Ordinances 1992) | Saturday or Sunday → moves to the following Monday (no queue) |
+| `:iot-second-schedule-items-14-15` | CC, CX Second Schedule items 14-15 | Saturday → Monday, Sunday or Monday → Tuesday (moves) |
+| `:arbeidsregeling-2000-art-23-2` | Antillean Arbeidsregeling 2000 / Arbeidswet 2000 BES art. 23(2), SX (3a) | Sunday → moves, `:weekday`; Saturday stays |
 | `:me-zakon-cl-3` | ME Zakon o državnim i drugim praznicima čl. 2-3 | kept; Sunday → `:weekday` (a Sunday first day lands on the Tuesday) |
 | `:nyse-rule-7-2` | NYSE Rule 7.2 | Sat → Friday unless the Friday ends a month (`month-start`), Sun → `:weekday` |
 | `:nearest-weekday`, `:sunday-to-monday`, `:substitute-next`, `:sunday-next`, `:sunday-monday`, `:next-weekday` (+ `:monday`), `:previous-weekday` | mechanical atoms; the data rule's `:authority` cites the exchange | as named; backward moves take the nearest earlier free weekday (`:max`) |

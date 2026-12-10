@@ -195,7 +195,13 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("MD" . moldova-holidays-calendar)
     ("AL" . albania-holidays-calendar)
     ("VA" . holy-see-holidays-calendar)
-    ("IM" . isle-of-man-holidays-calendar))
+    ("IM" . isle-of-man-holidays-calendar)
+    ("CC" . cocos-keeling-islands-holidays-calendar)
+    ("CX" . christmas-island-holidays-calendar)
+    ("SX" . sint-maarten-holidays-calendar)
+    ("BQ" . bonaire-sint-eustatius-saba-holidays-calendar)
+    ("PY" . paraguay-holidays-calendar)
+    ("GU" . guam-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -302,7 +308,15 @@ Njegošev dan, Independence Day before 2007; XK: 2008 days before the law, no
 2 January, Easter on the Sunday, no substitutes; MD: no 8 January, 25
 December before 2014; AL: 19 October after 2018, no 5 September or 22
 November, substitutes; VA: no 24 December, election days as anniversaries;
-IM: TT on the second Friday, no Tynwald Day substitutes; #166). The corpus file stays
+IM: TT on the second Friday, no Tynwald Day substitutes; CC: Chinese New
+Year and Labour Day, no Good Friday, Islamic New Year after 2019, computed
+Islamic dates, no Monday substitutes; CX: Territory Day on 6 October, no
+Chinese New Year Day 2, no substitutes, computed lunar and Islamic dates; SX:
+Emancipation Day before 2012, 9 October as Constitution Day, King's Day
+before 2014, no Kingdom Day 2008-2014; BQ: King's Day before 2014, 15
+December, no Easter or Whit Sunday; PY: 14 May before 2011, no decree moves,
+no 20 June; GU: Columbus Day and Juneteenth, MLK Day 2003-2008, Heritage Day
+before 2015, substitutes in 2003-2004; #166). The corpus file stays
 as shipped; its days are no longer consulted.")
 
 (defclass normative-country-calendar (country-holiday-calendar)

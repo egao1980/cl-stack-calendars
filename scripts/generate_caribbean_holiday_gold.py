@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the gold fixtures of the #166 rule calendars (egao1980/cl-stack-calendars#166:
-the Commonwealth Caribbean, then the small European states and territories):
+the Commonwealth Caribbean, the small European states and territories, the
+Pacific, Asian, Gulf and Dutch Caribbean batches):
 data/tests/<cc>-holiday-gold.sexp from the official lists marked "primary" and
 <cc>-secondary-holiday-gold.sexp from the other lists.
 
@@ -116,6 +117,10 @@ STATUTE_ADDED: dict[str, list[tuple[str, str, str]]] = {
         ("2021-05-04", "substitute (Pashkët Ortodokse on a Sunday)", "the 2021 list's footnote: the following working days, Monday and Tuesday"),
         ("2021-09-06", "substitute (Shenjt Tereza on a Sunday)", "the 2021 list's footnote"),
     ],
+    "SX": [
+        ("2019-01-01", "New Year's Day", "Arbeidsregeling 2000 art. 23(1)(a); the schedule page for 2019 leaves it out"),
+        ("2023-01-01", "New Year's Day", "Arbeidsregeling 2000 art. 23(1)(a); the schedule page for 2023 leaves it out"),
+    ],
     "AG": [
         ("2026-05-01", "Day following the general election", "Schedule item 9 (Act 8 of 2014); polling day 30 April 2026, after the March list"),
     ],
@@ -222,6 +227,10 @@ STATUTE_REMOVED: dict[str, list[tuple[str, str]]] = {
 }
 
 
+# The header's parenthesis names the scope (generate-coverage-table.lisp).
+LABEL_NAME: dict[str, str] = {"CC": "Cocos Keeling Islands"}
+
+
 def q(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
@@ -261,7 +270,7 @@ def fixture(cc: str, research: dict, lists: list[dict], kind: str) -> str | None
     years = sorted(by_year)
     first, last = years[0], years[-1]
     gaps = [y for y in range(first, last + 1) if y not in by_year]
-    label = f"{research['name']} public holidays {first}-{last}"
+    label = f"{LABEL_NAME.get(cc, research['name'])} public holidays {first}-{last}"
     lines = [
         f";; {label}: {'official lists' if kind == 'primary' else 'secondary lists'} for {cc}, issue #166.",
         ";; Regenerate: uv run --no-project python -I scripts/generate_caribbean_holiday_gold.py " + cc,
