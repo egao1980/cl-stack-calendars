@@ -342,3 +342,17 @@ Monday (8 June on a Saturday: s. 9(g) gives Monday 10 June)."
 (define-proclaimed-days "AS" american-samoa-holidays-calendar "as/proclaimed.sexp"
   ;; The Governor's yearly announcements were not collected.
   :years ((2000 nil :primary)))
+
+;;; --- Fiji ------------------------------------------------------------------------
+
+(define-calendar fiji-holidays-calendar
+    (:register "FJ" :constructor fiji-holidays-calendar
+     :coverage ((2016 . 2017) (2023 . 2027)))
+  ;; No standing list: the Minister declares each year's days by Gazette
+  ;; (Employment Relations Act 2007 ss 64-65), observed days written in. Every
+  ;; day is a row of data/fj/proclaimed.sexp; only the years with a list found
+  ;; are covered, the others stay on the corpus.
+  )
+
+(define-proclaimed-days "FJ" fiji-holidays-calendar "fj/proclaimed.sexp"
+  :years ((2016 2017 :primary) (2023 2027 :primary)))

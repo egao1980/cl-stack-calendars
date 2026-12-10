@@ -108,7 +108,13 @@
     ("CK" cook-islands-holidays-calendar)
     ("NF" norfolk-island-holidays-calendar)
     ("AS" american-samoa-holidays-calendar)
-    ("SR" suriname-holidays-calendar))
+    ("SR" suriname-holidays-calendar)
+    ("BN" brunei-holidays-calendar)
+    ("FJ" fiji-holidays-calendar)
+    ("CW" curacao-holidays-calendar)
+    ("AW" aruba-holidays-calendar)
+    ("PR" puerto-rico-holidays-calendar)
+    ("BH" bahrain-holidays-calendar))
   "Registered code → constructor that takes :YEAR. Every registered calendar
 whose constructor takes :YEAR is listed here or in *YEAR-DATA-EXCEPTIONS*.")
 

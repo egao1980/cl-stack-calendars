@@ -207,7 +207,13 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("CK" . cook-islands-holidays-calendar)
     ("NF" . norfolk-island-holidays-calendar)
     ("AS" . american-samoa-holidays-calendar)
-    ("SR" . suriname-holidays-calendar))
+    ("SR" . suriname-holidays-calendar)
+    ("BN" . brunei-holidays-calendar)
+    ("FJ" . fiji-holidays-calendar)
+    ("CW" . curacao-holidays-calendar)
+    ("AW" . aruba-holidays-calendar)
+    ("PR" . puerto-rico-holidays-calendar)
+    ("BH" . bahrain-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -327,7 +333,13 @@ TO: royal birthdays and Constitution / Tupou I Day without the s. 2 moves,
 doubled Tupou I Days; CK: Ra o te Ui Ariki before 2012, kept weekend days;
 NF: substitutes and Sovereign's Birthday as computed before 2017; AS: no Good
 Friday or Manu'a Cession Day; SR: 25 February, Chinese New Year, Eid al-Adha,
-Maroons and Indigenous Day outside their eras, no Holi before 2015; #166). The corpus file stays
+Maroons and Indigenous Day outside their eras, no Holi before 2015; BN:
+Armed Forces Day on 31 March, one-day Hari Raya, no in-lieu days; FJ:
+Constitution Day after 2022, no Girmit or Sukuna Day, missing observed
+days; CW: Koningsdag before 2014, 31 December, no Easter or Whit Sunday; AW:
+Koningsdag before 2014, invented Flag Day substitutes; PR: the five days
+repealed by Ley 111-2014, no Good Friday; BH: one-day Eids and Ashura, no
+compensation days; #166). The corpus file stays
 as shipped; its days are no longer consulted.")
 
 (defclass normative-country-calendar (country-holiday-calendar)
@@ -410,18 +422,26 @@ when :PUBLIC is counted, plus the corpus rows of the other counted types."
 (defmethod holidays-between :around ((calendar normative-country-calendar) start end)
   "Outside the starter's coverage the corpus answers: the range is cut at the
 coverage bounds."
-  (let ((coverage (calendar-coverage (country-calendar-normative calendar))))
-    (if (null coverage)
+  (let ((ranges (coverage-ranges
+                 (calendar-coverage (country-calendar-normative calendar)))))
+    (if (null ranges)
         (call-next-method)
-        (let* ((from (make-date (car coverage) 1 1))
-               (to (and (cdr coverage) (make-date (cdr coverage) 12 31)))
-               (corpus (country-calendar-corpus calendar)))
-          (append (when (< start from)
-                    (holidays-between corpus start (min end (- from 1))))
-                  (let ((s (max start from)) (e (if to (min end to) end)))
-                    (when (<= s e) (call-next-method calendar s e)))
-                  (when (and to (> end to))
-                    (holidays-between corpus (max start (+ to 1)) end)))))))
+        (let ((corpus (country-calendar-corpus calendar))
+              (pos start)
+              (out '()))
+          ;; Walk the ranges in order: the corpus before each, the starter in it.
+          (dolist (r (sort (copy-list ranges) #'< :key #'car))
+            (let ((from (make-date (car r) 1 1))
+                  (to (and (cdr r) (make-date (cdr r) 12 31))))
+              (when (and pos (< pos from) (<= pos end))
+                (push (holidays-between corpus pos (min end (- from 1))) out))
+              (when pos
+                (let ((s (max pos from)) (e (if to (min end to) end)))
+                  (when (<= s e) (push (call-next-method calendar s e) out))))
+              (setf pos (and pos to (max pos (+ to 1))))))
+          (when (and pos (<= pos end))
+            (push (holidays-between corpus pos end) out))
+          (reduce #'append (nreverse out))))))
 
 (defmethod holidays-between ((calendar normative-country-calendar) start end)
   (if (null (%calendar-types calendar))
@@ -435,7 +455,7 @@ coverage bounds."
 (defmethod calendar-coverage ((calendar normative-country-calendar))
   "The starter's coverage; with a bounded starter, joined with the corpus years
 that answer outside it."
-  (let ((starter (calendar-coverage (country-calendar-normative calendar)))
+  (let ((starter (coverage-span (calendar-coverage (country-calendar-normative calendar))))
         (corpus (and (country-calendar-corpus calendar)
                      (calendar-coverage (country-calendar-corpus calendar)))))
     (if (or (null starter) (not (consp corpus)))

@@ -124,7 +124,38 @@ def classify_py(row):
     return (":holidays", row["name"])
 
 
-CLASSIFY = {"CC": classify_cc, "CX": classify_cx, "SX": classify_sx, "PY": classify_py}
+def classify_fj(row):
+    return (":holidays", row["name"])
+
+
+BN_NAMES = [("Tahun Baru Cina", "Tahun Baru Cina"), ("Awal Tahun Hij", "Awal Tahun Hijriah"),
+            ("Maulud Nabi", "Maulud Nabi"), ("Isra", "Isra' dan Mi'raj"),
+            ("Awal Ramadhan", "Awal Ramadhan"), ("Nuzul", "Nuzul Al-Qur'an"),
+            ("Aidil Fitri", "Hari Raya Aidil Fitri"), ("Aidilfitri", "Hari Raya Aidil Fitri"),
+            ("Aidiladha", "Hari Raya Aidil Adha"), ("Aidil Adha", "Hari Raya Aidil Adha")]
+
+
+def classify_bn(row):
+    # The moving days as the circular fixes them (their nominal day: the in
+    # lieu day comes from the rule); the fixed days are rules.
+    for key, name in BN_NAMES:
+        if key in row["name"]:
+            return (":appointed", name)
+    return None
+
+
+BH_NAMES = {"Ashura": "Ashura", "Arafah Day": "Arafah Day", "Eid al-Adha": "Eid al-Adha",
+            "Hijri New Year 1448": "Hijri New Year"}
+
+
+def classify_bh(row):
+    if row.get("kind") == "substitute" or not row.get("date"):
+        return None
+    return (":appointed", BH_NAMES[row["name"]]) if row["name"] in BH_NAMES else None
+
+
+CLASSIFY = {"CC": classify_cc, "CX": classify_cx, "SX": classify_sx, "PY": classify_py,
+            "FJ": classify_fj, "BN": classify_bn, "BH": classify_bh}
 
 HEADERS = {
     "CC": ";;;; Cocos (Keeling) Islands: the Administrator's notices of public holidays under\n"
@@ -149,10 +180,28 @@ HEADERS = {
           ";;;; known from the press only is :secondary. Moves known only from python-holidays\n"
           ";;;; are not rows (those years are :provisional). docs/NEW-COUNTRY.md,\n"
           ";;;; egao1980/cl-stack-calendars#166.",
+    "FJ": ";;;; Fiji: the Minister's yearly declarations of public holidays (Employment\n"
+          ";;;; Relations Act 2007 ss 64-65; Gazette), every day of the year as a row. Lists\n"
+          ";;;; found: 2016, 2017 (Gazette Notices 68/2015, 68/2016 via the Government's\n"
+          ";;;; releases), 2023-2027 (fiji.gov.fj), 2026 Gazette Notice 95/2026. Other years\n"
+          ";;;; stay on the corpus. docs/NEW-COUNTRY.md, egao1980/cl-stack-calendars#166.",
+    "BN": ";;;; Brunei: the moving days of the PMO circulars on public holidays (Surat\n"
+          ";;;; Keliling Jabatan Perdana Menteri) for 2006, 2010, 2018-2020, 2022-2024, at\n"
+          ";;;; their nominal day (:appointed; the day 'sebagai ganti' follows from the rule\n"
+          ";;;; :bn-pmo-circular-in-lieu). The fixed days are rules. Other years stay on the\n"
+          ";;;; corpus. docs/NEW-COUNTRY.md, egao1980/cl-stack-calendars#166.",
+    "BH": ";;;; Bahrain: the Islamic days as the Prime Minister's circulars fix them\n"
+          ";;;; (:appointed; pmo.gov.bh news items of the circulars). The compensation days\n"
+          ";;;; follow from the rule :bh-pm-circular-compensation; New Year is a rule. Years\n"
+          ";;;; or days with no circular found have tabular estimates. Re-read 2026-12-10.\n"
+          ";;;; docs/NEW-COUNTRY.md, egao1980/cl-stack-calendars#166.",
 }
 
 
 NOTES = {
+    ("BN", 2010): "the circular lists Hari Raya Aidil Fitri on Saturday 11 September (in lieu of Friday 10 September, 1 Syawal) and Monday 13 September (4 Syawal); the nominal days here are 1 and 2 Syawal (10, 11 September), which give the same two dates",
+    ("BN", 2006): "Hari Raya Aidiladha 1427 on Sunday 31 December 2006 is replaced by Monday 1 January 2007 (in this circular; 2007 itself stays on the corpus)",
+    ("FJ", 2026): "GN 95/2026 (9 Oct 2026) rescinds Gazette Notice No. 70 of 2025 (date not seen; its list, as fiji.gov.fj still shows it, had Fiji Day on Saturday 10 October and no observed Monday)",
     ("CX", 2013): "the notice prints 'Chinese New Year (Day 2) Monday 11 February' and 'Day 1 Tuesday 12 February (in lieu of Sunday 10 February)': the labels look swapped; the dates are the notice's",
     ("CC", 2023): "notices 01/2023 and 03/2023 print 'Thursday, 6 June 2023' for the King's Birthday; 6 June 2023 was a Tuesday (the date wins)",
 }
@@ -168,6 +217,12 @@ def row_authority(cc, row):
         return f"Administrator of the Indian Ocean Territories, {terr} public holidays notice: {notice}"
     if cc == "SX":
         return "Ministry VSA, Department of Labour, Public Holiday Schedule (sintmaartengov.org)"
+    if cc == "BN":
+        return f"Prime Minister's Office circular on public holidays (Surat Keliling Jabatan Perdana Menteri), {row.get('notice') or ''}"
+    if cc == "BH":
+        return "Prime Minister's circular, as published by the Prime Minister's Office (pmo.gov.bh / crownprince.bh news item)"
+    if cc == "FJ":
+        return f"Declaration of public holidays (Employment Relations Act 2007 ss 64-65): {notice}"
     return notice
 
 
@@ -183,9 +238,23 @@ def build(cc: str) -> str:
                              "issued": "2015-08-03", "published": None, "url": lst["url"],
                              "notice": "IOT Gazette 03/2015 (Community Bulletin A38/2015, scanned)",
                              "confidence": "primary"})
+    if cc == "BN":
+        fixed = []
+        for row in rows:
+            row = dict(row)
+            if row["date"] == "2010-09-13":
+                row["date"] = "2010-09-11"
+            elif row.get("in_lieu_of"):
+                row["date"] = row["in_lieu_of"]
+            fixed.append(row)
+        rows = fixed
     by_year = defaultdict(list)
     for row in rows:
-        by_year[row["year"]].append(row)
+        if row.get("date"):
+            if cc == "BH":
+                # Known through the PMO news items, not the circular text.
+                row = {**row, "confidence": "secondary"}
+            by_year[row["year"]].append(row)
     out = [HEADERS[cc], "("]
     for year in sorted(by_year):
         entries = []

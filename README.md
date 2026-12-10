@@ -410,6 +410,10 @@ What changed in 0.62.0 (#166, small European states, part 3):
 
 - **XK, MD, AL, VA, IM** answer from rule calendars: XK from 2009, MD from 2004, AL from 2019, VA from 2000, IM from 2013. XK and AL weekend rules chain to the next working days; Bajram dates from the yearly lists, tabular estimates elsewhere (`:provisional`). MD, VA and IM are `:secondary` (transfers not collected, no official list, the Act unread). BA stays on the corpus (entity model, #199).
 
+What changed in 0.65.0 (#166, Pacific and Dutch Caribbean, part 3):
+
+- **BN, FJ, CW, AW, PR, BH** answer from rule calendars: BN for the circular years (2006, 2010, 2018-2020, 2022-2024), FJ for the list years (2016, 2017, 2023-2027), CW from 2008, AW from 2013, PR from 2015, BH 2022-2026. A calendar's `:coverage` may now have gaps (a list of year ranges; `coverage-ranges`, `coverage-span`); the corpus answers the gap years. BN, FJ, CW, AW gold, 0 differences. CW follows the Government list over the statute for 10 October and 15 December (secondary).
+
 What changed in 0.64.0 (#166, Pacific and Dutch Caribbean, part 2):
 
 - **PF, TO, CK, NF, AS, SR** answer from rule calendars: PF from 2011, TO from 2013, CK and AS from 2000, NF from 2017, SR from 2007. Seven new observance modules (Tonga s. 2 provisos, Cook Islands s. 3(2), Norfolk Island s. 9). TO gold 2021 and 2026, 0 differences; the others have spot tests. SR religious days are estimates (`:provisional`). Earlier years stay on the corpus.
