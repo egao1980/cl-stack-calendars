@@ -157,6 +157,16 @@ STATUTE_ADDED.update({
     "SH": [
         ("2022-09-19", "State Funeral of HM Queen Elizabeth II", "s. 5(2) direction No. 207, Gazette Extraordinary No. 94 of 13 Sep 2022, after the list"),
     ],
+    "GQ": [
+        ("2015-04-02", "Jueves Santo", "Easter 2015 was 5 April; the reprint prints Jueves Santo on 3 April"),
+        ("2015-06-04", "Corpus Christi", "Decreto 9/2007 art. 2 C; the reprint leaves it out"),
+        ("2024-12-09", "Inmaculada Concepción (Sunday 8 Dec)", "Decreto 9/2007 art. 4: the next working day; the reprint prints no substitutes"),
+    ],
+    "ST": [
+        ("2026-01-05", "Dia do Rei Amador (Sunday 4 Jan)", "Código do Trabalho art. 185.º n.º 2: Sunday -> the Monday; the portal prints no substitutes"),
+        ("2026-07-13", "Independência (Sunday 12 Jul)", "art. 185.º n.º 2"),
+        ("2026-09-07", "Forças Armadas (Sunday 6 Sep)", "art. 185.º n.º 2"),
+    ],
     "GA": [
         ("2016-03-27", "Pâques", "Décret 715/1992 art. 1 ('Pâques et lundi de Pâques'); the ministry page leaves it out"),
         ("2016-05-16", "Lundi de Pentecôte", "Décret 715/1992 art. 1; the ministry page leaves it out"),
@@ -183,6 +193,9 @@ LIST_SKIPPED: dict[str, dict[int, str]] = {
 # TO: the 2018 and 2023 releases list only the days moved.
 LIST_SKIPPED["TO"] = {2018: "the release lists only the moved days (spot tests)",
                       2023: "the release lists only the moved days (spot tests)"}
+
+# GW: the Portuguese Embassy list follows Decreto 1/2023 and prints no Eid dates.
+LIST_SKIPPED["GW"] = {2025: "embassy list: follows Decreto 1/2023 (the Code is followed), no Eid dates (spot tests)"}
 
 # LI: the LLV calendars list state-staff days off, not the ArG Art. 18 days.
 for _y in (2024, 2025, 2027):
@@ -239,6 +252,17 @@ STATUTE_REMOVED: dict[str, list[tuple[str, str]]] = {
         ("2023-06-28", "Ministry notice of 19 Jun 2023 set Eid-ul-Adha on 29 June"),
         ("2024-06-16", "Ministry notice of 10 Jun 2024 declared Monday 17 June"),
         ("2025-06-06", "Ministry notice of 28 May 2025 set Eid-ul-Adha on 7 June"),
+    ],
+    "GQ": [
+        ("2015-04-04", "Easter 2015 was 5 April: Viernes Santo is 3 April (the reprint prints 4 April)"),
+    ],
+    "ST": [
+        ("2026-01-04", "art. 185.º n.º 2: a Sunday holiday transita to the Monday"),
+        ("2026-07-12", "art. 185.º n.º 2"),
+        ("2026-09-06", "art. 185.º n.º 2"),
+        ("2026-01-17", "Príncipe day (Lei 6/2019 art. 2.º), regional: out of scope"),
+        ("2026-04-29", "Príncipe day, regional: out of scope"),
+        ("2026-08-15", "Príncipe day (São Lourenço / Santo António), regional: out of scope"),
     ],
     "SH": [
         ("2026-12-26", "s. 2(3) proclamation (Gazette Extraordinary No. 97 of 2025): Monday 28 December in lieu of that Saturday; the list prints both"),

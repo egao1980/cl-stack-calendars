@@ -29,6 +29,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | BF | normative | — | — | — | — | — | — | — | — |
 | BG | normative | yes | nationwide | 2004–2040 | 2000–2003 (secondary sources) | — | — | — | 22: Кодекс на труда, чл. 154 (официални празници) |
 | BH | normative | yes | — | — | — | — | — | secondary 2022–2026 | — |
+| BI | normative | yes | — | — | — | — | 2021 | provisional 2021–2040 | — |
 | BJ | normative | — | — | — | — | — | — | — | — |
 | BM | normative | yes | nationwide | 2016–2029 | — | — | — | secondary 2000–2006; secondary 2008–2015; secondary 2022 | 20: Public Holidays Act 1947, 1947 : 35 (consolidated to 2023 : 6) |
 | BN | normative | yes | nationwide | 2006–2024 | — | — | — | — | 9: Yearly PMO circular declaring public holidays, Surat Keliling Jabatan… |
@@ -77,9 +78,11 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | GH | normative | — | — | — | — | — | — | — | — |
 | GI | normative | yes | nationwide | 2000–2026 | — | — | 2027 | provisional 2002; provisional 2027–2040 | 63: Banking and Financial Dealings Act, Act No. 1973-20 (amended 1975-12,… |
 | GN | normative | — | — | — | — | — | — | — | — |
+| GQ | normative | yes | — | — | 2015–2024 (nationwide) | — | — | secondary 2008–2040 | — |
 | GR | normative | yes | public sector | 2000–2040 | — | — | — | — | 7: ΠΝΠ της 29.12.1980 (κυρώθηκε με τον Ν. 1157/1981): αργίες του δημοσίου |
 | GT | normative | — | — | — | — | — | — | — | — |
 | GU | normative | yes | — | — | — | — | — | — | — |
+| GW | normative | yes | — | — | — | — | 2027 | provisional 2022–2024; secondary 2025; provisional 2026–2040 | — |
 | GY | normative | yes | nationwide | 2019–2027 | — | — | 2028 | provisional 2000–2018; provisional 2020–2022; provisional 2026; secondary 2027; provisional 2028–2040 | 6: Public Holidays Act, Cap. 19:07 (Laws of Guyana), Act 25 of 1919; ame… |
 | HK | normative | yes | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 7: General Holidays Ordinance (Cap. 149), Schedule (replaced 35 of 1998 … |
 | HR | normative | yes | nationwide | 2000–2040 | — | — | — | — | 5: Zakon o blagdanima, spomendanu i neradnim danima u Republici Hrvatskoj |
@@ -126,6 +129,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | MK | normative | yes | nationwide | 2010–2025 | — | — | 2026 | provisional 2026–2040 | 18: Закон за празниците на Република Македонија, Службен весник на Републ… |
 | ML | normative | — | — | — | — | — | — | — | — |
 | MM | normative | — | — | — | — | — | — | — | — |
+| MR | normative | yes | — | — | — | — | 2027 | provisional 2000–2040 | — |
 | MS | normative | yes | nationwide | 2020–2026 | — | — | 2027 | provisional 2000–2012; provisional 2017; provisional 2027–2040 | 13: Public Holidays Act (Cap. 6.09), Act 19 of 1954, amended by S.R.O. 15… |
 | MT | normative | — | — | — | — | — | — | — | — |
 | MU | normative | yes | nationwide | 2015–2027 | — | — | — | — | 16: Public Holidays Act, Act 22 of 1968 (RL Mauritius, cap. P50) |
@@ -170,6 +174,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | SO | normative | — | — | — | — | — | — | — | — |
 | SR | normative | yes | — | — | — | — | 2007 | provisional 2007–2040 | — |
 | SS | normative | — | — | — | — | — | — | — | — |
+| ST | normative | yes | — | — | 2026–2026 (nationwide) | — | — | secondary 2019; secondary 2026–2040 | — |
 | SV | normative | — | — | — | — | — | — | — | — |
 | SX | normative | yes | nationwide | 2014–2024 | — | — | 2025 | provisional 2025–2040 | 15: Landsverordening Arbeidsregeling 2000, P.B. 2000, no. 67 (as amended … |
 | SY | normative | — | — | — | — | — | — | — | — |

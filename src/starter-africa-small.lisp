@@ -196,3 +196,165 @@
 (define-proclaimed-days "BW" botswana-holidays-calendar "bw/proclaimed.sexp"
   ;; Post-2006 amendments unknown: secondary except the gov.bw 2020 list.
   :years ((2020 2020 :primary) (2007 nil :secondary)))
+
+;;; --- Mauritania --------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +mr-loi+
+    "Loi n° 92.018 du 7 décembre 1992 fixant les fêtes légales, art. 1-2 (no substitute; other days by decree, art. 3), http://web.archive.org/web/20260117194120/https://fonctionpublique.gov.mr/sites/default/files/2023-11/LOI%2092.018%20DU%207%20D%C3%89CEMBRE%201992%20FIXANTLES%20F%C3%8ATES%20L%C3%89GALES%20EN%20MAURITANIE.pdf"))
+
+(define-calendar mauritania-holidays-calendar
+    (:register "MR" :constructor mauritania-holidays-calendar :coverage (2000))
+  ;; Weekend: weekends.lisp has no MR era, so Saturday-Sunday throughout. The
+  ;; Friday-Saturday weekend to 2014-09-30 rests on press reports only (no
+  ;; decree found) and is not modelled.
+  (:fixed "Jour de l'an" 1 1 :authority #.+mr-loi+)
+  (:fixed "Fête du Travail" 5 1 :authority #.+mr-loi+)
+  (:fixed "Journée de la libération de l'Afrique" 5 25 :authority #.+mr-loi+)
+  (:fixed "Fête nationale" 11 28 :authority #.+mr-loi+)
+  (:computed "Aïd el-Fitr" (appointed-dates "mr/proclaimed.sexp" "Aïd el-Fitr")
+   :authority "Loi 92.018 art. 1 (El Fitre); the date the 2024-2026 decrees imply (data/mr/proclaimed.sexp)")
+  (:computed "Aïd el-Fitr (estimated)" (unless-appointed "mr/proclaimed.sexp" "Aïd el-Fitr" #'eid-al-fitr)
+   :authority "Loi 92.018 art. 1 (El Fitre, one day); ESTIMATE (tabular 1 Shawwal), the moon-sighting committee's date not found")
+  (:computed "Aïd el-Adha" (appointed-dates "mr/proclaimed.sexp" "Aïd el-Adha")
+   :authority "Loi 92.018 art. 1 (El Adha); the date the 2024-2026 decrees imply (data/mr/proclaimed.sexp)")
+  (:computed "Aïd el-Adha (estimated)" (unless-appointed "mr/proclaimed.sexp" "Aïd el-Adha" #'eid-al-adha)
+   :authority "Loi 92.018 art. 1 (El Adha, one day); ESTIMATE (tabular 10 Dhu al-Hijjah)")
+  (:computed "Nouvel An de l'Hégire (estimated)" #'islamic-new-year-date
+   :authority "Loi 92.018 art. 1 ('Mouharram', read as 1 Muharram); ESTIMATE (tabular)")
+  (:computed "El Mawlid (estimated)" #'mawlid-date
+   :authority "Loi 92.018 art. 1 (El Mawlid, read as 12 Rabi' al-awwal); ESTIMATE (tabular)"))
+
+(define-proclaimed-days "MR" mauritania-holidays-calendar "mr/proclaimed.sexp"
+  ;; Every year leans on tabular Islamic dates (1 Muharram and Mawlid at least).
+  :years ((2000 nil :provisional)))
+
+;;; --- Equatorial Guinea -------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +gq-decreto+
+    "Decreto Núm. 9/2007, de 5 de febrero, por el que se fijan los días feriados, art. 2, https://web.archive.org/web/20250518185011/https://boe.gob.gq/files/Decreto%20de%20Fijaci%C3%B3n%20de%20los%20D%C3%ADas%20Feriados%20en%20Guinea%20Ecuatorial.pdf")
+  (defparameter +gq-calendario+
+    "Calendario laboral 2015 and 2024 (press reprints, guineainfomarket.com; the Orden Ministerial under art. 5 was not found, nor the first year): SECONDARY, https://web.archive.org/web/20250504175804/https://www.guineainfomarket.com/business/2024/03/29/calendario-laboral-de-guinea-ecuatorial-2024/"))
+
+(define-calendar equatorial-guinea-holidays-calendar
+    (:register "GQ" :constructor equatorial-guinea-holidays-calendar :coverage (2007))
+  ;; Art. 4 for the decree's own days, a Sunday read as the día inhábil
+  ;; (Saturday not settled). 2000-2006 (Decreto 34/1989, not found) stay on
+  ;; the corpus.
+  (:fixed "Año Nuevo" 1 1 :observed :gq-decreto-9-2007-art-4 :authority #.+gq-decreto+)
+  (:fixed "Día Internacional de la Mujer" 3 8 :from 2015 :authority #.+gq-calendario+)
+  (:easter "Jueves Santo" -3 :from 2015 :authority #.+gq-calendario+)
+  (:easter "Viernes Santo" -2 :authority #.+gq-decreto+)
+  (:fixed "Día Internacional del Trabajo" 5 1 :observed :gq-decreto-9-2007-art-4 :authority #.+gq-decreto+)
+  (:fixed "Día de la Liberación Africana" 5 25 :from 2015 :authority #.+gq-calendario+)
+  (:easter "Corpus Christi" 60 :authority #.+gq-decreto+)
+  (:fixed "Natalicio del Presidente de la República" 6 5 :observed :gq-decreto-9-2007-art-4 :authority #.+gq-decreto+)
+  (:fixed "Golpe de Libertad (Día de las Fuerzas Armadas)" 8 3 :observed :gq-decreto-9-2007-art-4 :authority #.+gq-decreto+)
+  (:fixed "Día de la Ley Fundamental (Constitución)" 8 15 :observed :gq-decreto-9-2007-art-4 :authority #.+gq-decreto+)
+  (:fixed "Día de la Independencia Nacional" 10 12 :observed :gq-decreto-9-2007-art-4 :authority #.+gq-decreto+)
+  (:fixed "Inmaculada Concepción" 12 8 :observed :gq-decreto-9-2007-art-4 :authority #.+gq-decreto+)
+  (:fixed "Navidad" 12 25 :observed :gq-decreto-9-2007-art-4 :authority #.+gq-decreto+))
+
+(define-proclaimed-days "GQ" equatorial-guinea-holidays-calendar "gq/proclaimed.sexp"
+  ;; Days added by Orden Ministerial (art. 5) are known only from two press
+  ;; reprints; their first year is unknown.
+  :years ((2007 2007 :primary) (2008 nil :secondary)))
+
+;;; --- São Tomé and Príncipe ---------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +st-ct+
+    "Código do Trabalho (Lei n.º 6/2019, DR I Série n.º 22 de 11 abr 2019, in force 2019-07-10) art. 185.º n.º 1, https://bwcimplementation.org/sites/default/files/resource/ST_Labour%20Code_PT.pdf")
+  (defparameter +st-lei-2025+
+    "Lei sobre feriados fixos, feriados móveis e datas marcantes (DR n.º 56, 29 Dec 2025; text not found), as listed by the Government tourism portal: SECONDARY, https://turismo.gov.st/en/guide-pratique/informations-utiles/holidays"))
+
+(define-calendar sao-tome-and-principe-holidays-calendar
+    (:register "ST" :constructor sao-tome-and-principe-holidays-calendar :coverage (2019))
+  ;; The pre-2019 holiday act was not found: 2019 before 10 July is the same
+  ;; list without the weekend rule (secondary). Príncipe days (17 January,
+  ;; 29 April, 15 August) are regional (Lei 6/2019 art. 2.º) and left out.
+  (:fixed "Dia do Ano Novo" 1 1 :observed :st-ct-2019-art-185-2 :observed-from (2019 7 10) :authority #.+st-ct+)
+  (:fixed "Dia do Rei Amador" 1 4 :observed :st-ct-2019-art-185-2 :observed-from (2019 7 10) :authority #.+st-ct+)
+  (:fixed "Dia dos Mártires da Liberdade" 2 3 :observed :st-ct-2019-art-185-2 :observed-from (2019 7 10) :authority #.+st-ct+)
+  (:easter "Quarta-Feira de Cinzas, Dia da Família São-Tomense" -46 :from 2026
+   :authority "Lei de 29 Dec 2025 (DR n.º 56) art. 2.º as quoted by STP-Press, https://www.stp-press.st/2026/02/17/sao-tome-e-principe-vive-o-1o-feriado-nacional-da-quarta-feira-de-cinzas-o-dia-de-bocado/")
+  (:fixed "Dia Internacional dos Trabalhadores" 5 1 :observed :st-ct-2019-art-185-2 :observed-from (2019 7 10) :authority #.+st-ct+)
+  (:fixed "Dia Mundial da Criança" 6 1 :from 2026 :observed :st-ct-2019-art-185-2 :authority #.+st-lei-2025+)
+  (:fixed "Dia da Independência Nacional" 7 12 :observed :st-ct-2019-art-185-2 :observed-from (2019 7 10) :authority #.+st-ct+)
+  (:fixed "Dia das Forças Armadas" 9 6 :observed :st-ct-2019-art-185-2 :observed-from (2019 7 10) :authority #.+st-ct+)
+  (:fixed "Dia das Nacionalizações das Roças" 9 30 :observed :st-ct-2019-art-185-2 :observed-from (2019 7 10) :authority #.+st-ct+)
+  (:fixed "Dia dos Fiéis Defuntos" 11 2 :from 2026 :observed :st-ct-2019-art-185-2 :authority #.+st-lei-2025+)
+  (:fixed "Dia da Assinatura do Acordo de Argel" 11 26 :from 2026 :observed :st-ct-2019-art-185-2 :authority #.+st-lei-2025+)
+  (:fixed "Dia de São Tomé e do Governo de Transição" 12 21 :observed :st-ct-2019-art-185-2 :observed-from (2019 7 10) :authority #.+st-ct+)
+  (:fixed "Dia do Natal ou da Família" 12 25 :observed :st-ct-2019-art-185-2 :observed-from (2019 7 10) :authority #.+st-ct+))
+
+(define-proclaimed-days "ST" sao-tome-and-principe-holidays-calendar "st/proclaimed.sexp"
+  ;; 2026 on: the new law's text was not found.
+  :years ((2019 2019 :secondary) (2020 2025 :primary) (2026 nil :secondary)))
+
+;;; --- Burundi -----------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +bi-decret+
+    "Décret n°100/150 du 7 juin 2021 (in force 2021-06-07), art. 1; art. 4 moves a Sunday holiday only 'lorsqu'il paraîtra inopportun' (no automatic substitute), https://web.archive.org/web/20240514031141/https://www.presidence.gov.bi/wp-content/uploads/2021/06/Liste-et-regime-des-jours-feries.pdf"))
+
+(define-calendar burundi-holidays-calendar
+    (:register "BI" :constructor burundi-holidays-calendar :coverage (2021))
+  ;; 2021 before 7 June falls under the 2006 decree (not read): the same days
+  ;; without 8 June are assumed (secondary).
+  (:fixed "Premier Jour du nouvel an" 1 1 :authority #.+bi-decret+)
+  (:fixed "Fête de l'Unité et de la Réconciliation Nationales" 2 5 :authority #.+bi-decret+)
+  (:fixed "Commémoration de l'Assassinat du Président Cyprien Ntaryamira" 4 6 :authority #.+bi-decret+)
+  (:easter "Ascension" 39 :authority #.+bi-decret+)
+  (:fixed "Fête Internationale du Travail" 5 1 :authority #.+bi-decret+)
+  (:fixed "Journée Nationale du Patriotisme" 6 8 :from 2021 :authority #.+bi-decret+)
+  (:fixed "Anniversaire de l'Indépendance" 7 1 :authority #.+bi-decret+)
+  (:fixed "Assomption" 8 15 :authority #.+bi-decret+)
+  (:fixed "Commémoration de l'Assassinat du Héros National, le Prince Louis Rwagasore" 10 13 :authority #.+bi-decret+)
+  (:fixed "Commémoration de l'Assassinat du Président Melchior Ndadaye" 10 21 :authority #.+bi-decret+)
+  (:fixed "Toussaint" 11 1 :authority #.+bi-decret+)
+  (:fixed "Noël" 12 25 :authority #.+bi-decret+)
+  (:computed "Aïd el-Fitr (estimated)" #'eid-al-fitr
+   :authority "Décret 100/150 art. 1(13) (l'Aid-El-Fithr); ESTIMATE (tabular 1 Shawwal), no announcing body found")
+  (:computed "Aïd el-Adha (estimated)" #'eid-al-adha
+   :authority "Décret 100/150 art. 1(14) (l'Aid-El-Hadj); ESTIMATE (tabular 10 Dhu al-Hijjah)"))
+
+(define-proclaimed-days "BI" burundi-holidays-calendar "bi/proclaimed.sexp"
+  ;; Both Eids are estimates every year; art. 4 moves need a decision.
+  :years ((2021 nil :provisional)))
+
+;;; --- Guinea-Bissau -----------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +gw-ct+
+    "Código do Trabalho (Lei n.º 7/2022, BO n.º 29 supl., 19 jul 2022) art. 141.º n.º 2 (no substitute: n.º 3 needs special legislation), https://archive.org/details/742984686-co-digo-de-trabalho-lei-no-7-2022")
+  (defparameter +gw-ct-1-2023+
+    "Código do Trabalho (Lei n.º 7/2022) art. 141.º n.º 2; Decreto n.º 1/2023 (known from press only) drops the day for 2023-2026 and practice followed it; the Code (a law) is followed here, SECONDARY from 2023, https://archive.org/details/742984686-co-digo-de-trabalho-lei-no-7-2022"))
+
+(define-calendar guinea-bissau-holidays-calendar
+    (:register "GW" :constructor guinea-bissau-holidays-calendar :coverage (2022))
+  ;; Optional days (Carnival, Good Friday: art. 143.º) and the civil-service
+  ;; 'dispensa de serviço' days are out of scope; 14 November has no source.
+  (:fixed "Ano Novo" 1 1 :authority #.+gw-ct+)
+  (:fixed "Dia dos Heróis Nacionais" 1 20 :authority #.+gw-ct+)
+  (:fixed "Dia do Início da Luta Armada de Libertação Nacional" 1 23 :authority #.+gw-ct-1-2023+)
+  (:fixed "Dia Internacional da Mulher" 3 8 :authority #.+gw-ct-1-2023+)
+  (:easter "Domingo de Páscoa" 0 :authority #.+gw-ct+)
+  (:fixed "Dia Internacional dos Trabalhadores" 5 1 :authority #.+gw-ct+)
+  (:fixed "Dia dos Mártires de Pindjiguiti" 8 3 :authority #.+gw-ct-1-2023+)
+  (:fixed "Dia da Independência Nacional" 9 24 :authority #.+gw-ct+)
+  (:fixed "Natal" 12 25 :authority #.+gw-ct+)
+  (:computed "Korité" (appointed-dates "gw/proclaimed.sexp" "Korité")
+   :authority "Código do Trabalho art. 141.º n.º 2 j); the date the government communiqué fixes (data/gw/proclaimed.sexp)")
+  (:computed "Korité (estimated)" (unless-appointed "gw/proclaimed.sexp" "Korité" #'eid-al-fitr)
+   :authority "Código do Trabalho art. 141.º n.º 2 j); ESTIMATE (tabular 1 Shawwal), only in a year with no communiqué found")
+  (:computed "Tabaski" (appointed-dates "gw/proclaimed.sexp" "Tabaski")
+   :authority "Código do Trabalho art. 141.º n.º 2 j); the date the government communiqué fixes (data/gw/proclaimed.sexp)")
+  (:computed "Tabaski (estimated)" (unless-appointed "gw/proclaimed.sexp" "Tabaski" #'eid-al-adha)
+   :authority "Código do Trabalho art. 141.º n.º 2 j); ESTIMATE (tabular 10 Dhu al-Hijjah), only in a year with no communiqué found"))
+
+(define-proclaimed-days "GW" guinea-bissau-holidays-calendar "gw/proclaimed.sexp"
+  ;; 2022: Jan-Jul under Decreto 1/2002 (not found); 2023 on: Decreto 1/2023
+  ;; conflicts with the Code. Eids estimated where no communiqué was found.
+  :years ((2022 2024 :provisional) (2025 2025 :secondary) (2026 nil :provisional)))

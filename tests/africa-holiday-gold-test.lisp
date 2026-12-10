@@ -120,3 +120,80 @@
   (ok (eq :primary (bw-confidence 2020)))
   (ok (eq :secondary (bw-confidence 2024)) "amendments after 2006 unknown")
   (ok (%corpus-answers-p "BW" 2005 9 30) "before 2007 the corpus answers"))
+
+;;; --- Mauritania --------------------------------------------------------------------
+
+(define-caribbean-gold-tests "MR" mauritania-holidays-calendar)
+
+(deftest mr-statute-spot-dates
+  ;; No official list; Loi 92.018 and the decrees announced by AMI.
+  (%spot "MR" '((2024 4 11 t "decree: compensated day after Aïd el-Fitr")
+                (2024 6 17 t "Aïd el-Adha 1445 as the decree implies")
+                (2024 6 16 nil "the tabular date; the decree wins")
+                (2024 11 29 t "decree: Friday after Fête nationale")
+                (2026 1 2 t "decree: Friday after New Year")
+                (2025 5 25 t "Africa Day on a Sunday")
+                (2025 5 26 nil "no substitute in the law")))
+  (ok (eq :provisional (mr-confidence 2010)) "Islamic days estimated")
+  (ok (eq :provisional (mr-confidence 2025)) "1 Muharram and Mawlid estimated"))
+
+;;; --- Equatorial Guinea -------------------------------------------------------------
+
+(define-caribbean-gold-tests "GQ" equatorial-guinea-holidays-calendar)
+
+(deftest gq-statute-spot-dates
+  (%spot "GQ" '((2024 12 9 t "art. 4: Inmaculada Concepción Sunday -> the next working day")
+                (2024 8 5 nil "Saturday 3 August: Saturday not read as inhábil")
+                (2015 3 8 t "Día de la Mujer (2015 calendar)")
+                (2014 3 8 nil "before the first calendar seen")
+                (2024 5 30 t "Corpus Christi, Easter + 60")))
+  (ok (eq :primary (gq-confidence 2007)))
+  (ok (eq :secondary (gq-confidence 2020)) "Orden Ministerial days from press reprints")
+  (ok (%corpus-answers-p "GQ" 2006 6 5) "before 2007 the corpus answers"))
+
+;;; --- São Tomé and Príncipe ---------------------------------------------------------
+
+(define-caribbean-gold-tests "ST" sao-tome-and-principe-holidays-calendar)
+
+(deftest st-statute-spot-dates
+  (%spot "ST" '((2020 7 13 t "art. 185.º n.º 2: Sunday 12 July -> Monday (STP-Press 2020-07-09)")
+                (2020 7 12 nil "the Sunday transita")
+                (2021 12 24 t "art. 185.º n.º 2: Saturday 25 December -> Friday")
+                (2021 12 25 nil "the Saturday is antecipado")
+                (2019 2 3 t "before 2019-07-10: no weekend rule")
+                (2019 2 4 nil "no Monday before the Code")
+                (2026 2 18 t "Quarta-Feira de Cinzas, Lei of 29 Dec 2025 art. 2.º")
+                (2026 8 15 nil "Príncipe day: regional")
+                (2025 1 4 nil "Dia do Rei Amador on a Saturday -> Friday 3 January")
+                (2025 1 3 t "art. 185.º n.º 2")))
+  (ok (eq :primary (st-confidence 2022)))
+  (ok (eq :secondary (st-confidence 2026)) "the 2025 law's text was not found")
+  (ok (%corpus-answers-p "ST" 2018 7 12) "before 2019 the corpus answers"))
+
+;;; --- Burundi -----------------------------------------------------------------------
+
+(define-caribbean-gold-tests "BI" burundi-holidays-calendar)
+
+(deftest bi-statute-spot-dates
+  (%spot "BI" '((2021 6 8 t "Décret 100/150 art. 1(6), in force 7 June 2021")
+                (2022 5 1 t "Labour Day on a Sunday")
+                (2022 5 2 nil "art. 4 is conditional: no automatic Monday")
+                (2023 10 21 t "Ndadaye commemoration")))
+  (ok (eq :provisional (bi-confidence 2023)) "Eids estimated")
+  (ok (%corpus-answers-p "BI" 2020 6 8) "before 2021 the corpus answers"))
+
+;;; --- Guinea-Bissau -----------------------------------------------------------------
+
+(define-caribbean-gold-tests "GW" guinea-bissau-holidays-calendar)
+
+(deftest gw-statute-spot-dates
+  (%spot "GW" '((2025 6 7 t "Tabaski, feriado nacional on the Saturday")
+                (2025 6 6 nil "Friday: dispensa de serviço only")
+                (2026 3 20 t "Korité communiqué")
+                (2023 1 23 t "Código art. 141.º (Decreto 1/2023 drops it: conflict)")
+                (2023 11 14 nil "no source for 14 November")
+                (2025 4 18 nil "Good Friday is optional (art. 143.º)")
+                (2024 9 24 t "Independence Day")))
+  (ok (eq :secondary (gw-confidence 2025)))
+  (ok (gw-provisional-year-p 2027))
+  (ok (%corpus-answers-p "GW" 2021 1 23) "before 2022 the corpus answers"))

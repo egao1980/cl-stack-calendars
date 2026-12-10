@@ -121,6 +121,8 @@ observe their nominal date only, and passes and bridges are left out."
     (:bw-cap-03-07-s-2-1-i :bw-cap-03-07-s-2-1-i)
     (:bw-cap-03-07-s-2-1-ii :bw-cap-03-07-s-2-1-ii)
     (:bw-cap-03-07-s-2-1-iii :bw-cap-03-07-s-2-1-iii)
+    (:gq-decreto-9-2007-art-4 :substitute-queue :gq-decreto-9-2007-art-4)
+    (:st-ct-2019-art-185-2 :st-ct-2019-art-185-2)
     (:next-weekday :substitute-queue :next-weekday)
     (:monday :substitute-queue :next-weekday)
     (:previous-weekday :backward-substitute :previous-weekday)

@@ -218,7 +218,12 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("NA" . namibia-holidays-calendar)
     ("SH" . saint-helena-holidays-calendar)
     ("GA" . gabon-holidays-calendar)
-    ("BW" . botswana-holidays-calendar))
+    ("BW" . botswana-holidays-calendar)
+    ("MR" . mauritania-holidays-calendar)
+    ("GQ" . equatorial-guinea-holidays-calendar)
+    ("ST" . sao-tome-and-principe-holidays-calendar)
+    ("BI" . burundi-holidays-calendar)
+    ("GW" . guinea-bissau-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -348,7 +353,11 @@ compensation days; MU: All Saints every year (no Assumption in even years),
 no Hindu days before 2020, festival dates off by a day, no s. 3(3) Mondays;
 NA: no Genocide Remembrance Day or proclaimed days; SH: Queen's Birthday in
 April, government-office days as public; GA: no 17 August, Ascension or
-Easter/Whit Sunday; BW: no 1 October, missing proviso (ii) Tuesdays; #166). The corpus file stays
+Easter/Whit Sunday; BW: no 1 October, missing proviso (ii) Tuesdays; MR:
+no decree compensated days, computed Eids; GQ: substitutes before 2007, no
+8 March, Maundy Thursday or 25 May; ST: no 4 January, substitutes before
+2019, no 2026 days; BI: no 8 June; GW: no 23 January, 14 November with no
+source; #166). The corpus file stays
 as shipped; its days are no longer consulted.")
 
 (defclass normative-country-calendar (country-holiday-calendar)
