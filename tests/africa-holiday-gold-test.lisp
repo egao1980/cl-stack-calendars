@@ -197,3 +197,70 @@
   (ok (eq :secondary (gw-confidence 2025)))
   (ok (gw-provisional-year-p 2027))
   (ok (%corpus-answers-p "GW" 2021 1 23) "before 2022 the corpus answers"))
+
+;;; --- Comoros -----------------------------------------------------------------------
+
+(define-caribbean-gold-tests "KM" comoros-holidays-calendar)
+
+(deftest km-statute-spot-dates
+  (%spot "KM" '((2026 2 17 t "Réconciliation nationale, Décret 25-147 art. 1(2)")
+                (2026 7 7 t "lendemain de l'Indépendance")
+                (2026 1 2 t "Décret 25-154: bridge Friday")
+                (2026 3 18 nil "Cheikh Al Maarouf dropped by Décret 25-147")
+                (2028 11 13 nil "12 November on a Sunday: no substitute")))
+  (ok (eq :provisional (km-confidence 2026)) "Islamic days estimated")
+  (ok (%corpus-answers-p "KM" 2025 3 18) "before 2026 the corpus answers"))
+
+;;; --- Eritrea -----------------------------------------------------------------------
+
+(define-caribbean-gold-tests "ER" eritrea-holidays-calendar)
+
+(deftest er-spot-dates
+  ;; Ministry of Information reports on the day.
+  (%spot "ER" '((2024 1 20 t "Timket, MoI 20 January 2024")
+                (2024 1 19 nil "Timket moves in a Gregorian leap year")
+                (2023 9 12 t "Ge'ez New Year before an Ethiopian leap year")
+                (2024 9 11 t "Ge'ez New Year")
+                (2024 9 12 nil "not 12 September in 2024")
+                (2023 9 28 t "Meskel")
+                (2011 8 31 t "Eid al-Fitr, MoI report (the tabular date is 30 August)")
+                (2015 9 24 t "Eid al-Adha, MoI report")
+                (2026 4 12 t "Fasika")
+                (2025 6 22 nil "Martyrs' Day 2025 is a Friday: 20 June only")))
+  (ok (eq :secondary (er-confidence 2024)))
+  (ok (eq :provisional (er-confidence 2020)) "Islamic days estimated")
+  (ok (%corpus-answers-p "ER" 2009 5 24) "before 2010 the corpus answers"))
+
+;;; --- The Gambia --------------------------------------------------------------------
+
+(define-caribbean-gold-tests "GM" gambia-holidays-calendar)
+
+(deftest gm-spot-dates
+  ;; Office of the President releases.
+  (%spot "GM" '((2021 8 16 t "Assumption on a Sunday: Monday declared")
+                (2022 7 11 t "Tobaski: only Monday 11 July declared")
+                (2022 7 12 nil "no second Tobaski day in 2022")
+                (2024 2 19 t "Independence Day on a Sunday: Monday declared")
+                (2025 3 31 t "Koriteh: Monday 31 March declared")
+                (2025 3 30 nil "the Sunday was not declared")
+                (2025 7 22 nil "22 July no longer a holiday")
+                (2026 8 26 t "Maulid: the day after 12 Rabi' al-awwal")
+                (2023 12 26 t "Boxing Day")))
+  (ok (eq :primary (gm-confidence 2025)))
+  (ok (eq :provisional (gm-confidence 2023)) "estimated Islamic days")
+  (ok (%corpus-answers-p "GM" 2019 7 22) "before 2020 the corpus answers")
+  (ok (%corpus-answers-p "GM" 2027 2 18) "after 2026 the corpus answers"))
+
+;;; --- Eswatini ----------------------------------------------------------------------
+
+(define-caribbean-gold-tests "SZ" eswatini-holidays-calendar)
+
+(deftest sz-statute-spot-dates
+  (%spot "SZ" '((2022 12 27 t "s. 2(b): Boxing Day on a Monday gives Tuesday")
+                (2021 12 27 t "s. 2(a): Boxing Day on a Sunday gives Monday")
+                (2021 4 19 t "King's Birthday")
+                (2020 4 20 t "s. 2(a): King's Birthday on a Sunday")
+                (2024 12 28 nil "no fixed Incwala")
+                (2024 9 2 nil "no fixed Umhlanga")
+                (2024 6 10 nil "no Commonwealth Day")))
+  (ok (eq :secondary (sz-confidence 2024))))

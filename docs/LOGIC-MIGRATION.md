@@ -168,6 +168,7 @@ Queues: `:weekday` (no weekend day, not occupied) and `:workday` (a working day:
 | `:bw-cap-03-07-s-2-1-i`, `-ii`, `-iii` | Botswana Cap. 03:07 s. 2(1) provisos | kept; Sunday → Monday if free; (ii) Monday adds Tuesday; (iii) Saturday adds Monday |
 | `:gq-decreto-9-2007-art-4` | Equatorial Guinea Decreto 9/2007 art. 4 | kept; Sunday → `:weekday` |
 | `:st-ct-2019-art-185-2` | São Tomé Código do Trabalho art. 185.º n.º 2 | Sat → Friday, Sun → Monday (moves) |
+| `:sz-pha-1938-s-2-a`, `-b` | Eswatini Public Holidays Act 1938 s. 2 provisos | kept; Sunday adds Monday; (b) Boxing Day on Monday adds Tuesday |
 | `:me-zakon-cl-3` | ME Zakon o državnim i drugim praznicima čl. 2-3 | kept; Sunday → `:weekday` (a Sunday first day lands on the Tuesday) |
 | `:nyse-rule-7-2` | NYSE Rule 7.2 | Sat → Friday unless the Friday ends a month (`month-start`), Sun → `:weekday` |
 | `:nearest-weekday`, `:sunday-to-monday`, `:substitute-next`, `:sunday-next`, `:sunday-monday`, `:next-weekday` (+ `:monday`), `:previous-weekday` | mechanical atoms; the data rule's `:authority` cites the exchange | as named; backward moves take the nearest earlier free weekday (`:max`) |

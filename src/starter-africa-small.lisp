@@ -358,3 +358,194 @@
   ;; 2022: Jan-Jul under Decreto 1/2002 (not found); 2023 on: Decreto 1/2023
   ;; conflicts with the Code. Eids estimated where no communiqué was found.
   :years ((2022 2024 :provisional) (2025 2025 :secondary) (2026 nil :provisional)))
+
+;;; --- Comoros -----------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +km-decret+
+    "Décret N°25-147/PR du 19 décembre 2025 fixant la liste des jours fériés, chômés et payés, art. 1 (in force 2025-12-19; no substitute: art. 3 bridge days only by specific decree), https://munganyo.km/decrees/526?type=decret"))
+
+(defun km-eid-al-fitr-days (year)
+  "Décret 25-147 art. 1(1): the three days after 29 Ramadan, ESTIMATED as
+tabular 1-3 Shawwal (30 Ramadan in a 30-day month is not modelled)."
+  (let ((d (eid-al-fitr year)))
+    (when d (list d (+ d 1) (+ d 2)))))
+
+(defun km-eid-al-adha-days (year)
+  "Décret 25-147 art. 1(1): the day of Eid al-Adha and the next, ESTIMATED as
+tabular 10-11 Dhu al-Hijjah."
+  (let ((d (eid-al-adha year)))
+    (when d (list d (+ d 1)))))
+
+(define-calendar comoros-holidays-calendar
+    (:register "KM" :constructor comoros-holidays-calendar :coverage (2026))
+  ;; 2000-2025 (Décrets 99-168/CE, 03-066/PR, 06-192/PR, texts not found) stay
+  ;; on the corpus. Islamic days by moon sighting: tabular estimates.
+  (:fixed "Jour de l'An" 1 1 :authority #.+km-decret+)
+  (:fixed "Jour de la Réconciliation nationale" 2 17 :authority #.+km-decret+)
+  (:fixed "Fête internationale du Travail" 5 1 :authority #.+km-decret+)
+  (:fixed "Fête de l'Indépendance" 7 6 :authority #.+km-decret+)
+  (:fixed "Lendemain de la Fête de l'Indépendance" 7 7 :authority #.+km-decret+)
+  (:fixed "Jour de l'Admission des Comores aux Nations Unies" 11 12 :authority #.+km-decret+)
+  (:computed "Premier jour de l'An musulman (estimated)" #'islamic-new-year-date
+   :authority "Décret 25-147/PR art. 1(1); ESTIMATE (tabular 1 Muharram), no announcing body found")
+  (:computed "Naissance du Prophète Muhammad (estimated)" #'mawlid-date
+   :authority "Décret 25-147/PR art. 1(1); ESTIMATE (tabular 12 Rabi' al-awwal)")
+  (:computed "Idé El Fitr (estimated)" #'km-eid-al-fitr-days
+   :authority "Décret 25-147/PR art. 1(1) (les trois jours suivant le 29 du mois de Ramadan); ESTIMATE (tabular 1-3 Shawwal)")
+  (:computed "Idé El Kabir (estimated)" #'km-eid-al-adha-days
+   :authority "Décret 25-147/PR art. 1(1) (le jour et le lendemain de l'Idé El Kabir); ESTIMATE (tabular 10-11 Dhu al-Hijjah)"))
+
+(define-proclaimed-days "KM" comoros-holidays-calendar "km/proclaimed.sexp"
+  :years ((2026 nil :provisional)))
+
+;;; --- Eritrea -----------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +er-list+
+    "No holiday statute or official list found (Labour Proclamation 118/2001 art. 55 pays 'public holidays recognized by law', moves none): SECONDARY")
+  (defun %er-auth (attested)
+    "+ER-LIST+ plus what attests the day (read time)."
+    (concatenate 'string +er-list+ "; " attested)))
+
+(define-calendar eritrea-holidays-calendar
+    (:register "ER" :constructor eritrea-holidays-calendar :coverage (2010))
+  ;; No substitute (Proclamation 118/2001 art. 55(1), (3)). Ge'ez-calendar days
+  ;; as for ET (datetime-protocol): Ge'ez New Year and Meskel a day later in
+  ;; 2003, 2007, ... 2039; Timket on 20 January in Gregorian leap years (MoI:
+  ;; 20 January 2012, 2020, 2024).
+  (:fixed "New Year's Day" 1 1
+   :authority #.(%er-auth "MoI column, https://shabait.com/2017/01/01/happy-new-year/"))
+  (:fixed "Ge'ez Christmas (Lidet)" 1 7
+   :authority #.(%er-auth "MoI report, https://shabait.com/2018/01/08/geez-christmas-celebrated-nationwide/"))
+  (:computed "Epiphany (Timket)"
+             (lambda (y) (datetime-protocol:ethiopic-dates-in-gregorian-year y 5 11))
+   :authority #.(%er-auth "11 Tir; MoI report of 20 January 2024, https://shabait.com/2024/01/20/timket-celebrated-nationwide/"))
+  (:fixed "Fenkil Day" 2 10
+   :authority #.(%er-auth "the corpus list; MoI reports a regional commemoration only"))
+  (:fixed "International Women's Day" 3 8
+   :authority #.(%er-auth "MoI report, https://shabait.com/2019/03/08/international-womens-day-colorfully-celebrated-nationwide/"))
+  (:easter "Good Friday (Siklet)" -2 :orthodox t
+   :authority #.(%er-auth "the corpus list; no MoI report found"))
+  (:easter "Easter (Fasika)" 0 :orthodox t
+   :authority #.(%er-auth "MoI report of 12 April 2026, https://shabait.com/2026/04/12/easter-holiday-celebrated-nationwide-2/"))
+  (:fixed "Workers' Day" 5 1
+   :authority #.(%er-auth "the corpus list; no MoI report found"))
+  (:fixed "Independence Day" 5 24
+   :authority #.(%er-auth "MoI report, https://shabait.com/2016/05/24/eritreas-silver-jubilee-independence-anniversary-celebrated-with-deep-enthusiasm/"))
+  (:fixed "Martyrs' Day" 6 20
+   :authority #.(%er-auth "MoI report, https://shabait.com/2014/06/20/martyrs-day-commemorated-with-patriotic-zeal-at-home-and-abroad/"))
+  (:fixed "Revolution Day" 9 1
+   :authority #.(%er-auth "MoI report, https://shabait.com/2016/09/02/55th-anniversary-of-the-armed-struggle-for-independence-commemorated-nationwide/"))
+  (:computed "Ge'ez New Year (Kudus Yohannes)"
+             (lambda (y) (datetime-protocol:ethiopic-new-year-date y))
+   :authority #.(%er-auth "1 Meskerem; MoI report, https://shabait.com/2026/09/11/public-celebration-in-connection-with-kudus-yohannes-holiday/"))
+  (:computed "Meskel"
+             (lambda (y) (datetime-protocol:ethiopic-dates-in-gregorian-year y 1 17))
+   :authority #.(%er-auth "17 Meskerem; MoI report, https://shabait.com/2018/09/27/meskel-holiday-celebrated-nationwide/"))
+  (:fixed "Christmas Day" 12 25
+   :authority #.(%er-auth "status unconfirmed: only a MoI column names it among the December holidays, https://shabait.com/2019/12/28/eritreas-christmas-twin-holidays/"))
+  (:computed "Eid al-Fitr" (appointed-dates "er/proclaimed.sexp" "Eid al-Fitr")
+   :authority #.(%er-auth "the day the MoI report gives (data/er/proclaimed.sexp)"))
+  (:computed "Eid al-Fitr (estimated)" (unless-appointed "er/proclaimed.sexp" "Eid al-Fitr" #'eid-al-fitr)
+   :authority #.(%er-auth "ESTIMATE (tabular 1 Shawwal), in a year with no MoI report found"))
+  (:computed "Eid al-Adha" (appointed-dates "er/proclaimed.sexp" "Eid al-Adha")
+   :authority #.(%er-auth "the day the MoI report gives (data/er/proclaimed.sexp)"))
+  (:computed "Eid al-Adha (estimated)" (unless-appointed "er/proclaimed.sexp" "Eid al-Adha" #'eid-al-adha)
+   :authority #.(%er-auth "ESTIMATE (tabular 10 Dhu al-Hijjah), in a year with no MoI report found"))
+  (:computed "Mawlid" (appointed-dates "er/proclaimed.sexp" "Mawlid")
+   :authority #.(%er-auth "the day the MoI report gives (data/er/proclaimed.sexp)"))
+  (:computed "Mawlid (estimated)" (unless-appointed "er/proclaimed.sexp" "Mawlid" #'mawlid-date)
+   :authority #.(%er-auth "ESTIMATE (tabular 12 Rabi' al-awwal), in a year with no MoI report found")))
+
+(define-proclaimed-days "ER" eritrea-holidays-calendar "er/proclaimed.sexp"
+  ;; Blocks say :secondary where all three Islamic dates are reported.
+  :years ((2010 nil :provisional)))
+
+;;; --- The Gambia --------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +gm-op+
+    "Declared each year by Office of the President press release under s. 76(1) of the 1997 Constitution (no Public Holidays Act found), e.g. https://op.gov.gm/media-advisory-public-holidays"))
+
+(defun gm-two-days (estimate)
+  "ESTIMATE's day, and the next from 2022 (the 19 July 2021 advisory: both Eids
+two-day public holidays henceforth)."
+  (lambda (year)
+    (let ((d (funcall estimate year)))
+      (cond ((null d) nil)
+            ((>= year 2022) (list d (+ d 1)))
+            (t d)))))
+
+(defun gm-ashura (year)
+  "Tabular 10 Muharram in YEAR (an ESTIMATE)."
+  (islamic-date-in-gregorian-year year 1 10))
+
+(defun gm-mawlid-holiday (year)
+  "The day after tabular 12 Rabi' al-awwal: the declared day follows the night
+of the Mawlid (2021, 2025, 2026 releases). An ESTIMATE."
+  (let ((d (mawlid-date year))) (when d (+ d 1))))
+
+(define-calendar gambia-holidays-calendar
+    (:register "GM" :constructor gambia-holidays-calendar :coverage (2020 . 2026))
+  ;; The 2021 advisory's weekend-Monday policy is applied by declaration, not
+  ;; always (2025, 2026): no automatic substitute, the declared Mondays are
+  ;; rows. 22 July (not in the 2021 list) and Laylat al-Qadr (never declared)
+  ;; are left out.
+  (:fixed "New Year's Day" 1 1 :authority #.+gm-op+)
+  (:fixed "Independence Day" 2 18 :authority #.+gm-op+)
+  (:easter "Good Friday" -2 :authority #.+gm-op+)
+  (:easter "Easter Monday" 1 :authority #.+gm-op+)
+  (:fixed "Workers' Day" 5 1 :authority #.+gm-op+)
+  (:fixed "Africa Day" 5 25 :authority #.+gm-op+)
+  (:fixed "Assumption Day (Sang Marie)" 8 15 :authority #.+gm-op+)
+  (:fixed "Christmas Day" 12 25 :authority #.+gm-op+)
+  (:fixed "Boxing Day" 12 26 :from 2021
+   :authority "In the 19 July 2021 advisory and the 2023-2025 releases (2020 not known), https://op.gov.gm/media-advisory-public-holidays")
+  (:computed "Koriteh" (appointed-dates "gm/proclaimed.sexp" "Koriteh")
+   :authority "The declared days (data/gm/proclaimed.sexp)")
+  (:computed "Koriteh (estimated)" (unless-appointed "gm/proclaimed.sexp" "Koriteh" (gm-two-days #'eid-al-fitr))
+   :authority "ESTIMATE (tabular 1 Shawwal; two days from 2022 per the 2021 advisory), in a year with no release found")
+  (:computed "Tobaski" (appointed-dates "gm/proclaimed.sexp" "Tobaski")
+   :authority "The declared days (data/gm/proclaimed.sexp)")
+  (:computed "Tobaski (estimated)" (unless-appointed "gm/proclaimed.sexp" "Tobaski" (gm-two-days #'eid-al-adha))
+   :authority "ESTIMATE (tabular 10 Dhu al-Hijjah; two days from 2022), in a year with no release found")
+  (:computed "Yawm al-Ashura" (appointed-dates "gm/proclaimed.sexp" "Yawm al-Ashura")
+   :authority "The declared day (data/gm/proclaimed.sexp)")
+  (:computed "Yawm al-Ashura (estimated)" (unless-appointed "gm/proclaimed.sexp" "Yawm al-Ashura" #'gm-ashura)
+   :authority "ESTIMATE (tabular 10 Muharram), in a year with no release found")
+  (:computed "Mawlid al-Nabi (Gamo)" (appointed-dates "gm/proclaimed.sexp" "Mawlid al-Nabi (Gamo)")
+   :authority "The declared day (data/gm/proclaimed.sexp)")
+  (:computed "Mawlid al-Nabi (Gamo) (estimated)" (unless-appointed "gm/proclaimed.sexp" "Mawlid al-Nabi (Gamo)" #'gm-mawlid-holiday)
+   :authority "ESTIMATE (the day after tabular 12 Rabi' al-awwal), in a year with no release found"))
+
+(define-proclaimed-days "GM" gambia-holidays-calendar "gm/proclaimed.sexp"
+  :years ((2020 2026 :provisional)))
+
+;;; --- Eswatini ----------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +sz-act+
+    "Public Holidays Act, 1938 (Act 71 of 1938) Schedule, as consolidated to 1 December 1998 (later notices not found: SECONDARY), http://web.archive.org/web/20250916041649/https://eswatinilii.org/akn/sz/act/1938/71/eng@1998-12-01"))
+
+(define-calendar eswatini-holidays-calendar
+    (:register "SZ" :constructor eswatini-holidays-calendar :coverage (2000))
+  ;; Umhlanga and Incwala are set by announcement each year (the Schedule's
+  ;; dates are stale) and are left out; Commonwealth Day (in the 1998
+  ;; Schedule, not observed) is left out.
+  (:fixed "New Year's Day" 1 1 :observed :sz-pha-1938-s-2-a :authority #.+sz-act+)
+  (:easter "Good Friday" -2 :authority #.+sz-act+)
+  (:easter "Easter Monday" 1 :authority #.+sz-act+)
+  (:fixed "King's Birthday" 4 19 :observed :sz-pha-1938-s-2-a :authority #.+sz-act+)
+  (:fixed "National Flag Day" 4 25 :observed :sz-pha-1938-s-2-a :authority #.+sz-act+)
+  (:fixed "Workers' Day" 5 1 :observed :sz-pha-1938-s-2-a
+   :authority "Not in the 1998 consolidated Schedule; the amending notice was not found; kept as the corpus has it: SECONDARY")
+  (:easter "Ascension Day" 39 :authority #.+sz-act+)
+  (:fixed "Public Holiday (King Sobhuza II's Birthday)" 7 22 :observed :sz-pha-1938-s-2-a :authority #.+sz-act+)
+  (:fixed "Somhlolo Day (Independence Day)" 9 6 :observed :sz-pha-1938-s-2-a :authority #.+sz-act+)
+  (:fixed "Christmas Day" 12 25 :observed :sz-pha-1938-s-2-a :authority #.+sz-act+)
+  (:fixed "Boxing Day" 12 26 :observed :sz-pha-1938-s-2-b :authority #.+sz-act+))
+
+(define-proclaimed-days "SZ" eswatini-holidays-calendar "sz/proclaimed.sexp"
+  ;; Schedule amendments after 1998 unknown; Umhlanga and Incwala missing.
+  :years ((2000 nil :secondary)))

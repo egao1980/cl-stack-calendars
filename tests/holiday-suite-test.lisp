@@ -203,6 +203,12 @@ redefine the other's function."
 
 ;;; --- every registered calendar loads ----------------------------------
 
+(defun %suite-year (cal)
+  "2024, or CAL's first covered year when its coverage starts later (KM)."
+  (let* ((cov (calendar-coverage cal))
+         (from (if (consp (car cov)) (caar cov) (car cov))))
+    (if (and from (> from 2024)) from 2024)))
+
 (deftest all-registered-calendars-load
   (let ((names (list-registered-calendars)))
     (ok (>= (length names) 80) "registry has the hand-starter set")
@@ -213,8 +219,9 @@ redefine the other's function."
         (ok (stringp (calendar-name cal)) (format nil "~s calendar-name" name))
         (ok (valid-weekend-days-p (calendar-weekend-days cal))
             (format nil "~s weekend days ~s" name (calendar-weekend-days cal)))
-        (ok (progn (holiday-p cal (make-date 2024 6 12)) t)
-            (format nil "~s holiday-p 2024-06-12" name))))))
+        (let ((year (%suite-year cal)))
+          (ok (progn (holiday-p cal (make-date year 6 12)) t)
+              (format nil "~s holiday-p ~d-06-12" name year)))))))
 
 (deftest find-calendar-missing-signals
   (ok (signals (find-calendar "NO-SUCH-CALENDAR") 'calendar-not-found))
@@ -245,7 +252,8 @@ redefine the other's function."
       (ok (valid-weekend-days-p (calendar-weekend-days cal))
           (format nil "~a weekend" code))
       (multiple-value-bind (problems listed)
-          (holidays-between-problems cal (make-date 2024 1 1) (make-date 2024 12 31))
+          (let ((year (%suite-year cal)))
+            (holidays-between-problems cal (make-date year 1 1) (make-date year 12 31)))
         (ok (null problems)
             (format nil "~a 2024 holidays-between: ~a" code (or (first problems) "ok")))
         (ok (<= (length listed) 80)

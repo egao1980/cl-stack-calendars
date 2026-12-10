@@ -223,7 +223,11 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("GQ" . equatorial-guinea-holidays-calendar)
     ("ST" . sao-tome-and-principe-holidays-calendar)
     ("BI" . burundi-holidays-calendar)
-    ("GW" . guinea-bissau-holidays-calendar))
+    ("GW" . guinea-bissau-holidays-calendar)
+    ("KM" . comoros-holidays-calendar)
+    ("ER" . eritrea-holidays-calendar)
+    ("GM" . gambia-holidays-calendar)
+    ("SZ" . eswatini-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -357,7 +361,10 @@ Easter/Whit Sunday; BW: no 1 October, missing proviso (ii) Tuesdays; MR:
 no decree compensated days, computed Eids; GQ: substitutes before 2007, no
 8 March, Maundy Thursday or 25 May; ST: no 4 January, substitutes before
 2019, no 2026 days; BI: no 8 June; GW: no 23 January, 14 November with no
-source; #166). The corpus file stays
+source; KM: none of the 2026 decree's changes; ER: Ge'ez New Year and Meskel
+a year off in the leap cycle, computed Eids; GM: 22 July and Laylat al-Qadr
+kept, no Boxing Day, one-day Eids; SZ: fixed Incwala and Umhlanga, no
+Boxing Day Tuesday; #166). The corpus file stays
 as shipped; its days are no longer consulted.")
 
 (defclass normative-country-calendar (country-holiday-calendar)

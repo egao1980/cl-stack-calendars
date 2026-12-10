@@ -578,6 +578,10 @@
    #:sao-tome-and-principe-holidays-calendar #:st-confidence #:st-provisional-year-p
    #:burundi-holidays-calendar #:bi-confidence #:bi-provisional-year-p
    #:guinea-bissau-holidays-calendar #:gw-confidence #:gw-provisional-year-p
+   #:comoros-holidays-calendar #:km-confidence #:km-provisional-year-p
+   #:eritrea-holidays-calendar #:er-confidence #:er-provisional-year-p
+   #:gambia-holidays-calendar #:gm-confidence #:gm-provisional-year-p
+   #:eswatini-holidays-calendar #:sz-confidence #:sz-provisional-year-p
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p
