@@ -75,7 +75,13 @@
     ("JM" jamaica-holidays-calendar)
     ("KY" cayman-islands-holidays-calendar)
     ("TC" turks-and-caicos-islands-holidays-calendar)
-    ("GY" guyana-holidays-calendar))
+    ("GY" guyana-holidays-calendar)
+    ("DM" dominica-holidays-calendar)
+    ("LC" saint-lucia-holidays-calendar)
+    ("AI" anguilla-holidays-calendar)
+    ("BZ" belize-holidays-calendar)
+    ("VC" saint-vincent-and-the-grenadines-holidays-calendar)
+    ("VG" british-virgin-islands-holidays-calendar))
   "Registered code → constructor that takes :YEAR. Every registered calendar
 whose constructor takes :YEAR is listed here or in *YEAR-DATA-EXCEPTIONS*.")
 

@@ -13,6 +13,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | AE | normative | — | — | — | — | — | — | — | — |
 | AF | normative | — | — | — | — | — | — | — | — |
 | AG | normative | yes | — | — | 2026–2026 (nationwide) | — | 2027 | secondary 2025–2026; provisional 2027–2040 | — |
+| AI | normative | yes | nationwide | 2011–2026 | — | — | 2027 | provisional 2027–2040 | 20: Public Holidays Act, R.S.A. c. P130 (Revised Statutes of Anguilla); E… |
 | AO | normative | — | — | — | — | — | — | — | — |
 | AR | normative | yes | nationwide | 2000–2040 | — | — | — | — | 16: Ley 21.329 (1976) art. 1, texto Ley 22.655 y Ley 24.445 |
 | AT | normative | — | — | — | — | — | — | — | — |
@@ -29,6 +30,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | BR | normative | — | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 8: Lei nº 662/1949 art. 1 (redação da Lei nº 10.607/2002, DOU 2002-12-20) |
 | BS | normative | yes | — | — | — | — | — | secondary 2013–2014 | — |
 | BY | normative | — | — | — | — | — | — | — | — |
+| BZ | normative | yes | nationwide | 2020–2027 | — | — | 2028 | provisional 2028–2040 | 11: Holidays Act, Chapter 289, Laws of Belize, Revised Edition 2011 (amen… |
 | CA | normative | — | federal | 2000–2040 | — | vacanza 2020–2026 | — | — | 7: Canada Labour Code (R.S.C. 1985, c. L-2) s. 166, "general holiday" |
 | CD | normative | — | — | — | — | — | — | — | — |
 | CH | normative | — | — | — | — | vacanza 2020–2026 | — | — | — |
@@ -43,6 +45,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | CZ | normative | yes | nationwide | 2000–2040 | — | — | — | — | 3: Zákon č. 93/1951 Sb., o státním svátku, o dnech pracovního klidu a o … |
 | DE | normative | yes | bundeseinheitlich | 2000–2040 | 2017–2017 (Reformationstag 2017) | vacanza 2020–2026 | — | — | 18: Einigungsvertrag vom 31. August 1990, Art. 2 Abs. 2 (Tag der Deutsche… |
 | DK | normative | — | — | — | — | — | — | — | — |
+| DM | normative | yes | — | — | — | — | — | — | — |
 | DO | normative | — | — | — | — | — | — | — | — |
 | DZ | normative | yes | nationwide | 2021–2040 | 2009–2020 (secondary sources) | — | 2027 | estimated 2000–2008; secondary 2009; estimated 2010; secondary 2011–2012; estimated 2013–2015; secondary 2016–2020; secondary 2025; provisional 2027–2040 | 37: Loi n° 63-278 du 26 juillet 1963 fixant la liste des fêtes légales |
 | EC | normative | — | — | — | — | — | — | — | — |
@@ -87,6 +90,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | KZ | normative | yes | nationwide | 2000–2040 | 2006–2018 (Kurban ait from secondary sources) | — | 2027 | provisional 2027–2040 | 59: Указ Президента РК, имеющий силу Закона, от 18 октября 1995 г. N 2534… |
 | LA | normative | — | — | — | — | — | — | — | — |
 | LB | normative | — | — | — | — | — | — | — | — |
+| LC | normative | yes | nationwide | 2023–2023 | 2015–2015 (nationwide) | — | — | secondary 2000–2002; secondary 2004–2023; secondary 2025–2040 | 3: Bank Holidays Act, Cap. 17.01, Revised Laws of Saint Lucia 2023 (Act … |
 | LK | normative | — | — | — | — | — | — | — | — |
 | LT | normative | yes | nationwide | 2000–2040 | — | — | — | — | 1: Lietuvos Respublikos darbo kodeksas (2002), 162 straipsnis; Darbo kod… |
 | LU | normative | — | — | — | — | — | — | — | — |
@@ -153,7 +157,9 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | USSR | normative | — | — | — | — | — | — | — | — |
 | UY | normative | — | — | — | — | — | — | — | — |
 | UZ | normative | — | — | — | — | — | — | — | — |
+| VC | normative | yes | nationwide | 2019–2027 | — | — | 2028 | secondary 2019–2027; provisional 2028–2040 | 11: Public Holidays (Amendment) Act, 2024, Act No. 14 of 2024 |
 | VE | normative | — | — | — | — | — | — | — | — |
+| VG | normative | yes | nationwide | 2015–2027 | — | — | 2028 | secondary 2015–2027; provisional 2028–2040 | 16: Public Holidays Act, Cap. 199 (Revised Laws of the Virgin Islands) |
 | VN | normative | yes | nationwide | 2000–2040 | — | — | 2028 | — | 8: Bộ luật Lao động 1994 Điều 73; Luật 35/2002/QH10; Luật 84/2007/QH11 (… |
 | WEEKEND | normative | — | — | — | — | — | — | — | — |
 | YE | normative | — | — | — | — | — | — | — | — |

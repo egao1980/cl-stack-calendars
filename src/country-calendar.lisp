@@ -174,7 +174,13 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("JM" . jamaica-holidays-calendar)
     ("KY" . cayman-islands-holidays-calendar)
     ("TC" . turks-and-caicos-islands-holidays-calendar)
-    ("GY" . guyana-holidays-calendar))
+    ("GY" . guyana-holidays-calendar)
+    ("DM" . dominica-holidays-calendar)
+    ("LC" . saint-lucia-holidays-calendar)
+    ("AI" . anguilla-holidays-calendar)
+    ("BZ" . belize-holidays-calendar)
+    ("VC" . saint-vincent-and-the-grenadines-holidays-calendar)
+    ("VG" . british-virgin-islands-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -255,7 +261,17 @@ July, no Emancipation Day from 2024, birthday dates, Boxing Day practice, no
 one-off days; TC: Youth and Thanksgiving Days before 2014, no Human Rights
 Day, Emancipation on the first Monday from 2001, Thanksgiving after 2025, no
 Constitution Day, birthday dates; GY: no Phagwah or Deepavali from 2025, Eid
-and Youman Nabi a day off, no Sunday substitutes; #166). The corpus file stays
+and Youman Nabi a day off, no Sunday substitutes; DM: Sunday Labour Day not
+moved, no 2019-09-19, labels of 4-5 November shifted; LC: a Friday
+Carnival with no source, no Sunday/clash substitutes, no 2003-05-21 or
+2024-09-27; AI (from 2011): James Ronald Webster Day before 2010, no weekend
+Mondays, August Thursday and Constitution Day on the first Thursday/Friday,
+birthday dates, no weekend 19 December days, no one-off days; BZ (from
+2020): George Price and Emancipation Days before 2021, no Sovereign's Day,
+2021 12 October, the notices' moves; VC (from 2019): Carnival on the first
+Monday of July, no one-off days; VG (from 2015): H. L. Stoutt birthday on
+the first Monday of March, old Territory Day and St. Ursula's Day after
+2021, no Great March days, no one-off days; #166). The corpus file stays
 as shipped; its days are no longer consulted.")
 
 (defclass normative-country-calendar (country-holiday-calendar)

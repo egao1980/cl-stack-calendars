@@ -393,6 +393,11 @@ What changed in 0.58.0 (#166, Commonwealth Caribbean, part 2):
 - **Corpus outside a starter's coverage**: a `country-calendar` whose starter has `:coverage` answers the other years from the corpus (KY before 2007), not normative there.
 - A proclaimed-days block may be `:confidence :provisional`.
 
+What changed in 0.59.0 (#166, Commonwealth Caribbean, part 3):
+
+- **DM, LC, AI, BZ, VC, VG** answer from rule calendars. AI from 2011, BZ from 2020, VC from 2019 and VG from 2015 (`:coverage`); `country-calendar` answers the earlier years from the corpus. Gold from the official lists (LC, AI, BZ, VC, VG); DM: statute spot tests.
+- The whole batch of #166: 18 Commonwealth Caribbean codes are normative.
+
 ```sh
 cl-repo test                                             # primary suite
 CAL_LOGIC_SWEEP=1 cl-repo test                           # + date-list kinds, every corpus code and exchange
