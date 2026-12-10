@@ -56,6 +56,33 @@ STATUTE_ADDED: dict[str, list[tuple[str, str, str]]] = {
         ("2023-06-19", "King's Birthday", "Government of Montserrat release of 15 Jun 2023, after the list of February 2023"),
         ("2023-07-12", "National Day of Prayer and Thanksgiving", "S.R.O. 15 of 2023 (Schedule item 1(ga)), after the list of February 2023"),
     ],
+    "JM": [
+        ("2021-12-26", "Boxing Day (Sunday)", "Schedule item 7: the day after Christmas Day is the holiday; the BOJ list prints only the s. 7 Monday"),
+        ("2027-12-26", "Boxing Day (Sunday)", "Schedule item 7; the BOJ list prints only the Monday"),
+    ],
+    "KY": [
+        ("2009-11-06", "Constitution commencement holiday", "Public Holidays Order, 2009 (SL 33 of 2009), after the list of Dec 2008"),
+        ("2021-12-25", "Christmas Day (Saturday)", "Schedule para 9: Christmas Day; the list prints only the weekdays kept"),
+    ],
+    "AG": [
+        ("2026-05-01", "Day following the general election", "Schedule item 9 (Act 8 of 2014); polling day 30 April 2026, after the March list"),
+    ],
+    "GY": [
+        ("2019-10-28", "Deepavali (Sunday 27 Oct)", "s. 3(1): Sunday -> the following day"),
+        ("2019-08-12", "Eid-ul-Adha (Sunday 11 Aug)", "Cap. 19:07 s. 3(1): a Sunday Eid gives the following day; the list prints the Sunday"),
+        ("2023-01-02", "New Year's Day", "s. 3(1) first week-day of January; Ministry notice of 29 Nov 2022"),
+        ("2023-06-29", "Eid-ul-Adha", "Ministry notice of 19 Jun 2023 (the list's 28 June was tentative)"),
+        ("2023-11-13", "Deepavali (Sunday 12 Nov)", "s. 3(1): Sunday -> the following day"),
+        ("2024-05-06", "Arrival Day (Sunday substitute)", "s. 6 notice of 9 Apr 2024"),
+        ("2024-05-27", "Independence Day (Sunday substitute)", "s. 6 notice of 9 Apr 2024"),
+        ("2024-06-17", "Eid-ul-Adha", "Ministry notice of 10 Jun 2024 (the list's Sunday 16 June was tentative)"),
+        ("2024-09-16", "Youman Nabi (Sunday 15 Sep)", "s. 3(1): Sunday -> the following day"),
+        ("2025-02-24", "Republic Day (Sunday substitute)", "s. 6 notice of 6 Feb 2025"),
+        ("2025-06-07", "Eid-ul-Adha", "Ministry notice of 28 May 2025 (the list's 6 June was tentative)"),
+        ("2027-05-17", "Eid-ul-Adha (Sunday 16 May)", "s. 3(1): Sunday -> the following day"),
+        ("2027-08-16", "Youman Nabi (Sunday 15 Aug)", "s. 3(1): Sunday -> the following day"),
+        ("2027-12-27", "Boxing Day (Sunday 26 Dec)", "s. 3(1): Sunday -> the following day"),
+    ],
 }
 
 # CC -> [(ISO date, why)]: list days the Act says are no holiday (a weekend
@@ -63,6 +90,11 @@ STATUTE_ADDED: dict[str, list[tuple[str, str, str]]] = {
 STATUTE_REMOVED: dict[str, list[tuple[str, str]]] = {
     "MS": [
         ("2020-12-26", "Cap. 6.09 Schedule para 3 (Act 3 of 2017): a Saturday holiday is kept on the Monday; the 2020 list prints the nominal date (the 2022-2026 lists print only the day kept)"),
+    ],
+    "GY": [
+        ("2023-06-28", "Ministry notice of 19 Jun 2023 set Eid-ul-Adha on 29 June"),
+        ("2024-06-16", "Ministry notice of 10 Jun 2024 declared Monday 17 June"),
+        ("2025-06-06", "Ministry notice of 28 May 2025 set Eid-ul-Adha on 7 June"),
     ],
 }
 
@@ -82,14 +114,14 @@ def fixture(cc: str, research: dict, lists: list[dict], kind: str) -> str | None
             assert int(iso[:4]) == lst["year"], (cc, iso, lst["year"])
             by_year[lst["year"]].setdefault(iso, name)
     added = []
-    if kind == "primary":
+    if True:  # primary and secondary lists alike
         for iso, name, why in STATUTE_ADDED.get(cc, []):
             y = int(iso[:4])
             if y in by_year and iso not in by_year[y]:
                 by_year[y][iso] = name
                 added.append((iso, name, why))
     removed = []
-    if kind == "primary":
+    if True:
         for iso, why in STATUTE_REMOVED.get(cc, []):
             y = int(iso[:4])
             if iso in by_year.get(y, {}):

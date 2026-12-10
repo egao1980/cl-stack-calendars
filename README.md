@@ -387,6 +387,12 @@ What changed in 0.57.0 (#166, Commonwealth Caribbean, part 1):
 - **`:appointed` rows** in a proclaimed-days file give the date of a statute day the Act leaves to a notice (TT Divali, KN Carnival Day); the rule reads them with `appointed-dates`, so the statute's Sunday rule applies. `unless-appointed` keeps an estimate for the other years.
 - `define-calendar … :coverage (FROM . TO)`; `define-proclaimed-days … :years` (the confidence of years with no block).
 
+What changed in 0.58.0 (#166, Commonwealth Caribbean, part 2):
+
+- **AG, BM, JM, KY, TC, GY** answer from statute rule calendars, the same way. Gold from the official lists (BM, JM, KY, TC, GY) and the AG 2026 list (secondary).
+- **Corpus outside a starter's coverage**: a `country-calendar` whose starter has `:coverage` answers the other years from the corpus (KY before 2007), not normative there.
+- A proclaimed-days block may be `:confidence :provisional`.
+
 ```sh
 cl-repo test                                             # primary suite
 CAL_LOGIC_SWEEP=1 cl-repo test                           # + date-list kinds, every corpus code and exchange

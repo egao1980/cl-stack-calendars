@@ -215,3 +215,263 @@ of every Culturama Day proclamation found."
 (define-proclaimed-days "MS" montserrat-holidays-calendar "ms/proclaimed.sexp"
   :years ((2000 2012 :provisional) (2014 2015 :provisional) (2017 2019 :provisional)
           (2027 nil :provisional)))
+
+;;; --- Sovereign's birthday and lunar estimates (KY, TC, GY) -----------------
+
+(defun uk-birthday-monday-estimate (year)
+  "The Monday after the second Saturday in June: the usual UK official
+birthday plus two days. KY and TC keep the Monday after the UK date, which
+the Governor confirms or moves each year; an ESTIMATE for years with no
+notice found."
+  (+ (nth-weekday-of-month year 6 6 2) 2))
+
+(defun %full-moon-after (moment)
+  "The first full moon (UT moment) after MOMENT: lunar minus solar
+longitude reaches 180 degrees, by bisection over the half month after the
+new moon at or before MOMENT."
+  (flet ((elongation (tee) (mod (cl:- (lunar-longitude tee) (solar-longitude tee)) 360)))
+    (let* ((nm (new-moon-before moment))
+           (lo nm) (hi (cl:+ nm 20)))
+      (loop repeat 40
+            for mid = (/ (cl:+ lo hi) 2)
+            do (if (< (elongation mid) 180) (setf lo mid) (setf hi mid)))
+      (let ((fm lo))
+        (if (< fm moment) (%full-moon-after (cl:+ nm 25)) fm)))))
+
+(defun gy-phagwah-estimate (year)
+  "Phagwah (Phalguna Purnima) for a year with no notice: the UT date of the
+full moon after the last new moon before 15 March (the Sun's sidereal entry
+into Meena). It gives every listed or notified date 2019-2027 (2019-03-21,
+2021-03-28, 2023-03-07, 2024-03-25, 2025-03-14, 2027-03-22). An ESTIMATE."
+  (let* ((nm (new-moon-before (float (date-rd (make-date year 3 15)) 0d0))))
+    (date-from-rd (floor (%full-moon-after (cl:+ nm 1))))))
+
+;;; --- Antigua and Barbuda -----------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +ag-act+
+    "Public Holidays Act Cap. 354, Schedule (as replaced by Act 8 of 2005 and Act 23 of 2019)"))
+
+(define-calendar antigua-and-barbuda-holidays-calendar
+    (:register "AG" :constructor antigua-and-barbuda-holidays-calendar :coverage (2000))
+  (:fixed "New Year's Day" 1 1 :to (2003 10 15) :observed :ag-cap-354-sunday
+   :authority "Cap. 354 Schedule (1992 Revised Edition): Sunday -> the next Monday")
+  (:fixed "New Year's Day" 1 1 :from (2003 10 16) :to (2005 9 14) :observed :ag-cap-354-weekend
+   :authority "Act 10 of 2003 (16 Oct 2003): Saturday or Sunday -> the following Monday")
+  (:fixed "New Year's Day" 1 1 :from (2005 9 15) :observed :ag-cap-354-sunday
+   :authority "Act 8 of 2005 (15 Sep 2005) Schedule item 1; Act 23 of 2019 item 1: Sunday -> Monday")
+  (:easter "Good Friday" -2 :authority "Common-law holiday (Cap. 354 Schedule note); Act 23 of 2019 item 5")
+  (:easter "Easter Monday" 1 :authority #.+ag-act+)
+  (:nth-weekday "Labour Day" 5 :monday 1 :authority "Cap. 354 Schedule: the first Monday in May")
+  (:easter "Whit Monday" 50 :authority #.+ag-act+)
+  (:nth-weekday "Caribbean Community (Caricom) Day" 7 :monday 1 :to 2000
+   :authority "Cap. 354 Schedule (1992 Revised Edition): the first Monday of July")
+  (:nth-weekday "Vere Cornwall Bird (Snr.) Day" 7 :monday 1 :from 2001 :to 2003
+   :authority "Act 19 of 2000 s. 2(a) (28 Dec 2000); deleted by Act 1 of 2004 (4 Mar 2004)")
+  (:nth-weekday "Carnival Monday" 8 :monday 1 :authority "Cap. 354 Schedule: the first Monday in August")
+  (:computed "Carnival Tuesday" (lambda (y) (and (>= y 2001) (+ (nth-weekday-of-month y 8 1 1) 1)))
+   :authority "Act 19 of 2000 s. 2(b) (28 Dec 2000): the Tuesday following the first Monday in August")
+  (:fixed "Independence Day" 11 1 :to (2003 10 15) :authority "Cap. 354 Schedule (1992 Revised Edition)")
+  (:fixed "Independence Day" 11 1 :from (2003 10 16) :observed :ag-cap-354-weekend
+   :authority "Act 10 of 2003; Act 8 of 2005 item 2; Act 23 of 2019 item 2: Saturday or Sunday -> the following Monday")
+  (:fixed "Sir Vere Cornwall Bird (Snr.) Day" 12 9 :from (2004 3 4) :to (2005 9 14)
+   :authority "Act 1 of 2004 (4 Mar 2004)")
+  (:fixed "National Heroes Day" 12 9 :from (2005 9 15) :to (2014 10 8) :authority "Act 8 of 2005 item 8")
+  (:fixed "Sir Vere Cornwall Bird (Snr) Day" 12 9 :from (2014 10 9) :to 2019 :authority "Act 8 of 2014 item 8")
+  (:fixed "Sir Vere Cornwall Bird Snr. Day" 12 9 :from 2020 :observed :ag-cap-354-weekend
+   :authority "Act 23 of 2019 item 10: Saturday or Sunday -> the following Monday")
+  (:fixed "Christmas Day" 12 25 :to 2019 :observed :ag-cap-354-sunday
+   :authority "Common-law holiday (Cap. 354 Schedule note); Boxing Day item: Christmas on a Sunday -> the Monday and Tuesday")
+  (:fixed "Christmas Day" 12 25 :from 2020 :observed :ag-cap-354-weekend
+   :authority "Act 23 of 2019 item 3: Saturday or Sunday -> the following Monday and Tuesday")
+  (:fixed "Boxing Day" 12 26 :observed :ag-cap-354-sunday
+   :authority "Cap. 354 Schedule; Act 23 of 2019 item 4: Sunday -> the following Monday and Tuesday"))
+
+(define-proclaimed-days "AG" antigua-and-barbuda-holidays-calendar "ag/proclaimed.sexp"
+  :years ((2000 2024 :primary) (2027 nil :provisional)))
+
+;;; --- Bermuda -------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +bm-act+ "Public Holidays Act 1947 (Bermuda) s. 3 and Schedule (consolidated to 2023 : 6)"))
+
+(define-calendar bermuda-holidays-calendar
+    (:register "BM" :constructor bermuda-holidays-calendar :coverage (2000))
+  (:fixed "New Year's Day" 1 1 :observed :bm-1947-s-5 :authority #.+bm-act+)
+  (:easter "Good Friday" -2 :authority #.+bm-act+)
+  (:fixed "Bermuda Day" 5 24 :to 2017 :observed :bm-1947-bermuda-day
+   :authority "Schedule before 2017 : 42: 24th May; Saturday or Sunday -> the next Monday")
+  (:nth-weekday "Bermuda Day" 5 :friday -1 :from 2018 :to 2020
+   :authority "Public Holidays Amendment Act 2017 (2017 : 42): the last Friday in May")
+  (:computed "Bermuda Day" (lambda (y) (and (>= y 2021) (- (nth-weekday-of-month y 5 1 -1) 3)))
+   :authority "Public Holidays Amendment Act 2020 (2020 : 6) s. 3(a), from 1 Jan 2021: the Friday before the last Monday in May")
+  (:computed "Queen's Birthday" (lambda (y) (and (<= y 2008) (+ (nth-weekday-of-month y 6 6 2) 2)))
+   :authority "Schedule as amended by 1999 : 44: the Monday following the second Saturday in June; deleted by 2008 : 24 (1 Jul 2008)")
+  (:nth-weekday "National Heroes Day" 10 :monday 2 :from 2008 :to 2008
+   :authority "Public Holidays Amendment Act 2008 (2008 : 24, 1 Jul 2008): the second Monday in October")
+  (:nth-weekday "National Heroes Day" 6 :monday 3 :from 2009
+   :authority "Public Holidays Amendment (No. 2) Act 2009 (2009 : 21, 3 Jun 2009): the third Monday in June")
+  (:computed "Emancipation Day" (lambda (y) (- (nth-weekday-of-month y 8 1 1) 4))
+   :authority "Schedule (1999 : 44): the Thursday before the first Monday in August")
+  (:computed "Somers Day" (lambda (y) (and (<= y 2019) (- (nth-weekday-of-month y 8 1 1) 3)))
+   :authority "Schedule: the Friday before the first Monday in August")
+  (:computed "Mary Prince Day" (lambda (y) (and (>= y 2020) (- (nth-weekday-of-month y 8 1 1) 3)))
+   :authority "Public Holidays Amendment Act 2020 (2020 : 6) s. 3(b), assent 10 Mar 2020")
+  (:nth-weekday "Labour Day" 9 :monday 1 :authority "Schedule: the first Monday in September")
+  (:fixed "Remembrance Day" 11 11 :observed :bm-1947-s-5 :authority #.+bm-act+)
+  (:fixed "Christmas Day" 12 25 :observed :bm-1947-s-5 :authority #.+bm-act+)
+  (:fixed "Boxing Day" 12 26 :observed :bm-1947-s-5 :authority #.+bm-act+))
+
+(define-proclaimed-days "BM" bermuda-holidays-calendar "bm/proclaimed.sexp"
+  :years ((2000 2015 :secondary) (2016 nil :primary)))
+
+;;; --- Jamaica -------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +jm-act+
+    "The Holidays (Public General) Act, Schedule (L.N. 182/1967, 329/1968, 19/1998; MOJ consolidation)"))
+
+(define-calendar jamaica-holidays-calendar
+    (:register "JM" :constructor jamaica-holidays-calendar :coverage (2000))
+  (:fixed "New Year's Day" 1 1 :observed :jm-cap-148-schedule-sunday :authority "Schedule item 1")
+  (:easter "Ash Wednesday" -46 :authority "Schedule item 2")
+  (:easter "Good Friday" -2
+   :authority "Government lists (JIS 2017, Bank of Jamaica 2021-2027); not in the Schedule text, legal basis not found")
+  (:easter "Easter Monday" 1 :authority "Schedule item 3")
+  (:fixed "National Labour Day" 5 23 :observed :jm-cap-148-schedule-item-4 :authority "Schedule item 4")
+  (:fixed "Emancipation Day" 8 1 :observed :jm-cap-148-schedule-sunday :authority "Schedule item 5(a) (L.N. 19/1998)")
+  (:fixed "Independence Day" 8 6 :observed :jm-cap-148-schedule-sunday :authority "Schedule item 5(b) (L.N. 19/1998)")
+  (:nth-weekday "National Heroes' Day" 10 :monday 3 :authority "Schedule item 6 (L.N. 329/1968)")
+  (:fixed "Christmas Day" 12 25 :observed :jm-cap-148-schedule-sunday
+   :authority "Government lists; Schedule item 7: when Christmas Day falls on a Sunday, the 26th and 27th")
+  (:fixed "Boxing Day" 12 26
+   :authority "Schedule item 7: the day after Christmas Day; on a Saturday or Sunday no substitute (JIS 2015, 2020; s. 7 orders 2010, 2021)"))
+
+(define-proclaimed-days "JM" jamaica-holidays-calendar "jm/proclaimed.sexp"
+  :years ((2032 2032 :provisional) (2038 2038 :provisional) (2000 nil :primary)))
+
+;;; --- Cayman Islands -------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +ky-act+ "Public Holidays Act (2007 Revision), s. 2 and Schedule"))
+
+(define-calendar cayman-islands-holidays-calendar
+    (:register "KY" :constructor cayman-islands-holidays-calendar :coverage (2007))
+  (:fixed "New Year's Day" 1 1 :observed :ky-schedule-para-1 :authority "Schedule para 1")
+  (:nth-weekday "National Heroes Day" 1 :monday 4 :authority "Schedule para 12")
+  (:easter "Ash Wednesday" -46 :authority "Schedule para 2")
+  (:easter "Good Friday" -2 :authority "Schedule para 3")
+  (:easter "Easter Monday" 1 :authority "Schedule para 4")
+  (:nth-weekday "Emancipation Day" 5 :monday 1 :from 2024
+   :authority "Public Holidays Order, 2024 (SL 4 of 2024) para 4A")
+  (:nth-weekday "Discovery Day" 5 :monday 3 :authority "Schedule para 5")
+  (:computed "Queen's Birthday" (appointed-dates "ky/proclaimed.sexp" "Queen's Birthday")
+   :authority "Schedule para 6: the Monday following the Saturday appointed in the UK as the official birthday; date confirmed each year (data/ky/proclaimed.sexp)")
+  (:computed "King's Birthday" (appointed-dates "ky/proclaimed.sexp" "King's Birthday")
+   :authority "Schedule para 6 (data/ky/proclaimed.sexp)")
+  (:computed "Sovereign's Birthday (estimated)"
+   (lambda (y) (and (not (appointed-year-p "ky/proclaimed.sexp" "Queen's Birthday" y))
+                    (not (appointed-year-p "ky/proclaimed.sexp" "King's Birthday" y))
+                    (uk-birthday-monday-estimate y)))
+   :authority "Schedule para 6; ESTIMATE (UK-BIRTHDAY-MONDAY-ESTIMATE), only in a year with no confirmed date")
+  (:nth-weekday "Constitution Day" 7 :monday 1 :authority "Schedule para 7")
+  (:computed "Remembrance Day" (lambda (y) (+ (nth-weekday-of-month y 11 7 2) 1))
+   :authority "Schedule para 8: the Monday after Remembrance Sunday (the second Sunday in November)")
+  (:fixed "Christmas Day" 12 25 :observed :ky-schedule-para-10 :authority "Schedule paras 9-10")
+  (:fixed "Boxing Day" 12 26 :observed :ky-schedule-para-10 :authority "Schedule para 10"))
+
+(define-proclaimed-days "KY" cayman-islands-holidays-calendar "ky/proclaimed.sexp"
+  :years ((2007 2012 :provisional) (2024 2024 :provisional) (2027 nil :provisional)))
+
+;;; --- Turks and Caicos Islands -----------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +tc-act+ "Public Holidays Act Cap. 21.02 s. 2(1) and Schedule"))
+
+(define-calendar turks-and-caicos-islands-holidays-calendar
+    (:register "TC" :constructor turks-and-caicos-islands-holidays-calendar :coverage (2000))
+  (:fixed "New Year's Day" 1 1 :observed :tc-cap-21-02-s-2 :authority #.+tc-act+)
+  (:nth-weekday "Commonwealth Day" 3 :monday 2 :authority "Schedule para 2")
+  (:easter "Good Friday" -2 :authority #.+tc-act+)
+  (:easter "Easter Monday" 1 :authority #.+tc-act+)
+  (:nth-weekday "National Heroes Day" 5 :monday -1 :to 2019 :authority "Schedule para 5")
+  (:nth-weekday "JAGS McCartney Day" 5 :monday -1 :from 2020
+   :authority "Public Holidays (Amendment) Ordinance 2020 (Ord. 5 of 2020, 28 Feb 2020)")
+  (:computed "Queen's Birthday" (appointed-dates "tc/proclaimed.sexp" "Queen's Birthday")
+   :authority "Schedule para 6: the first Monday following the official birthday; moved by notice under s. 3 (data/tc/proclaimed.sexp)")
+  (:computed "King's Birthday" (appointed-dates "tc/proclaimed.sexp" "King's Birthday")
+   :authority "Schedule para 6 (data/tc/proclaimed.sexp)")
+  (:computed "Sovereign's Birthday (estimated)"
+   (lambda (y) (and (not (appointed-year-p "tc/proclaimed.sexp" "Queen's Birthday" y))
+                    (not (appointed-year-p "tc/proclaimed.sexp" "King's Birthday" y))
+                    (uk-birthday-monday-estimate y)))
+   :authority "Schedule para 6; ESTIMATE (UK-BIRTHDAY-MONDAY-ESTIMATE), only in a year with no list or notice found")
+  (:nth-weekday "Emancipation Day" 8 :monday 1 :to 2000 :authority "Schedule para 7 (1998 Revised Edition)")
+  (:fixed "Emancipation Day" 8 1 :from 2001 :observed :tc-cap-21-02-s-2
+   :authority "Schedule para 7 as amended by Ord. 2 of 2001 (16 Mar 2001)")
+  (:nth-weekday "Constitution Day" 8 :monday -1 :from 2026
+   :authority "Public Holidays (Amendment) Act 2025 (Act 16 of 2025, 24 Dec 2025)")
+  (:computed "National Youth Day" (lambda (y) (and (>= y 2014) (nth-weekday-of-month y 9 5 -1)))
+   :authority "Schedule para 8 inserted by Ord. 2 of 2014 (7 Feb 2014): the last Friday in September")
+  (:nth-weekday "Columbus Day" 10 :monday 2 :to 2013 :authority "Schedule para 8 (1998 and 2009 Revised Editions)")
+  (:fixed "International Human Rights Day" 10 24 :to 2013 :observed :tc-cap-21-02-s-2
+   :authority "Schedule para 9 (1998 and 2009 Revised Editions); repealed by Ord. 2 of 2014")
+  (:nth-weekday "National Heritage Day" 10 :monday 2 :from 2014 :authority "Schedule para 9 (Ord. 2 of 2014)")
+  (:nth-weekday "National Day of Thanksgiving" 11 :friday 4 :from 2014 :to 2019
+   :authority "Schedule para 10 inserted by Ord. 2 of 2014: the fourth Friday in November")
+  (:computed "National Day of Prayer and Thanksgiving"
+   (lambda (y) (and (<= 2020 y 2025) (nth-weekday-of-month y 11 5 -1)))
+   :authority "Schedule para 10 as substituted by Ord. 5 of 2020; deleted by Act 16 of 2025")
+  (:fixed "Christmas Day" 12 25 :observed :tc-cap-21-02-s-2 :authority #.+tc-act+)
+  (:fixed "Boxing Day" 12 26 :observed :tc-cap-21-02-s-2 :authority #.+tc-act+))
+
+(define-proclaimed-days "TC" turks-and-caicos-islands-holidays-calendar "tc/proclaimed.sexp"
+  :years ((2000 2015 :provisional) (2017 2017 :provisional) (2019 2021 :provisional)
+          (2023 2024 :provisional) (2026 nil :provisional)))
+
+;;; --- Guyana ------------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +gy-act+ "Public Holidays Act Cap. 19:07 s. 3(1) (L.R.O. 1/2012)")
+  (defparameter +gy-s6+
+    "Public Holidays Act Cap. 19:07 s. 6: appointed every year by the Minister's notice (notices 2023-2026 on moha.gov.gy); a Sunday substitute only when the notice says so"))
+
+(define-calendar guyana-holidays-calendar
+    (:register "GY" :constructor guyana-holidays-calendar :coverage (2000))
+  (:fixed "New Year's Day" 1 1 :observed :gy-cap-19-07-s-3-1
+   :authority "Cap. 19:07 s. 3(1): the first week-day of January (2022 notice: Monday 2 January 2023)")
+  (:fixed "Republic Day" 2 23
+   :authority "Cap. 19:07 s. 3(1): Republic Day, the day appointed by Gazette notice (23 February in every list and notice)")
+  (:computed "Phagwah" (appointed-dates "gy/proclaimed.sexp" "Phagwah") :observed :gy-cap-19-07-s-3-1
+   :authority "Cap. 19:07 s. 3(1), s. 3(2): date notified each year (data/gy/proclaimed.sexp)")
+  (:computed "Phagwah (estimated)" (unless-appointed "gy/proclaimed.sexp" "Phagwah" #'gy-phagwah-estimate)
+   :observed :gy-cap-19-07-s-3-1
+   :authority "Cap. 19:07 s. 3(1); ESTIMATE (GY-PHAGWAH-ESTIMATE), only in a year with no notice or list found")
+  (:easter "Good Friday" -2 :authority #.+gy-act+)
+  (:easter "Easter Monday" 1 :authority #.+gy-act+)
+  (:fixed "Labour Day" 5 1 :observed :gy-cap-19-07-s-3-1 :authority #.+gy-act+)
+  (:fixed "Arrival Day" 5 5 :authority #.+gy-s6+)
+  (:fixed "Independence Day" 5 26 :authority #.+gy-s6+)
+  (:computed "Eid-ul-Adha" (appointed-dates "gy/proclaimed.sexp" "Eid-ul-Adha") :observed :gy-cap-19-07-s-3-1
+   :authority "Cap. 19:07 s. 3(1), s. 3(2): Eid-Ul-Azha, date notified each year (data/gy/proclaimed.sexp)")
+  (:computed "Eid-ul-Adha (estimated)" (unless-appointed "gy/proclaimed.sexp" "Eid-ul-Adha" #'eid-al-adha)
+   :observed :gy-cap-19-07-s-3-1
+   :authority "Cap. 19:07 s. 3(1); ESTIMATE, the tabular 10 Dhu al-Hijjah, only in a year with no notice or list found")
+  (:nth-weekday "CARICOM Day" 7 :monday 1 :authority #.+gy-s6+)
+  (:fixed "Emancipation Day" 8 1 :authority #.+gy-s6+)
+  (:computed "Youman Nabi" (appointed-dates "gy/proclaimed.sexp" "Youman Nabi") :observed :gy-cap-19-07-s-3-1
+   :authority "Cap. 19:07 s. 3(1), s. 3(2): date notified each year (data/gy/proclaimed.sexp)")
+  (:computed "Youman Nabi (estimated)" (unless-appointed "gy/proclaimed.sexp" "Youman Nabi" #'mawlid-date)
+   :observed :gy-cap-19-07-s-3-1
+   :authority "Cap. 19:07 s. 3(1); ESTIMATE, the tabular 12 Rabi al-awwal, only in a year with no notice or list found")
+  (:computed "Deepavali" (appointed-dates "gy/proclaimed.sexp" "Deepavali") :observed :gy-cap-19-07-s-3-1
+   :authority "Cap. 19:07 s. 3(1), s. 3(2): date notified each year (data/gy/proclaimed.sexp)")
+  (:computed "Deepavali (estimated)" (unless-appointed "gy/proclaimed.sexp" "Deepavali" #'my-deepavali-estimate)
+   :observed :gy-cap-19-07-s-3-1
+   :authority "Cap. 19:07 s. 3(1); ESTIMATE (MY-DEEPAVALI-ESTIMATE), only in a year with no notice or list found")
+  (:fixed "Christmas Day" 12 25 :observed :gy-cap-19-07-s-3-1 :authority #.+gy-act+)
+  (:fixed "Boxing Day" 12 26 :observed :gy-cap-19-07-s-3-1 :authority #.+gy-act+))
+
+(define-proclaimed-days "GY" guyana-holidays-calendar "gy/proclaimed.sexp"
+  :years ((2000 2018 :provisional) (2020 2020 :provisional) (2022 2022 :provisional)
+          (2028 nil :provisional)))

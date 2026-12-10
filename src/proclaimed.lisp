@@ -5,7 +5,7 @@
 ;;;; government proclaims year by year (extra days off, moved or cancelled
 ;;;; rule days, working weekend days) come from data/<cc>/proclaimed.sexp:
 ;;;;
-;;;;   ((:year 2024 :confidence :primary            ; or :secondary
+;;;;   ((:year 2024 :confidence :primary            ; :secondary, :provisional
 ;;;;     :authority "Decree No. 12/2023" :uri "https://…"
 ;;;;     :issued (2023 11 2) :published (2023 11 3) ; or NIL + :dates-note
 ;;;;     :holidays ((:date (2024 4 10) :name "Day off" [:authority :uri
@@ -40,8 +40,9 @@
   (apply #'make-date spec))
 
 (defun %check-confidence (value path)
-  (unless (member value '(:primary :secondary))
-    (%proclaimed-error path ":confidence must be :primary or :secondary, got ~s" value))
+  ;; :provisional: a year whose rules still lean on an estimate (a notice not found).
+  (unless (member value '(:primary :secondary :provisional))
+    (%proclaimed-error path ":confidence must be :primary, :secondary or :provisional, got ~s" value))
   value)
 
 (defstruct (proclaimed-row (:constructor %make-proclaimed-row))

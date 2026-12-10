@@ -124,6 +124,12 @@ Queues: `:weekday` (no weekend day, not occupied) and `:workday` (a working day:
 | `:bs-ch-36-s-3`, `:gd-cap-25-schedule` | BS Ch. 36 s. 3 proviso; GD Cap. 25 Schedule note | kept; Sunday → the next day only if free |
 | `:kn-cap-23-23-schedule`, `:kn-cap-23-23-boxing-day` (+ `:kn-cap-23-23-christmas`) | KN Cap. 23.23 Schedule | Sunday → moves, `:weekday`; Boxing Day on a Sunday moves; Christmas kept, Sunday → `:weekday` |
 | `:ms-public-holidays-schedule` | MS Cap. 6.09 Schedule (1999, 2017); Act 13 of 2024 s. 9 | weekend → moves, `:weekday`; the later-named of two on one day → `:weekday` |
+| `:ag-cap-354-sunday`, `:ag-cap-354-weekend` | AG Cap. 354 Schedule (Acts 10/2003, 8/2005, 23/2019) | Sunday (or Saturday and Sunday) → moves, `:weekday` |
+| `:bm-1947-s-5`, `:bm-1947-bermuda-day` | BM Public Holidays Act 1947 ss. 5, 7A; Schedule before 2017 : 42 | kept; weekend or clash → `:weekday`; Bermuda Day moves off the weekend |
+| `:jm-cap-148-schedule-sunday`, `:jm-cap-148-schedule-item-4` | JM Holidays (Public General) Act, Schedule items 1, 4, 5, 7 | Sunday → moves; Labour Day weekend → moves |
+| `:ky-schedule-para-1-10` (`:ky-schedule-para-1`, `:ky-schedule-para-10`) | KY Public Holidays Act (2007 Revision) Schedule paras 1, 10 | New Year weekend → moves; Christmas/Boxing Sunday → moves |
+| `:tc-cap-21-02-s-2` | TC Cap. 21.02 s. 2(1) | weekend → moves, `:weekday` |
+| `:gy-cap-19-07-s-3-1` | GY Cap. 19:07 s. 3(1) | kept; Sunday → `:weekday` |
 | `:nyse-rule-7-2` | NYSE Rule 7.2 | Sat → Friday unless the Friday ends a month (`month-start`), Sun → `:weekday` |
 | `:nearest-weekday`, `:sunday-to-monday`, `:substitute-next`, `:sunday-next`, `:sunday-monday`, `:next-weekday` (+ `:monday`), `:previous-weekday` | mechanical atoms; the data rule's `:authority` cites the exchange | as named; backward moves take the nearest earlier free weekday (`:max`) |
 | `:bridge-adjacent` | a rule's `:bridge :adjacent` (no registered user; kept for parity) | Tue → Mon, Thu → Fri |

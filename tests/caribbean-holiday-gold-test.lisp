@@ -167,3 +167,122 @@ gold. A code with no list of that kind skips that test."
                 (2001 8 6 t "August Monday, the first Monday in August (1999 Schedule)")
                 (2024 3 17 nil "a Sunday holiday is kept on the Monday only")
                 (2024 3 18 t "St. Patrick's Day kept on Monday 18 March (2024 list)"))))
+
+;;; --- Antigua and Barbuda ---------------------------------------------------------
+
+(define-caribbean-gold-tests "AG" antigua-and-barbuda-holidays-calendar)
+
+(deftest ag-statute-spot-dates
+  ;; Only a secondary 2026 list; the Schedule by era.
+  (%spot "AG" '((2000 7 3 t "Caricom Day, first Monday of July, 2000")
+                (2000 8 1 nil "Carnival Tuesday only from Act 19 of 2000 (28 Dec 2000)")
+                (2002 7 1 t "Vere Cornwall Bird (Snr.) Day, July, 2001-2003")
+                (2004 12 9 t "Act 1 of 2004: 9 December")
+                (2005 1 3 t "Act 10 of 2003: Saturday New Year -> Monday")
+                (2011 1 3 nil "Act 8 of 2005: Sunday only (1 Jan 2011 a Saturday)")
+                (2015 11 2 t "Independence on a Sunday -> Monday")
+                (2010 12 27 t "Christmas Saturday: Boxing Day Sunday -> Monday")
+                (2010 12 28 nil "before Act 23 of 2019 only the Monday")
+                (2021 12 28 t "Act 23 of 2019: Christmas Saturday -> Monday and Tuesday")
+                (2023 12 11 t "Act 23 of 2019: 9 December Saturday -> Monday")
+                (2025 11 3 t "Independence Saturday -> Monday (Cabinet confirmation 9 Oct 2025)")
+                (2024 5 6 t "Labour Day, first Monday in May")))
+  (ok (eq :primary (ag-confidence 2010)))
+  (ok (eq :secondary (ag-confidence 2026)))
+  (ok (eq :provisional (ag-confidence 2030)) "National Day of Prayer and election days not known ahead"))
+
+;;; --- Bermuda -------------------------------------------------------------------
+
+(define-caribbean-gold-tests "BM" bermuda-holidays-calendar)
+
+(deftest bm-statute-spot-dates
+  (%spot "BM" '((2000 5 24 t "Bermuda Day, 24 May (a Wednesday)")
+                (2003 5 26 t "Bermuda Day: Saturday 24 May -> Monday")
+                (2003 5 24 nil "the Monday is Bermuda Day")
+                (2005 6 13 t "Queen's Birthday: the Monday after the second Saturday in June")
+                (2007 6 5 t "BR 41/2007")
+                (2008 10 13 t "National Heroes Day, second Monday in October, 2008 only")
+                (2009 6 15 t "National Heroes Day, third Monday in June, from 2009")
+                (2019 5 31 nil "BR 149/2018: not kept")
+                (2019 5 24 t "BR 149/2018: kept instead")
+                (2024 5 24 t "Friday before the last Monday in May (2020 : 6)")
+                (2024 5 31 nil "not the last Friday")))
+  (ok (eq :secondary (bm-confidence 2010)) "no list before 2016; Saturday practice")
+  (ok (eq :primary (bm-confidence 2024))))
+
+;;; --- Jamaica -------------------------------------------------------------------
+
+(define-caribbean-gold-tests "JM" jamaica-holidays-calendar)
+
+(deftest jm-statute-spot-dates
+  (%spot "JM" '((2009 5 25 t "Labour Day Saturday -> Monday (JIS)")
+                (2009 5 23 nil "the Monday is Labour Day")
+                (2010 12 27 t "s. 7 order (JIS 24 Dec 2010)")
+                (2015 12 28 nil "JIS: Boxing Day kept on Saturday 26, no Monday")
+                (2020 12 28 nil "JIS: no Monday")
+                (2022 8 8 nil "JIS: Independence Day Saturday, Monday a working day")
+                (2022 9 19 nil "JIS: no holiday for the Queen's funeral")
+                (2016 12 26 t "Christmas Sunday: 26 and 27 (JIS)")
+                (2016 12 27 t "Christmas Sunday: 26 and 27 (JIS)")
+                (2004 12 27 nil "no s. 7 order found for 2004")))
+  (ok (eq :provisional (jm-confidence 2032)) "Boxing Day on a Sunday: needs an order")
+  (ok (eq :primary (jm-confidence 2030))))
+
+;;; --- Cayman Islands -------------------------------------------------------------
+
+(define-caribbean-gold-tests "KY" cayman-islands-holidays-calendar)
+
+(deftest ky-statute-spot-dates
+  (%spot "KY" '((2010 11 15 t "Remembrance Day: the Monday after the second Sunday")
+                (2010 11 8 nil "not the second Monday")
+                (2022 1 3 t "para 1: Saturday New Year -> Monday")
+                (2022 1 1 nil "the Monday is the holiday")
+                (2022 6 3 t "SL 79 of 2021: Platinum Jubilee")
+                (2022 6 6 t "SL 79 of 2021: Queen's Birthday")
+                (2022 9 19 t "SL 39 of 2022")
+                (2024 5 6 t "SL 4 of 2024: Emancipation Day")
+                (2022 12 27 t "para 10: Christmas Sunday -> Monday and Tuesday")))
+  (ok (handler-case (progn (holiday-p (find-calendar "KY") (make-date 2005 1 1)) nil)
+        (calendar-out-of-range () t))
+      "rules before the 2007 Revision were not checked")
+  (ok (eq :provisional (ky-confidence 2024)) "King's Birthday 2024 estimated")
+  (ok (eq :primary (ky-confidence 2022))))
+
+;;; --- Turks and Caicos Islands ---------------------------------------------------
+
+(define-caribbean-gold-tests "TC" turks-and-caicos-islands-holidays-calendar)
+
+(deftest tc-statute-spot-dates
+  (%spot "TC" '((2000 8 7 t "Emancipation Day, first Monday in August, 1998 Revision")
+                (2010 10 25 t "International Human Rights Day Sunday 24 Oct -> Monday")
+                (2014 10 24 nil "repealed by Ord. 2 of 2014")
+                (2015 8 3 t "Emancipation Saturday -> Monday (Press Office)")
+                (2015 11 27 t "National Day of Thanksgiving, fourth Friday")
+                (2019 11 29 t "L.N. 44 of 2019")
+                (2019 11 22 nil "L.N. 44 of 2019")
+                (2022 6 3 t "L.N. 10 of 2022: Queen's Birthday Friday")
+                (2022 6 13 nil "L.N. 10 of 2022: instead of the Monday")
+                (2024 11 29 t "last Friday in November (Ord. 5 of 2020)")
+                (2025 6 23 t "L.N. 18 of 2025")
+                (2026 8 31 t "Constitution Day (Act 16 of 2025)")
+                (2026 11 27 nil "Day of Prayer deleted by Act 16 of 2025")))
+  (ok (eq :provisional (tc-confidence 2024)) "King's Birthday 2024 estimated")
+  (ok (eq :primary (tc-confidence 2022))))
+
+;;; --- Guyana --------------------------------------------------------------------
+
+(define-caribbean-gold-tests "GY" guyana-holidays-calendar)
+
+(deftest gy-statute-spot-dates
+  (%spot "GY" '((2021 3 29 t "Phagwah Sunday 28 March: Monday (notice 4 Mar 2021)")
+                (2021 10 19 t "Youman Nabi notice")
+                (2022 12 27 t "Christmas Sunday: notice of 29 Nov 2022")
+                (2023 1 2 t "first week-day of January")
+                (2026 11 9 t "Deepavali Sunday 8 November: Monday (notice)")
+                (2022 5 2 t "Labour Day Sunday -> Monday")
+                (2019 5 6 nil "no Arrival Day substitute before the 2024 notices")))
+  (ok (equal '(2026 3 3) (let ((d (gy-phagwah-estimate 2026)))
+                          (list (date-year d) (date-month d) (date-day d))))
+      "Phagwah estimate")
+  (ok (eq :provisional (gy-confidence 2010)) "Hindu and Islamic days estimated")
+  (ok (eq :primary (gy-confidence 2024))))

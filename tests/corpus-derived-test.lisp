@@ -14,10 +14,10 @@
           collect code))
 
 (deftest corpus-only-codes-are-labelled
-  "The 87 codes registered from the corpus are labelled, none as normative."
+  "The 81 codes registered from the corpus are labelled, none as normative."
   (let ((codes (%corpus-only-codes)))
-    (ok (= 87 (length codes)) (format nil "~d corpus-only codes" (length codes)))
-    (dolist (code '("BH" "BN" "TC" "DJ" "VG" "GU" "PR" "MK" "AD" "XK"))
+    (ok (= 81 (length codes)) (format nil "~d corpus-only codes" (length codes)))
+    (dolist (code '("BH" "BN" "CK" "DJ" "AX" "GU" "PR" "MK" "AD" "XK"))
       (ok (member code codes :test #'string=) (format nil "~a corpus-only" code)))))
 
 (deftest corpus-derived-codes-match-the-docs

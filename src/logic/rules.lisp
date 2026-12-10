@@ -437,6 +437,76 @@ YMD, MONTH-START."
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :ms-public-holidays-schedule)
         (not (weekend-dow ?d)) (nominal-live ?d ?m ?p) (< ?m ?n)))
 
+(define-rule-module :ag-cap-354-sunday
+    (:authority ("Public Holidays Act (Antigua and Barbuda) Cap. 354, Schedule (as replaced by Act 8 of 2005 and Act 23 of 2019) — New Year's Day: when the first day of January falls on a Sunday the following Monday shall be a public holiday; Boxing Day: when the 26th falls on a Sunday, the following Monday (and Tuesday) shall be public holidays (before 2020: Christmas on a Sunday gives the Monday and Tuesday)")
+     :uri ("https://laws.gov.ag/wp-content/uploads/2020/02/No.-23-of-2019-Public-Holidays-Amendment-Act-2019.pdf")
+     :needs ((weekday 7)))
+  ;; The lists name only the Monday (2026-11-02).
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ag-cap-354-sunday) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :ag-cap-354-sunday) (weekday ?d 7)))
+
+(define-rule-module :ag-cap-354-weekend
+    (:authority ("Public Holidays Act (Antigua and Barbuda) Cap. 354, Schedule — Independence Day (Act 10 of 2003, from 16 Oct 2003), New Year's Day (Act 10 of 2003 to Act 8 of 2005), Sir Vere Cornwall Bird Snr. Day and Christmas Day (Act 23 of 2019): when the day falls on a Saturday or a Sunday the following Monday (for Christmas: Monday and Tuesday) shall be a public holiday")
+     :uri ("https://laws.gov.ag/wp-content/uploads/2020/02/No.-23-of-2019-Public-Holidays-Amendment-Act-2019.pdf"
+           "https://laws.gov.ag/wp-content/uploads/2018/08/a2003-10.pdf"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ag-cap-354-weekend) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :ag-cap-354-weekend) (weekend-dow ?d)))
+
+(define-rule-module :bm-1947-s-5
+    (:authority ("Public Holidays Act 1947 (Bermuda) s. 5(1) — where any public holiday coincides with another public holiday, the next succeeding day that is not itself a public holiday shall be kept as a public holiday; the Schedule makes every Sunday a public holiday"
+                 "s. 7A — public offices close on the day after a Saturday public holiday; the Gazette notices since 2022 keep that Monday as a public holiday under the Act")
+     :uri ("https://www.bermudalaws.bm/Laws/Consolidated%20Law/1947/Public%20Holidays%20Act%201947"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bm-1947-s-5))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :bm-1947-s-5) (weekend-dow ?d))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :bm-1947-s-5) (not (weekend-dow ?d))
+        (nominal-live ?d ?m ?p) (< ?m ?n)))
+
+(define-rule-module :bm-1947-bermuda-day
+    (:authority ("Public Holidays Act 1947 (Bermuda), Schedule before the 2017 : 42 amendment — Bermuda Day, 24th May, except that where the 24th May falls on a Saturday or a Sunday, then the next following Monday shall be Bermuda Day")
+     :uri ("https://www.bermudalaws.bm/Laws/Annual%20Law/Acts/2017/Public%20Holidays%20Amendment%20Act%202017"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bm-1947-bermuda-day) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :bm-1947-bermuda-day) (weekend-dow ?d)))
+
+(define-rule-module :jm-cap-148-schedule-sunday
+    (:authority ("The Holidays (Public General) Act (Jamaica), Schedule items 1 and 5 — New Year's Day, Emancipation Day (1 August) and Independence Day (6 August), or in case the day falls on a Sunday, the day after (the following Monday); Christmas Day (government lists) — when it falls on a Sunday, item 7 makes 26 and 27 December holidays")
+     :uri ("https://laws.moj.gov.jm/library/statute/the-holidays-public-general-act/download")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :jm-cap-148-schedule-sunday) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :jm-cap-148-schedule-sunday) (weekday ?d 7)))
+
+(define-rule-module :jm-cap-148-schedule-item-4
+    (:authority ("The Holidays (Public General) Act (Jamaica), Schedule item 4 — the 23rd day of May (or in case it falls on Saturday or Sunday, then the following Monday), National Labour Day")
+     :uri ("https://laws.moj.gov.jm/library/statute/the-holidays-public-general-act/download"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :jm-cap-148-schedule-item-4) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :jm-cap-148-schedule-item-4) (weekend-dow ?d)))
+
+(define-rule-module :ky-schedule-para-1-10
+    (:authority ("Public Holidays Act (2007 Revision) (Cayman Islands), Schedule para 1 — New Year's Day, or in case it falls on a Saturday or Sunday, then the following Monday"
+                 "Schedule para 10 — the day after Christmas Day, or when Christmas Day falls on a Saturday then the following Monday, or when Christmas Day falls on a Sunday then the following Monday and Tuesday")
+     :uri ("https://legislation.gov.ky/cms/images/LEGISLATION/PRINCIPAL/1964/1964-0140/PublicHolidaysAct_2007%20Revision_g.pdf")
+     :needs ((weekday 7)))
+  ;; :ky-schedule-para-1: New Year's Day moves off the weekend.
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ky-schedule-para-1) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :ky-schedule-para-1) (weekend-dow ?d))
+  ;; :ky-schedule-para-10: Boxing Day on a Sunday (Christmas on a Saturday)
+  ;; is the Monday; Christmas on a Sunday adds the Tuesday (the 2016 list
+  ;; names the Monday and Tuesday only).
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ky-schedule-para-10) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :ky-schedule-para-10) (weekday ?d 7)))
+
+(define-rule-module :tc-cap-21-02-s-2
+    (:authority ("Public Holidays Act (Turks and Caicos Islands) Cap. 21.02 s. 2(1) — if any of those holidays falls on a Saturday or Sunday the following Monday shall be a public holiday (the 2016 list: Christmas on a Sunday gives Monday 26, Boxing Day Tuesday 27; the lists name only the Monday)")
+     :uri ("https://www.gov.tc/agc/component/edocman/21-02-public-holidays-ordinance-2/fdocument?Itemid=9999"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :tc-cap-21-02-s-2) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :tc-cap-21-02-s-2) (weekend-dow ?d)))
+
+(define-rule-module :gy-cap-19-07-s-3-1
+    (:authority ("Public Holidays Act (Guyana) Cap. 19:07 s. 3(1) — every Sunday is a public holiday; the first week-day of January; Labour Day, Christmas Day, Phagwah, Deepavali, Eid-Ul-Azha and Youman Nabi, or, if that day is a Sunday, the following day; the 26th December, or if a Sunday the following day, unless Christmas Day falls on a Sunday, and then the Tuesday (the lists print the Sunday too: 2026-11-08 and 2026-11-09)")
+     :uri ("https://mola.gov.gy/laws/Volume%206%20Cap.%2018.01%20-%2023.011696968337.pdf")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :gy-cap-19-07-s-3-1))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :gy-cap-19-07-s-3-1) (weekday ?d 7)))
+
 (define-rule-module :next-weekday
     (:authority "Mechanical atoms :NEXT-WEEKDAY / :MONDAY: a weekend holiday moves to the next free weekday")
   (rule (observed ?d ?n) :- (nominal-live ?d ?n ?p) (next-weekday-policy ?p) (not (weekend-dow ?d)))

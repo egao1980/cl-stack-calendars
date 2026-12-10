@@ -408,9 +408,12 @@ by the caller)."
 (defmethod cal:explain-holiday ((calendar cal::normative-country-calendar) date &key depth)
   "Without :TYPES the starter explains; with :TYPES its days explain through
 the starter and the other rows as corpus rows."
-  (if (cal::%calendar-types calendar)
-      (%list-explain calendar date depth)
-      (cal:explain-holiday (cal::country-calendar-normative calendar) date :depth depth)))
+  (cond ((not (cal::%starter-covers-p calendar date))
+         ;; Outside the starter's :COVERAGE the corpus answers, not normative.
+         (cal:explain-holiday (cal::country-calendar-corpus calendar) date :depth depth))
+        ((cal::%calendar-types calendar)
+         (%list-explain calendar date depth))
+        (t (cal:explain-holiday (cal::country-calendar-normative calendar) date :depth depth))))
 
 (defmethod cal:explain-holiday ((calendar cal:data-calendar) date &key depth)
   (%list-explain calendar date depth))

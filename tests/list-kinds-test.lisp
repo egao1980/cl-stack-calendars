@@ -71,6 +71,11 @@
       (and (member (date-day-of-week date) (weekend-days-on calendar date)) t)))
 
 (defun %old-day-answers (calendar date)
+  ;; Outside a bounded starter's :COVERAGE (#166) the corpus answers.
+  (when (and (typep calendar 'cl-stack-calendars::normative-country-calendar)
+             (not (cl-stack-calendars::%starter-covers-p calendar date)))
+    (return-from %old-day-answers
+      (%old-day-answers (cl-stack-calendars::country-calendar-corpus calendar) date)))
   (let* ((hol (%old-holiday calendar date))
          (weekend (%old-weekend calendar date))
          (types (and (typep calendar 'country-holiday-calendar)
@@ -122,7 +127,7 @@
 
 (deftest corpus-calendars-match-the-table
   ;; Strict corpus codes, outside coverage too (1995-2045 crosses 2000-2040).
-  (dolist (code '("GT" "AO" "IS" "XK" "BA" "AG" "BH"))
+  (dolist (code '("GT" "AO" "IS" "XK" "BA" "AL" "BH"))
     (%check-same code (country-calendar code) 1995 2045))
   (%check-same "GT :types (:bank)" (country-calendar "GT" :types '(:bank)) 2000 2010)
   (%check-same "GT :strict nil" (country-calendar "GT" :strict nil) 1998 2002)
