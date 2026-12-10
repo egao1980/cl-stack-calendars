@@ -410,6 +410,12 @@ What changed in 0.62.0 (#166, small European states, part 3):
 
 - **XK, MD, AL, VA, IM** answer from rule calendars: XK from 2009, MD from 2004, AL from 2019, VA from 2000, IM from 2013. XK and AL weekend rules chain to the next working days; Bajram dates from the yearly lists, tabular estimates elsewhere (`:provisional`). MD, VA and IM are `:secondary` (transfers not collected, no official list, the Act unread). BA stays on the corpus (entity model, #199).
 
+What changed in 0.74.0 (#166, former states, part 3):
+
+- **VDVN** (DR Viet-Nam, 1946 and 1959-1976, alias `VD`): the 1946 list of 18 days (incl. Easter Monday and All Saints) and the 1959 list (7.5 days; the Tết half day is not a holiday). Lunar days at the Vietnamese zone (UTC+7 from 1968).
+- **BYAA** (Byelorussian SSR, 1948-1991): the USSR rules with the BSSR's coverage and week; no republic-level day off was found.
+- South Yemen (YDYE) and Sikkim: no usable source, no calendar.
+
 What changed in 0.73.0 (#166, former states, part 2):
 
 - **YUCS** (Yugoslavia, 1973-2003, alias `YU`): the 6/73 and 29/97 federal days with their Sunday rules as two rule modules. **CSXX** (Serbia and Montenegro, 2003-2006): the union law plus Serbia's 43/2001; Montenegro's own days left out. Both `:secondary` (working week not confirmed).

@@ -41,6 +41,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | BT | normative | yes | nationwide | 2016–2026 | — | — | — | — | 5: Government holiday lists issued yearly by the Ministry of Home (and C… |
 | BW | normative | yes | nationwide | 2020–2020 | — | — | — | secondary 2007–2019; secondary 2021–2040 | 3: Public Holidays Act, Cap. 03:07 (Laws of Botswana), re-enacted with a… |
 | BY | normative | — | — | — | — | — | — | — | — |
+| BYAA | normative | — | — | — | — | — | — | secondary 1948–1991 | — |
 | BZ | normative | yes | nationwide | 2020–2027 | — | — | 2028 | provisional 2028–2040 | 11: Holidays Act, Chapter 289, Laws of Belize, Revised Edition 2011 (amen… |
 | CA | normative | — | federal | 2000–2040 | — | vacanza 2020–2026 | — | — | 7: Canada Labour Code (R.S.C. 1985, c. L-2) s. 166, "general holiday" |
 | CC | normative | yes | nationwide | 2025–2025 | — | — | 2028 | provisional 2011–2012; provisional 2014–2016; provisional 2018; provisional 2028–2040 | 3: Public and Bank Holidays Act 1972 (WA)(CKI) - WA Act applied to the T… |
@@ -219,6 +220,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | UZ | normative | — | — | — | — | — | — | — | — |
 | VA | normative | yes | — | — | — | — | — | secondary 2000–2040 | — |
 | VC | normative | yes | nationwide | 2019–2027 | — | — | 2028 | secondary 2019–2027; provisional 2028–2040 | 11: Public Holidays (Amendment) Act, 2024, Act No. 14 of 2024 |
+| VDVN | normative | — | — | — | — | — | — | secondary 1946; secondary 1959–1970 | — |
 | VE | normative | — | — | — | — | — | — | — | — |
 | VG | normative | yes | nationwide | 2015–2027 | — | — | 2028 | secondary 2015–2027; provisional 2028–2040 | 16: Public Holidays Act, Cap. 199 (Revised Laws of the Virgin Islands) |
 | VN | normative | yes | nationwide | 2000–2040 | — | — | 2028 | — | 8: Bộ luật Lao động 1994 Điều 73; Luật 35/2002/QH10; Luật 84/2007/QH11 (… |

@@ -373,10 +373,122 @@ data/anhh/proclaimed.sexp (every year's, or only YEAR's)."
   (declare (ignore year))
   nil)
 
+;;; --- Democratic Republic of Viet-Nam (VDVN) ----------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +vdvn-22c-1946+
+    "Sắc lệnh số 22c NV/CC ngày 18/02/1946, Bảng kê những ngày nghỉ Tết, Kỷ niệm lịch sử và Lễ tôn giáo (public offices close) — https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=5820 ; table: https://datafiles.chinhphu.vn/cpp/files/vbpq/2006/07/5843_sl22ctn.rtf")
+  (defparameter +vdvn-028-1959+
+    "Nghị định số 028-TTg (in force 1959-02-12; text not read), as restated by Thông tư 05-LĐ/TT ngày 06/05/1971 Mục II.1 — https://caselaw.vn/van-ban-phap-luat/275426-thong-tu-so-05-ld-tt-ngay-06-05-1971-huong-dan-ve-che-do-nghi-ngoi-cua-cong-nhan-vien-chuc-van-ban-het-hieu-luc"))
+
+(defun vdvn-lunar (month day)
+  "A COMPUTE function: the dates of lunar MONTH/DAY (Vietnamese lunar
+calendar, +VIETNAM-LUNISOLAR-ZONE+) that fall in the Gregorian year asked;
+a 12th-month day can fall twice in one year (lunar years Y-1 and Y)."
+  (lambda (year)
+    (loop for ly in (list (1- year) year)
+          for d = (chinese-lunar-date ly month day :zone +vietnam-lunisolar-zone+)
+          when (and d (= year (date-year d))) collect d)))
+
+(defun vdvn-tet-1946 (year)
+  "22c NV/CC: Tết four days, the day before Tết and lunar 1/1-1/3."
+  (let ((tet (chinese-new-year-date year :zone +vietnam-lunisolar-zone+)))
+    (loop for i from -1 to 2 collect (+ tet i))))
+
+(defun vdvn-tet-1959 (year)
+  "028-TTg: Tết lunar 1/1 and 1/2. The half day on the last day of the lunar
+year is not a holiday here (no half-day mechanism)."
+  (let ((tet (chinese-new-year-date year :zone +vietnam-lunisolar-zone+)))
+    (list tet (+ tet 1))))
+
+(define-calendar viet-nam-democratic-republic-holidays-calendar
+    (:register "VDVN" :constructor viet-nam-democratic-republic-holidays-calendar
+     :coverage ((1946 . 1946) (1959 . 1976)))
+  ;; Democratic Republic of Viet-Nam (Việt Nam Dân chủ Cộng hòa), 1946 and
+  ;; 1959-1976; 1947-1958 not covered (changes after 1946 not searched).
+  ;; Continued by VN from 1976-07-02 (same 028-TTg list); no automatic
+  ;; chaining. Lunar dates at +VIETNAM-LUNISOLAR-ZONE+ (UTC+8 to 1967, UTC+7
+  ;; from 1968, the DRVN change). 1946: the 22c list (18 days); the days
+  ;; before 18 February 1946 (1 January, Tết 1-4 February, 10 January) predate
+  ;; it. Hai Bà Trưng (2nd lunar month, day missing in the table) left out.
+  ;; From 12 February 1959: the 028-TTg list (7.5 days; the Tết half day left
+  ;; out). No substitute day (TT 14-TT/LB 1959; TT 05-LĐ/TT 1971 Mục II.2).
+  (:fixed "Tết Dương lịch (New Year's Day)" 1 1
+   :authority #.(format nil "~a; ~a" +vdvn-22c-1946+ +vdvn-028-1959+))
+  (:computed "Tết Nguyên đán (Lunar New Year)" #'vdvn-tet-1946 :to (1959 2 11) :authority #.+vdvn-22c-1946+)
+  (:computed "Tết Nguyên đán (Lunar New Year)" #'vdvn-tet-1959 :from 1960 :authority #.+vdvn-028-1959+)
+  (:computed "Giỗ Tổ Hùng Vương (Hùng Kings)" (vdvn-lunar 3 10) :to (1959 2 11) :authority #.+vdvn-22c-1946+)
+  (:computed "Lễ Đức Phật Thích Ca giáng sinh (Buddha's Birthday)" (vdvn-lunar 4 8)
+   :authority #.(format nil "~a; ~a" +vdvn-22c-1946+ +vdvn-028-1959+))
+  (:fixed "Lễ Lao động (Labour Day)" 5 1
+   :authority #.(format nil "~a; Sắc lệnh số 56 ngày 29/04/1946; ~a" +vdvn-22c-1946+ +vdvn-028-1959+))
+  (:computed "Trung nguyên (Ullambana)" (vdvn-lunar 7 15) :to (1959 2 11) :authority #.+vdvn-22c-1946+)
+  ;; The table gives 22/7 lunar; Lê Lợi's anniversary is often given as 22/8
+  ;; (scan not seen).
+  (:computed "Lê Thái Tổ" (vdvn-lunar 7 22) :to (1959 2 11) :authority #.+vdvn-22c-1946+)
+  (:computed "Trần Hưng Đạo" (vdvn-lunar 8 20) :to (1959 2 11) :authority #.+vdvn-22c-1946+)
+  (:fixed "Việt Nam độc lập / Ngày Quốc khánh (Independence Day)" 9 2
+   :authority #.(format nil "~a; ~a" +vdvn-22c-1946+ +vdvn-028-1959+))
+  (:computed "Quang Trung" (vdvn-lunar 9 29) :to (1959 2 11) :authority #.+vdvn-22c-1946+)
+  (:computed "Lễ Đức Phật thành đạo (Buddha's Enlightenment)" (vdvn-lunar 12 8) :to (1959 2 11) :authority #.+vdvn-22c-1946+)
+  (:easter "Lễ Phục sinh, ngày thứ hai (Easter Monday)" 1 :to (1959 2 11) :authority #.+vdvn-22c-1946+)
+  (:fixed "Lễ các Thánh (All Saints' Day)" 11 1 :to (1959 2 11) :authority #.+vdvn-22c-1946+)
+  (:fixed "Thiên Chúa giáng sinh (Christmas Day)" 12 25
+   :authority #.(format nil "~a; ~a" +vdvn-22c-1946+ +vdvn-028-1959+)))
+
+(defun viet-nam-democratic-republic-holidays-calendar ()
+  "VDVN holidays: the statute rules."
+  (make-instance 'viet-nam-democratic-republic-holidays-calendar))
+
+(defun vdvn-confidence (year)
+  "VDVN confidence: 1946 and 1959-1970 :SECONDARY (1946: the decree dates
+from 18 February, the week before 1955 not verified; 1959-1970: 028-TTg
+not read, its list known from the 1971 circular), 1971-1976 :PRIMARY."
+  (cond ((or (= year 1946) (<= 1959 year 1970)) :secondary)
+        ((<= 1971 year 1976) :primary)))
+
+(defun vdvn-provisional-year-p (year)
+  (declare (ignore year))
+  nil)
+
+;;; --- Byelorussian SSR (BYAA) -------------------------------------------------
+;;; The BSSR followed USSR law on holidays: no republic-level day off before
+;;; 1991 was found. BYAA is the USSR calendar's rules inside the BSSR's years.
+;;; An alias would answer for every year, so this is a thin subclass with its
+;;; own coverage and week. Coverage starts in 1948: the USSR calendar keeps
+;;; 1 January before 1948 and lacks 9 May 1945-1947 (Ukazy of 8.5.1945 and
+;;; 23.12.1947), so 1945-1947 are left out until #282 is fixed.
+
+(defclass byelorussian-ssr-holidays-calendar (ussr-holidays-calendar) ()
+  (:default-initargs
+   :name "BYELORUSSIAN-SSR-HOLIDAYS-CALENDAR"
+   :coverage '(1948 . 1991)
+   :weekend-days (country-weekend-days "BYAA"))
+  (:documentation "Byelorussian SSR (Беларуская ССР / Белорусская ССР), 1948-1991:
+the USSR calendar's holidays (union Ukazy), the BSSR week. Continued by BY
+from 1991-09-19 (Law No. 1085-XII renamed the republic); no automatic
+chaining. Open: the KZoT BSSR 1972 holiday article; 1990-1991 republic acts
+(Christmas 7 January / 25 December, 27 July)."))
+
+(defun byelorussian-ssr-holidays-calendar ()
+  "BYAA holidays: the USSR rules inside the BSSR's coverage."
+  (make-instance 'byelorussian-ssr-holidays-calendar))
+
+(register-calendar-constructor "BYAA" 'byelorussian-ssr-holidays-calendar)
+
+(defun byaa-confidence (year)
+  "BYAA confidence: :SECONDARY for every covered year (no republic act read;
+the week rests on union acts not fetched), else NIL."
+  (and (<= 1948 year 1991) :secondary))
+
+(defun byaa-provisional-year-p (year)
+  (declare (ignore year))
+  nil)
+
 ;;; --- Old alpha-2 codes -------------------------------------------------------
 ;;; The four-letter code is canonical. The old alpha-2 code is an alias only
 ;;; where it is not a current code: DD (GDR), YU (Yugoslavia), AN
-;;; (Netherlands Antilles). CS named both Czechoslovakia and
+;;; (Netherlands Antilles), VD (DR Viet-Nam). CS named both Czechoslovakia and
 ;;; Serbia and Montenegro, so it is never an alias.
 
 (register-calendar-alias "DD" "DDDE" :renamed '(1990 10 3)
@@ -387,3 +499,6 @@ data/anhh/proclaimed.sexp (every year's, or only YEAR's)."
 
 (register-calendar-alias "AN" "ANHH" :renamed '(2010 10 10)
                          :note "Netherlands Antilles, dissolved 10 October 2010 (CW, SX, BQ); ISO 3166-1 AN withdrawn")
+
+(register-calendar-alias "VD" "VDVN" :renamed '(1976 7 2)
+                         :note "Democratic Republic of Viet-Nam, unified as VN on 2 July 1976; ISO 3166-1 VD withdrawn")
