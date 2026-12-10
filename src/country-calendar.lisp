@@ -237,7 +237,9 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("FM" . micronesia-holidays-calendar)
     ("SB" . solomon-islands-holidays-calendar)
     ("NR" . nauru-holidays-calendar)
-    ("PW" . palau-holidays-calendar))
+    ("PW" . palau-holidays-calendar)
+    ("MV" . maldives-holidays-calendar)
+    ("BT" . bhutan-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -376,8 +378,8 @@ a year off in the leap cycle, computed Eids; GM: 22 July and Laylat al-Qadr
 kept, no Boxing Day, one-day Eids; SZ: fixed Incwala and Umhlanga, no
 Boxing Day Tuesday; #166). The corpus file stays
 as shipped; its days are no longer consulted. Codes date-holidays lacks (WS,
-MO, TL, MH, TV, FM, PW, SB, KI, NR; #166) have an empty file: their years outside the starter's
-:COVERAGE signal CALENDAR-OUT-OF-RANGE.")
+MO, TL, MH, TV, FM, PW, SB, KI, NR, MV, BT; #166) have an empty file: their
+years outside the starter's :COVERAGE signal CALENDAR-OUT-OF-RANGE.")
 
 (defclass normative-country-calendar (country-holiday-calendar)
   ((normative :initarg :normative :reader country-calendar-normative

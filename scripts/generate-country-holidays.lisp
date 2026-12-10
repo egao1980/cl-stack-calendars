@@ -33,7 +33,7 @@
   ;; with the corpus codes (alphabetical), not with the stubs.
   '(("WS" "Samoa") ("MO" "Macao") ("TL" "Timor-Leste") ("MH" "Marshall Islands")
     ("TV" "Tuvalu") ("FM" "Micronesia") ("PW" "Palau") ("SB" "Solomon Islands")
-    ("KI" "Kiribati") ("NR" "Nauru")))
+    ("KI" "Kiribati") ("NR" "Nauru") ("MV" "Maldives") ("BT" "Bhutan")))
 
 (defun read-sexp (path)
   (with-open-file (in path :external-format :utf-8)

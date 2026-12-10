@@ -202,11 +202,16 @@ LIST_SKIPPED["GW"] = {2025: "embassy list: follows Decreto 1/2023 (the Code is f
 for _y in (2024, 2025, 2027):
     LIST_SKIPPED.setdefault("LI", {})[_y] = "LLV calendar: civil-service days (spot tests only)"
 
+# BT: the 2017-18 list ends with January 2018 (the Fire Female Bird year); 2018 is not covered.
+LIST_SKIPPED["BT"] = {2018: "the 2017-18 list gives only 2 and 17 January 2018 (part year, not covered)"}
+
 # CC -> marker: list entries whose name holds it are out of scope.
 # MK: [community] tags name the чл. 4 days of one confession or community.
 # SH: government-office days (New Year, Whit Monday, August Bank Holiday) are
 # not in the Ordinance (case-insensitive match).
 NAME_DROPPED: dict[str, str] = {"MK": "[", "SH": "government"}
+# BT: Thimphu Drubchoe and Tshechu are marked "(Thimphu only)" (one Dzongkhag).
+NAME_DROPPED["BT"] = "thimphu only"
 
 # CC whose Act makes Easter Sunday a holiday though the lists leave it out.
 EASTER_SUNDAY: dict[str, str] = {
@@ -290,6 +295,8 @@ LABEL_NAME: dict[str, str] = {"CC": "Cocos Keeling Islands", "MO": "Macao"}
 
 # Weekend eras written into the fixture (default Saturday-Sunday).
 WEEKENDS: dict[str, str] = {"BN": "((nil 5 7))"}
+# MV: MMA working days Sunday to Thursday (2016 and today; weekends.lisp).
+WEEKENDS["MV"] = "((nil 5 6))"
 
 # A list may print a day of the next year (BN 2006: 1 January 2007 in lieu).
 NEXT_YEAR_DROPPED: set[str] = {"BN"}

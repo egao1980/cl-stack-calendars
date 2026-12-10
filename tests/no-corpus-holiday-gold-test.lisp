@@ -40,7 +40,7 @@ with the starter's coverage, BUSINESS-DAY-P and HOLIDAYS-BETWEEN too, and
 (deftest no-corpus-codes-are-indexed
   "Each code with no corpus is in the index (with its name), loads through
 COUNTRY-CALENDAR as the normative starter, and is a normative code."
-  (dolist (code '("WS" "MH" "TV" "TL" "MO" "KI" "FM" "SB" "NR" "PW"))
+  (dolist (code '("WS" "MH" "TV" "TL" "MO" "KI" "FM" "SB" "NR" "PW" "MV" "BT"))
     (let ((row (assoc code (list-country-calendars t) :test #'string=)))
       (ok row (format nil "~a in the country index" code))
       (ok (stringp (second row)) (format nil "~a has a name" code)))
@@ -364,3 +364,59 @@ COUNTRY-CALENDAR as the normative starter, and is a normative code."
   (ok (eq :secondary (pw-confidence 2017)) "RPPL 10-15 approval day illegible")
   (ok (eq :primary (pw-confidence 2024)))
   (%check-uncovered "PW" 2003 6 2))
+
+;;; --- Maldives -----------------------------------------------------------------------
+
+(define-caribbean-gold-tests "MV" maldives-holidays-calendar)
+
+(deftest mv-statute-spot-dates
+  ;; Every day is an MMA list row; gold and rows share that source.
+  (%spot "MV" '((2016 1 1 t "MMA 2016: New Year, the first covered year")
+                (2016 1 12 t "MMA 2016: the Day Maldives Embraced Islam (1 Rabi al-Akhir 1437)")
+                (2016 9 13 t "MMA 2016: Eid al-Adha, the third day")
+                (2016 9 14 nil "MMA 2016: three Eid al-Adha days only")
+                (2017 9 1 t "MMA 2017: Eid al-Adha on a Friday, no substitute")
+                (2017 9 4 t "MMA 2017: the fourth Eid al-Adha day")
+                (2018 8 19 t "MMA 2018: 'Public holiday' before Hajj Day")
+                (2018 8 22 nil "not on the MMA 2018 list (the 6th consecutive day may be a bank working day)")
+                (2020 2 3 t "MMA 2020: Parliament reopening")
+                (2021 2 4 t "MMA 2021: Parliament reopening")
+                (2022 2 3 nil "no Parliament reopening on the 2022 list")
+                (2023 6 25 t "MMA 2023: holiday declared by the President")
+                (2025 1 2 t "MMA 2025: holiday declared by the President")
+                (2026 7 27 t "MMA 2026: the day after Independence Day")
+                (2026 12 31 nil "the year-end bank closure is bank-only, out of scope")))
+  (let ((cal (find-calendar "MV")))
+    (ng (business-day-p cal (make-date 2024 6 7)) "Friday: MMA works Sunday to Thursday")
+    (ng (business-day-p cal (make-date 2024 6 8)) "Saturday")
+    (ok (business-day-p cal (make-date 2024 6 9)) "Sunday is a working day"))
+  (ok (eq :primary (mv-confidence 2016)))
+  (ok (eq :primary (mv-confidence 2026)))
+  (%check-uncovered "MV" 2015 7 26)
+  (%check-uncovered "MV" 2027 7 26))
+;;; --- Bhutan -----------------------------------------------------------------------
+
+(define-caribbean-gold-tests "BT" bhutan-holidays-calendar)
+
+(deftest bt-statute-spot-dates
+  (%spot "BT" '((2016 1 2 t "MoHCA list 2016-17: Winter Solstice, the first covered day")
+                (2016 10 7 nil "Thimphu Drubchoe: Thimphu only, out of scope")
+                (2016 10 11 t "MoHCA list 2016-17: Dassain (Thimphu Tshechu the same day)")
+                (2016 10 12 nil "Thimphu Tshechu day 2: Thimphu only")
+                (2017 2 27 t "MoHCA list 2017-18: Losar, Fire Female Bird year")
+                (2017 12 17 t "MoHCA list 2017-18: National Day, the last covered day before the gap")
+                (2025 3 1 t "MoHA list 2025: Losar day 2, a Saturday")
+                (2025 7 28 t "MoHA list 2025: First Sermon of Lord Buddha")
+                (2025 9 28 nil "Thimphu Drubchoe 2025: Thimphu only")
+                (2025 11 11 t "MoHA list 2025: Fourth Druk Gyalpo and Descending Day on one date")
+                (2026 1 19 t "MoHA list 2026: Traditional Day of Offering")
+                (2026 9 22 nil "Thimphu Tshechu 2026: Thimphu only")
+                (2026 11 1 t "MoHA list 2026: Coronation and Descending Day on one date")
+                (2026 12 17 t "MoHA list 2026: National Day, the last covered day")))
+  (ok (eq :primary (bt-confidence 2016)) "MoHCA list 2016-17")
+  (ok (eq :primary (bt-confidence 2017)) "MoHCA list 2017-18")
+  (ok (eq :primary (bt-confidence 2025)) "MoHA list 2025")
+  (ok (eq :primary (bt-confidence 2026)) "MoHA list 2026")
+  (%check-uncovered "BT" 2015 12 17)
+  (%check-uncovered "BT" 2018 1 2)
+  (%check-uncovered "BT" 2027 1 4))

@@ -319,7 +319,9 @@ inside registered exchange calendars (\"XNYS rules\"), by label."
     "micronesia-holidays-calendar"
     "solomon-islands-holidays-calendar"
     "nauru-holidays-calendar"
-    "palau-holidays-calendar")
+    "palau-holidays-calendar"
+    "maldives-holidays-calendar"
+    "bhutan-holidays-calendar")
   "Every starter constructor that takes :YEAR (that year's decree data only).")
 
 (defun per-year-entries ()

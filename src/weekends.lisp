@@ -88,6 +88,8 @@ Signals INVALID-HOLIDAY-RULE for a malformed spec."
      "Government Fri–Sat week (ministerial decree of 2006-01-04; start date unconfirmed, so no era) — https://www.thenationalnews.com/mena/2021/12/07/when-is-the-weekend-in-the-arab-world")
     ("SY" (5 6)
      "Fri–Sat (Ministry of Administrative Development, 2024; start year unconfirmed, so no era) — https://www.enabbaladi.net/730701")
+    ("MV" (5 6)
+     "Maldives Monetary Authority: 'Working days - Sunday to Thursday' (start date unconfirmed, so no era) — http://web.archive.org/web/20160502014410/http://www.mma.gov.mv/contact.php ; 'Working Hours 0800 to 1600 hrs (Sunday to Thursday)' — https://www.mma.gov.mv/partials/aboutmma/contact.html")
     ("IL" (5 6)
      "Hours of Work and Rest Law 5711-1951 (Saturday rest); public sector Sun–Thu since 1989 — https://www.jta.org/archive/cabinet-okays-in-principle-a-5-day-work-week-for-civil-servants")
     ("IR" (5)
