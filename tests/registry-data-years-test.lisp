@@ -119,7 +119,12 @@
     ("NA" namibia-holidays-calendar)
     ("SH" saint-helena-holidays-calendar)
     ("GA" gabon-holidays-calendar)
-    ("BW" botswana-holidays-calendar))
+    ("BW" botswana-holidays-calendar)
+    ("MR" mauritania-holidays-calendar)
+    ("GQ" equatorial-guinea-holidays-calendar)
+    ("ST" sao-tome-and-principe-holidays-calendar)
+    ("BI" burundi-holidays-calendar)
+    ("GW" guinea-bissau-holidays-calendar))
   "Registered code → constructor that takes :YEAR. Every registered calendar
 whose constructor takes :YEAR is listed here or in *YEAR-DATA-EXCEPTIONS*.")
 

@@ -573,6 +573,11 @@
    #:saint-helena-holidays-calendar #:sh-confidence #:sh-provisional-year-p #:sh-kings-birthday
    #:gabon-holidays-calendar #:ga-confidence #:ga-provisional-year-p
    #:botswana-holidays-calendar #:bw-confidence #:bw-provisional-year-p
+   #:mauritania-holidays-calendar #:mr-confidence #:mr-provisional-year-p
+   #:equatorial-guinea-holidays-calendar #:gq-confidence #:gq-provisional-year-p
+   #:sao-tome-and-principe-holidays-calendar #:st-confidence #:st-provisional-year-p
+   #:burundi-holidays-calendar #:bi-confidence #:bi-provisional-year-p
+   #:guinea-bissau-holidays-calendar #:gw-confidence #:gw-provisional-year-p
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p

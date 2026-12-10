@@ -890,6 +890,25 @@ YMD, MONTH-START."
   (rule (observed ?m ?l) :- (nominal-live ?d ?n :bw-cap-03-07-s-2-1-iii) (weekday ?d 6)
         (monday-after ?d ?m) (sub-label ?n ?l)))
 
+;; Africa (#166): Equatorial Guinea, São Tomé and Príncipe.
+
+(define-rule-module :gq-decreto-9-2007-art-4
+    (:authority ("Decreto Núm. 9/2007, de 5 de febrero (Guinea Ecuatorial), art. 4 — Cuando una de las fiestas reconocidas en esta disposición recayera en un día inhábil, también será feriado el primer día hábil siguiente; Sunday read as the día inhábil (whether Saturday is one is not settled: the labour law was not read)")
+     :uri ("https://web.archive.org/web/20250518185011/https://boe.gob.gq/files/Decreto%20de%20Fijaci%C3%B3n%20de%20los%20D%C3%ADas%20Feriados%20en%20Guinea%20Ecuatorial.pdf")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :gq-decreto-9-2007-art-4))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :gq-decreto-9-2007-art-4) (weekday ?d 7)))
+
+(define-rule-module :st-ct-2019-art-185-2
+    (:authority ("Código do Trabalho (São Tomé e Príncipe, Lei n.º 6/2019, in force 2019-07-10) art. 185.º n.º 2 — Quando determinado feriado obrigatório calhe num sábado este é antecipado para a sexta-feira anterior e se no domingo, transita para a segunda-feira seguinte; the text names no other day, also when that day is already a holiday")
+     :uri ("https://bwcimplementation.org/sites/default/files/resource/ST_Labour%20Code_PT.pdf")
+     :needs ((weekday 6 7) next-day))
+  (rule (in-lieu ?d ?n ?d) :- (nominal-live ?d ?n :st-ct-2019-art-185-2) (not (weekend-dow ?d)))
+  (rule (in-lieu ?f ?n ?d) :- (nominal-live ?d ?n :st-ct-2019-art-185-2) (weekday ?d 6) (next-day ?f ?d))
+  (rule (in-lieu ?m ?n ?d) :- (nominal-live ?d ?n :st-ct-2019-art-185-2) (weekday ?d 7) (next-day ?d ?m))
+  (rule (observed ?d ?n) :- (in-lieu ?d ?n ?d))
+  (rule (observed ?t ?l) :- (in-lieu ?t ?n ?d) (/= ?t ?d) (sub-label ?n ?l)))
+
 (define-rule-module :arbeidsregeling-2000-art-23-2
     (:authority ("Landsverordening Arbeidsregeling 2000 (P.B. 2000, no. 67) art. 23(2), continued as Arbeidswet 2000 BES art. 23(2) (from 10 Oct 2010) and in Sint Maarten (art. 23(3a), AB 2012, no. 19, for 1 July) — De Dag van de Arbeid wordt jaarlijks gevierd op 1 mei, tenzij die dag op een zondag valt of op die dag de verjaardag van de Koning(in) officieel wordt gevierd, in welke gevallen de Dag van de Arbeid op de eerst volgende werkdag wordt gevierd; a Saturday stays")
      :uri ("https://lokaleregelgeving.overheid.nl/CVDR10375"

@@ -181,6 +181,48 @@ def authority_bw(row):
     return "President's declaration (Public Holidays Act s. 3) as reported by the Daily News, the government news agency (gazette notice not seen)"
 
 
+# --- Mauritania ------------------------------------------------------------------
+
+
+def classify_mr(row):
+    name = row["name"]
+    if name.startswith("Eid al-Fitr"):
+        return (":appointed", "Aïd el-Fitr")
+    if name.startswith("Eid al-Adha"):
+        return (":appointed", "Aïd el-Adha")
+    if name.startswith("Compensated holiday"):
+        return (":holidays", "Jour férié compensé (عطلة معوضة)")
+    raise ValueError(("MR", row))
+
+
+def authority_mr(row):
+    if row["kind"] == "proclaimed":
+        return ("Décret présidentiel annoncé par l'AMI (Loi 92.018 art. 3): the Eid date is implied by the days "
+                "the decree names after it")
+    return "Décret présidentiel (Loi 92.018 art. 3) annoncé par l'Agence Mauritanienne d'Information"
+
+
+# --- Guinea-Bissau ---------------------------------------------------------------
+
+
+def classify_gw(row):
+    name = row["name"]
+    if row.get("confidence") != "primary":
+        return None  # inferred or from secondary calendars
+    if name.startswith("Korité"):
+        return (":appointed", "Korité")
+    if name.startswith("Tabaski") and "feriado nacional" in name:
+        return (":appointed", "Tabaski")
+    return None  # dispensa de serviço: civil service only
+
+
+def authority_gw(row):
+    if row["date"] == "2025-03-31":
+        return ("Communiqué do Governo (ANG, 28 Mar 2025): 'dispensa de serviço' citing Decreto n.º 1/2023 art. 1.º "
+                "(the mandatory holidays); Lusa reports it as a holiday")
+    return "Communiqué do Governo citing Decreto n.º 1/2023 (as reported by ANG / Lusa)"
+
+
 ROW_FIX = {
     # Re-checked 2026-12-10: the communiqué text is quoted in full by info241.
     ("GA", "2025-09-27"): {"confidence": "primary", "published": "2025-09-25",
@@ -222,6 +264,11 @@ BLOCK_CONF = {
     ("GA", 2023): "provisional",  # Aïd el-Fitr communiqué not found
     ("GA", 2025): "provisional",  # Aïd el-Fitr communiqué not found
     ("SH", 2023): "secondary",  # no yearly list found
+    ("MR", 2024): "provisional",  # Mawlid and 1 Muharram estimated
+    ("MR", 2025): "provisional",
+    ("MR", 2026): "provisional",
+    ("GW", 2025): "secondary",  # Decreto 1/2023 conflicts with the Labour Code
+    ("GW", 2026): "provisional",  # Tabaski communiqué not found
     ("BW", 2024): "secondary",  # Act amendments after 2006 unknown
     ("BW", 2025): "secondary",
 }
@@ -251,12 +298,28 @@ HEADERS = {
           ";;;; after) and s. 5(2) directions. Government holidays (New Year, Whit Monday,\n"
           ";;;; August Bank Holiday) and Ascension-only days are out of scope.\n"
           ";;;; docs/NEW-COUNTRY.md, egao1980/cl-stack-calendars#166.",
+    "MR": ";;;; Mauritania: Eid dates implied by the presidential decrees (AMI) as :appointed\n"
+          ";;;; rows, and the compensated days the decrees grant (Loi 92.018 art. 3) as\n"
+          ";;;; :holidays. docs/NEW-COUNTRY.md, egao1980/cl-stack-calendars#166.",
+    "GW": ";;;; Guinea-Bissau: Korité and Tabaski as the government communiqués fix them\n"
+          ";;;; (:appointed). Days of 'dispensa de serviço' (civil service only) are out of\n"
+          ";;;; scope. docs/NEW-COUNTRY.md, egao1980/cl-stack-calendars#166.",
+    "GQ": ";;;; Equatorial Guinea: no yearly instrument found (the 2024 AFCON day rests on a\n"
+          ";;;; foreign newspaper not read). docs/NEW-COUNTRY.md, #166.",
+    "ST": ";;;; São Tomé and Príncipe: no rows; the 2020-07-13 Monday follows from art. 185.º\n"
+          ";;;; n.º 2, tolerâncias de ponto are civil-service days. docs/NEW-COUNTRY.md, #166.",
+    "BI": ";;;; Burundi: no decree under art. 3 or art. 4 found for 2021 on (the 2022 Monday\n"
+          ";;;; cases rest on Wikipedia only). docs/NEW-COUNTRY.md, #166.",
     "BW": ";;;; Botswana: special public holidays declared under the Public Holidays Act s. 3.\n"
           ";;;; docs/NEW-COUNTRY.md, egao1980/cl-stack-calendars#166.",
 }
 
-CLASSIFY = {"MU": classify_mu, "GA": classify_ga, "NA": classify_na, "SH": classify_sh, "BW": classify_bw}
-AUTHORITY = {"MU": authority_mu, "GA": authority_ga, "NA": authority_na, "SH": authority_sh, "BW": authority_bw}
+CLASSIFY = {"MR": classify_mr, "GW": classify_gw,
+            "GQ": lambda row: None, "ST": lambda row: None, "BI": lambda row: None,
+            "MU": classify_mu, "GA": classify_ga, "NA": classify_na, "SH": classify_sh, "BW": classify_bw}
+AUTHORITY = {"MR": authority_mr, "GW": authority_gw,
+             "GQ": str, "ST": str, "BI": str,
+             "MU": authority_mu, "GA": authority_ga, "NA": authority_na, "SH": authority_sh, "BW": authority_bw}
 
 
 def classify(cc, row):
