@@ -93,12 +93,14 @@ CALENDAR-PROVENANCE reports; DEFINE-CALENDAR classes default to :NORMATIVE.
 NAME) pairs of YEAR with a statute's substitute days added."))
 
 (defmethod weekend-day-p ((calendar rule-calendar) date)
-  (and (member (date-day-of-week date) (weekend-days-on calendar date))
-       (not (gethash (date-rd date)
-                     (%cached (calendar :working-days)
-                              (%date-set (calendar-working-days calendar)
-                                         :key #'calendar-working-day-date))))
-       t))
+  (if (%logic-engine-p)
+      (cl-stack-calendars/logic:logic-weekend-day-p calendar date)
+      (and (member (date-day-of-week date) (weekend-days-on calendar date))
+           (not (gethash (date-rd date)
+                         (%cached (calendar :working-days)
+                                  (%date-set (calendar-working-days calendar)
+                                             :key #'calendar-working-day-date))))
+           t)))
 
 (defun %suppressed-date-p (calendar date)
   (values (gethash (date-rd date)
@@ -287,6 +289,8 @@ Returns CALENDAR."
                     calendar-substitute-name))
 
 (defmethod holiday-p ((calendar rule-calendar) date)
+  (when (%logic-engine-p)
+    (return-from holiday-p (cl-stack-calendars/logic:logic-holiday-p calendar date)))
   (when (%suppressed-date-p calendar date)
     (return-from holiday-p (values nil nil)))
   (let ((year (date-year date))
@@ -296,6 +300,13 @@ Returns CALENDAR."
         (when name
           (return-from holiday-p (values t (unless (eq name t) name))))))
     (values nil nil)))
+
+(defmethod business-day-p ((calendar rule-calendar) date)
+  "Under :LOGIC the year model's business days (a calendar with coverage
+goes through HOLIDAY-P, so it still signals outside it)."
+  (if (and (%logic-engine-p) (not (%rule-calendar-coverage calendar)))
+      (cl-stack-calendars/logic:logic-business-day-p calendar date)
+      (call-next-method)))
 
 (defmethod calendar-coverage ((calendar rule-calendar))
   (%rule-calendar-coverage calendar))

@@ -1,6 +1,6 @@
 # Holiday rules on the logic family: migration design
 
-**Status:** phase 2 of 6 done (#150), 2026-12-10, cl-stack-calendars 0.53.0 on logic-protocol 0.7.0 / logic-backend-datalog 0.7.0 (stratified aggregates). The shadow engine is the secondary system `cl-stack-calendars/logic` (`src/logic/`, `tests/logic/`) and now covers every observance policy, exchange atom and whole-year pass: over 1990–2050 it matches the engine on every registered calendar except one adjudicated day where the engine is wrong (§4.2). The primary system does not load it and does not depend on anything new. First written as draft PR #57 on 0.4.1 (2026-11-27); phase 1 was 0.52.0.
+**Status:** phase 4 of 6 done (#150), 2026-12-10, cl-stack-calendars 0.54.0 on logic-protocol 0.7.0 / logic-backend-datalog 0.7.0. The logic engine is part of the primary system and answers by default (`*calendar-engine*` `:logic`); the old year maps stay one release behind `:legacy`. The sweep of every registered calendar against exact adjudicated day and name lists is a standing CI gate (phase 3). `cl-stack-calendars/logic` is an alias system. First written as draft PR #57 on 0.4.1 (2026-11-27); phase 1 was 0.52.0, phase 2 0.53.0.
 
 **Why:** the workspace rule *rules and logic go through the logic family* ([logic.md](https://github.com/egao1980/cl-stack/blob/main/docs/capabilities/logic.md), Track L). The engine review (#27, #28, #29, #31, #33, #34, #36) found that most of the engine's correctness bugs came from hand-rolled precedence. Many of those were fixed in place since (0.5.0–0.51.2), but the engine still decides observance with an `ecase` policy table (`observance-moves`), a `claimed` set threaded through a placement loop, and seven whole-year pass functions written in Lisp. Moving them to rule modules makes each decision cite its statute and makes explanations free.
 
@@ -168,15 +168,20 @@ Where the dates come from: `calendar-row-provenance` (a generic function per cal
 
 ---
 
-## 4. Shadow engine and results
+## 4. Logic engine and results
+
+In the primary system since 0.54.0 (phases 1–3: the shadow system `cl-stack-calendars/logic`).
 
 ```
-src/logic/package.lisp   ; cl-stack-calendars/logic
+src/logic/package.lisp   ; cl-stack-calendars/logic (loaded right after the main package)
 src/logic/rules.lisp     ; define-rule-module, queue-forms, the modules of §2.3–2.4
 src/logic/facts.lisp     ; calendar-year-facts, module selection, provenance, unsupported-observance
 src/logic/engine.lisp    ; shared rule programs, per-year :assume overlays, cache, logic-holiday-p /
-                         ; -business-day-p / -holidays-between, logic-explain-holiday, composite models
-tests/logic/             ; cl-stack-calendars/logic/tests, adjudicated-differences.sexp
+                         ; -business-day-p / -weekend-day-p, composite models (cached, stamped)
+src/logic/explain.lisp   ; explain-holiday, holiday-explanation
+tests/logic/             ; cl-stack-calendars/logic/tests: engine comparison (protocol side under
+                         ; :legacy), adjudicated-differences.sexp, adjudicated-name-differences.sexp
+tests/engine-switch-test.lisp  ; *calendar-engine*, explain-holiday, concurrent readers
 ```
 
 `cl-repo test cl-stack-calendars/logic` runs in about 10 s (CI job `test-logic`). `CAL_LOGIC_SWEEP=1` adds the sweep of §4.2, the window-edge property over every calendar (§8) and the timings of §5 (about 60 s more). Since phase 3 the sweep is a standing gate: workflow `sweep-logic.yml` runs weekly and on pull requests that touch `src/logic/`, `src/rules.lisp`, `src/rule-calendar.lisp`, `src/starter-*.lisp`, `data/` or the adjudicated lists.
@@ -253,15 +258,34 @@ What changed in phase 2:
 
 Where the time goes now (sb-sprof, 60 × 41 RU year models, cumulative): `lp:query` 93%, of which the backend's `%maintain` 73% (`%insert-auto` 44%, `%rtab-insert` 29%, `%join-deltas` 19%, aggregates 6%); `puthash/equal` 41% and `grow-hash-table` 22% plus allocation: about half of the time is the backend growing its per-relation, per-argument index tables while a stratum fills them. Lisp-side fact building is about 5%, logic-protocol's fact check and answer sort about 9%. The remaining factor is in logic-backend-datalog (logic-backend-datalog#20: size the tables from the base counts, or index argument positions lazily). No Lisp-side shortcut bypasses the rules.
 
+**Phase 4, through the protocol** (`cal:holidays-between` / `cal:business-day-p` under each `*calendar-engine*`, test `performance-numbers`; the year model now also carries the rest days for `weekend-day-p`):
+
+| Calendar | Cold `holidays-between` 2000–2040, legacy | logic | ratio | 14,975 `business-day-p` warm, legacy | logic |
+|---|---|---|---|---|---|
+| KR | 0.059 s | 0.180 s | 3.1× | 5.8 ms | 4.0 ms |
+| CN | 0.043 s | 0.073 s | 1.7× | 5.9 ms | 4.1 ms |
+| JP | 0.016 s | 0.059 s | 3.7× | 5.9 ms | 4.1 ms |
+| RU | 0.010 s | 0.061 s | 6.4× | 5.9 ms | 4.1 ms |
+| TH | 0.010 s | 0.078 s | 8.2× | 5.9 ms | 4.1 ms |
+| USFED | 0.008 s | 0.051 s | 6.2× | 5.6 ms | 4.1 ms |
+| NYSE (XNYS) | 0.012 s | 0.073 s | 5.9× | 8.5 ms | 6.5 ms |
+
+Primary `cl-repo test` wall time on the same Mac, fasls cached: 37.7 s on 0.53.0, 54.2 s on 0.54.0 (1.4×). Cold year models stay the cost; the backend lane (logic-backend-datalog#20, logic-protocol#21) is expected to recover it.
+
 Proofs: a substitute's proof is now one aggregate step (height 10 for RU 1994-05-03, 4 with `:depth 3`), and still lists every statute used.
 
 ---
 
-## 6. Public API: unchanged
+## 6. Public API (0.54.0)
 
-`holiday-p`, `business-day-p`, `weekend-day-p`, `holidays-between`, `business-days-between`, `next-business-day`, `previous-business-day`, `add-business-days`, `adjust-date`, `event-schedule`, `define-calendar` and its clause syntax, the statute keywords, `make-composite-calendar`, `versioned-calendar` and the registry keep their signatures. At the switch (phase 4) only the methods on `rule-calendar` and `composite-calendar` change their bodies to read the cached year model.
+`holiday-p`, `business-day-p`, `weekend-day-p`, `holidays-between`, `business-days-between`, `next-business-day`, `previous-business-day`, `add-business-days`, `adjust-date`, `event-schedule`, `define-calendar` and its clause syntax, the statute keywords, `make-composite-calendar`, `versioned-calendar` and the registry keep their signatures. The methods on `rule-calendar` (`holiday-p`, `weekend-day-p`, `business-day-p`) and `composite-calendar` (`holiday-p`, `business-day-p`) read the cached year model; everything else (`holidays-between`, `holiday-info`, exchange calendars, `versioned-calendar`, the per-year constructors) goes through them. `calendar-coverage` is unchanged: a strict calendar still signals `calendar-out-of-range` from `holiday-p`, and its `business-day-p` goes through `holiday-p`.
 
-Visible changes expected at the switch: MY-KUL 2007-01-02 becomes a holiday (#159); a US in-lieu collision keeps the Friday (#160; no registered calendar has one); substitute-day names are compared for USFED, GBLO and JP only so far, so other calendars may name a substitute day differently (TW's New Year 補假 is "補假 (<name>)" here, "補假 (開國紀念日)" in the engine); phase 3 compares names everywhere. Additive: `explain-holiday` (proof plus statutes) and `explain-business-day` (why-not).
+New:
+
+- `*calendar-engine*`: `:logic` (default) or `:legacy` (the old year maps, for one release; removed in phase 5). A special variable, bound per call tree; other threads see the global value. Legacy year maps sit under integer keys, logic models under `:logic-year-models` / `:logic-nominals`, a composite's models in its own slot, so the engines never serve each other's entries. An unknown value is a `type-error`.
+- `explain-holiday calendar date &key depth` → a list of `holiday-explanation` (`holiday-explanation-status`, `-name`, `-authorities`, `-modules`, `-proof`). Status `:holiday` (the rule's own date), `:substitute` (a day a statute derives: substitute, in lieu, 振替休日, 国民の休日), `:decree`, `:working-day`, `:weekend`, `:suppressed` or `:business-day`. Authorities: the statutes of the rule modules the proof used (not the engine's own contract modules), then the data rows at its leaves (a rule's `:authority`, a decree row's). A plain business day gives `("no rule applies")`. For a rule calendar it always uses the logic engine, whatever `*calendar-engine*` is; composite, versioned and exchange calendars explain through their parts, other kinds give the status alone.
+
+Visible changes at the switch: the two corrected days (#159, #160) and the 70 name differences of `tests/logic/adjudicated-name-differences.sexp` (§4.2). Not done: `explain-business-day` as a separate function (the `:business-day` / `:weekend` / `:working-day` statuses of `explain-holiday` carry the proof).
 
 ---
 
@@ -270,7 +294,7 @@ Visible changes expected at the switch: MY-KUL 2007-01-02 becomes a holiday (#15
 1. **Shadow system, four calendars** — done in 0.52.0.
 2. **Every policy and pass** — **done in 0.53.0**: logic-protocol / logic-backend-datalog 0.7.0 aggregates; the substitute queue on `min`/`max`; statute modules for AU, KZ, BG, LV, SN, ZW, ZM, SG, ZA, KE, MW and NYSE Rule 7.2; the exchange atoms; the HK, KR (#84), MY, TH, TH-BANK, TW and VN passes; `:bridge :adjacent`; the § 6103(b) decision; `known` facts (#93); shared rule programs with `:assume` overlays.
 3. **`compare-engines` in CI** over 1990–2050 for every calendar and per-year decree constructor, against exact adjudicated day and name lists — **done**: workflow `sweep-logic.yml` (weekly + path-filtered pull requests), name comparison everywhere, the window-edge property, MY-KUL 2007-01-02 settled on Bursa Malaysia's 2006/2007 list.
-4. **Switch.** `rule-calendar` / `composite-calendar` read the logic year model; the old map stays one release behind `*calendar-engine* :legacy`. The existing suite passes untouched, plus `explain-holiday` for RU 1994-05-03 naming ТК РФ ст. 112.
+4. **Switch** — **done in 0.54.0**: `rule-calendar` / `composite-calendar` read the logic year model; the old map stays one release behind `*calendar-engine* :legacy`. The existing primary suite passes under `:logic` with one test changed (the #160 collision, now engine-aware) and under `:legacy` (`cl-stack-calendars/legacy-tests`, a CI job); `explain-holiday` for RU 1994-05-03 names ТК РФ ст. 112 and ПП № 351.
 5. **Delete** `observance-moves`, `place-substitute`, `%observe-rule-entries`, the sandwich / furikae functions and the pass functions.
 6. **Corpus inference** on sat-protocol with the coverage gate (#33).
 
@@ -304,8 +328,8 @@ Aggregates fit as documented: `:count 0` for "none", empty `:min` derives nothin
 3. logic-protocol gaps A–C — shipped (0.4.0, 0.7.0).
 4. Phase 1 — 0.52.0 (#157).
 5. **Phase 2** — this PR, 0.53.0: every policy and pass, sweep against the adjudicated file.
-6. Phase 3: standing `compare-engines` gate with name comparison (`sweep-logic.yml`).
-7. Phase 4: switch-over with `explain-holiday`.
+6. Phase 3: standing `compare-engines` gate with name comparison (`sweep-logic.yml`) — #163.
+7. Phase 4: switch-over with `explain-holiday` — 0.54.0.
 8. Phase 5: legacy removal.
 9. Phase 6: corpus inference on sat-protocol (#33).
 

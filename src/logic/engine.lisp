@@ -2,16 +2,18 @@
 
 ;;;; Per-year materialisation with a cache, and the protocol-shaped queries.
 ;;;;
-;;;; One logic-protocol program per (calendar, year): the year window's base
-;;;; facts plus the calendar's rule modules. Its model is read once into
-;;;; hash tables; HOLIDAY-P and BUSINESS-DAY-P are then hash lookups. The
-;;;; program is kept for EXPLAIN.
+;;;; One shared rules-only program per module set; each (calendar, year)
+;;;; reads it with its year window's base facts as an :ASSUME overlay. The
+;;;; answer is read once into hash tables; HOLIDAY-P, BUSINESS-DAY-P and
+;;;; WEEKEND-DAY-P of RULE-CALENDAR (CL-STACK-CALENDARS:*CALENDAR-ENGINE*
+;;;; :LOGIC) are then hash lookups.
 
 (defstruct (year-model (:constructor %make-year-model))
   (year 0 :type integer)
   program
   (holidays (make-hash-table :test 'eql) :type hash-table)   ; RD → names
-  (business (make-hash-table :test 'eql) :type hash-table))  ; RD → T
+  (business (make-hash-table :test 'eql) :type hash-table)   ; RD → T
+  (rest (make-hash-table :test 'eql) :type hash-table))      ; RD → T: a rest day of the week
 
 ;;; Caches, portable (no weak or synchronized tables): year models live in the
 ;;; calendar's own engine cache under one key, so they go away with the
@@ -67,17 +69,21 @@ sorts them by TERM<, which costs more than the read)."
         program)))
 
 (defun %model-from-answers (answers year)
-  "A YEAR-MODEL from the bindings of (DAY-STATUS ?D ?N): a holiday name, or 0
-for a business day."
+  "A YEAR-MODEL from the bindings of (DAY-STATUS ?D ?N): a holiday name, 0
+for a business day, :REST for a weekend day no decree made a working day."
   (let ((model (%make-year-model :year year))
         (lo (dt:date-rd (dt:make-date year 1 1)))
         (hi (dt:date-rd (dt:make-date year 12 31))))
     (dolist (a answers)
       (let ((rd (cdr (first a))) (n (cdr (second a))))
         (when (<= lo rd hi)
-          (if (eql n 0)
-              (setf (gethash rd (year-model-business model)) t)
-              (push n (gethash rd (year-model-holidays model)))))))
+          (cond ((eql n 0) (setf (gethash rd (year-model-business model)) t))
+                ((eq n :rest) (setf (gethash rd (year-model-rest model)) t))
+                ((eq n :unplaced)
+                 (error 'cal:calendar-error
+                        :message (format nil "no free day in the window for the substitute of ~a"
+                                         (dt:date-from-rd rd))))
+                (t (push n (gethash rd (year-model-holidays model))))))))
     (maphash (lambda (rd names)
                (setf (gethash rd (year-model-holidays model)) (sort names #'string<)))
              (year-model-holidays model))
@@ -131,6 +137,12 @@ holidays keep every name, sorted and joined with \"; \" as the engine does."
   (values (gethash (dt:date-rd date)
                    (year-model-business (calendar-year-model calendar (dt:date-year date))))))
 
+(defun logic-weekend-day-p (calendar date)
+  "As CL-STACK-CALENDARS:WEEKEND-DAY-P: a weekend day in force on DATE that no
+decree working day overrides (REST-DOW), from the logic model."
+  (values (gethash (dt:date-rd date)
+                   (year-model-rest (calendar-year-model calendar (dt:date-year date))))))
+
 (defun logic-holidays-between (calendar start end)
   "As CL-STACK-CALENDARS:HOLIDAYS-BETWEEN: HOLIDAY-OBSERVANCEs in [START, END],
 by date, one year model at a time."
@@ -175,42 +187,59 @@ CALENDAR YEAR :KEEP-PROGRAM T)) for its WHY-NOT."
 ;;; --- composite calendars (#29) -------------------------------------------
 
 (defun %member-year (calendar year)
-  "(HOLIDAYS BUSINESS) tables for one constituent: its logic model when it
-is a RULE-CALENDAR, else the protocol's HOLIDAY-P / BUSINESS-DAY-P."
-  (if (typep calendar 'cal::rule-calendar)
-      (let ((m (calendar-year-model calendar year)))
-        (values (year-model-holidays m) (year-model-business m)))
-      (let ((h (make-hash-table)) (b (make-hash-table)))
+  "(HOLIDAYS BUSINESS) tables for one constituent: RD → (NAME), NAME as the
+composite names it (the constituent's HOLIDAY-P name, else its
+CALENDAR-NAME), and RD → T. A RULE-CALENDAR without coverage gives its logic
+model; any other calendar its HOLIDAY-P / BUSINESS-DAY-P day by day (so a
+strict calendar still signals outside its coverage)."
+  (let ((h (make-hash-table)) (b (make-hash-table)))
+    (if (and (typep calendar 'cal:rule-calendar)
+             (null (cal::%rule-calendar-coverage calendar)))
+        (let ((m (calendar-year-model calendar year)))
+          (maphash (lambda (rd names)
+                     (let ((v (%names-value names)))
+                       (setf (gethash rd h)
+                             (list (if (and v (string/= v "")) v (cal:calendar-name calendar))))))
+                   (year-model-holidays m))
+          (setf b (year-model-business m)))
         (loop for rd from (dt:date-rd (dt:make-date year 1 1))
                 to (dt:date-rd (dt:make-date year 12 31))
               for d = (dt:date-from-rd rd)
               do (multiple-value-bind (hp name) (cal:holiday-p calendar d)
-                   (when hp (setf (gethash rd h) (list (or name "")))))
-                 (when (cal:business-day-p calendar d) (setf (gethash rd b) t)))
-        (values h b))))
+                   (when hp (setf (gethash rd h) (list (or name (cal:calendar-name calendar))))))
+                 (when (cal:business-day-p calendar d) (setf (gethash rd b) t))))
+    (values h b)))
 
-(defun composite-year-model (calendars mode year)
-  "A YEAR-MODEL for the composite of CALENDARS under MODE (:UNION or
-:INTERSECTION), with the rule module :COMPOSITE-UNION / -INTERSECTION."
-  (let ((facts '()))
+(defun %composite-year (calendars mode year)
+  "The YEAR-MODEL of the composite of CALENDARS under MODE, and the list of
+the constituents' holiday tables (RD → (NAME)), in constituent order."
+  (let ((facts '()) (tables '()))
     (loop for rd from (dt:date-rd (dt:make-date year 1 1)) to (dt:date-rd (dt:make-date year 12 31))
           do (push (list 'day rd) facts))
     (loop for c in calendars
           for i from 0
           do (push (list 'constituent i) facts)
              (multiple-value-bind (h b) (%member-year c year)
+               (push h tables)
                (maphash (lambda (rd names)
-                          (dolist (n names) (push (list 'member-holiday i rd n) facts)))
+                          (dolist (n names) (push (list 'member-holiday i rd (or n "")) facts)))
                         h)
                (maphash (lambda (rd v) (declare (ignore v))
                           (push (list 'member-business i rd) facts))
                         b)))
-    (%read-model (lp:make-program
-                  :rules (%rules-for (list (ecase mode
-                                             (:union :composite-union)
-                                             (:intersection :composite-intersection))))
-                  :facts facts)
-                 year)))
+    (values
+     (%model-from-answers
+      (lp:query (%rule-program (list (ecase mode
+                                       (:union :composite-union)
+                                       (:intersection :composite-intersection))))
+                '(day-status ?d ?n) :assume facts)
+      year)
+     (nreverse tables))))
+
+(defun composite-year-model (calendars mode year)
+  "A YEAR-MODEL for the composite of CALENDARS under MODE (:UNION or
+:INTERSECTION), with the rule module :COMPOSITE-UNION / -INTERSECTION."
+  (values (%composite-year calendars mode year)))
 
 (defun logic-composite-holiday-p (calendars mode date)
   (let ((names (gethash (dt:date-rd date)
@@ -220,3 +249,66 @@ is a RULE-CALENDAR, else the protocol's HOLIDAY-P / BUSINESS-DAY-P."
 (defun logic-composite-business-day-p (calendars mode date)
   (values (gethash (dt:date-rd date)
                    (year-model-business (composite-year-model calendars mode (dt:date-year date))))))
+
+;;; COMPOSITE-CALENDAR objects keep their year models, keyed by a stamp of
+;;; what they were built from: the constituents' engine caches (replaced when
+;;; a constituent changes) and the data generation.
+
+(defgeneric engine-stamp (calendar)
+  (:documentation "A value that changes (under EQUAL) when CALENDAR's answers
+may have changed: its engine cache, its constituents' stamps, or the data
+generation.")
+  (:method (calendar) (declare (ignore calendar)) cal::*data-generation*)
+  (:method ((calendar cal:rule-calendar)) (cal::%current-calendar-cache calendar))
+  (:method ((calendar cal::composite-calendar))
+    (mapcar #'engine-stamp (cal::composite-calendar-calendars calendar)))
+  (:method ((calendar cal::versioned-calendar))
+    (engine-stamp (cal:calendar-as-of calendar)))
+  (:method ((calendar cal::exchange-holiday-calendar))
+    (list cal::*data-generation*
+          (let ((r (cal::exchange-calendar-rules calendar))) (and r (engine-stamp r))))))
+
+(defun composite-calendar-year (calendar year)
+  "The cached (MODEL . MEMBER-TABLES) of COMPOSITE-CALENDAR CALENDAR for YEAR."
+  (let* ((ref (cal::%composite-logic-cache calendar))
+         (stamp (engine-stamp calendar))
+         (old (stack-atomic:atomic-reference-value ref)))
+    (or (and old (equal (car old) stamp) (gethash year (cdr old)))
+        (let ((entry (multiple-value-bind (model tables)
+                         (%composite-year (cal::composite-calendar-calendars calendar)
+                                          (cal::composite-calendar-mode calendar) year)
+                       (cons model tables))))
+          (stack-atomic:atomic-reference-update
+           ref (lambda (old)
+                 (let ((new (make-hash-table :test 'eql)))
+                   (when (and old (equal (car old) stamp))
+                     (maphash (lambda (k v) (setf (gethash k new) v)) (cdr old)))
+                   (setf (gethash year new) entry)
+                   (cons stamp new))))
+          entry))))
+
+(defun composite-calendar-year-model (calendar year)
+  "The cached YEAR-MODEL of COMPOSITE-CALENDAR CALENDAR for YEAR."
+  (car (composite-calendar-year calendar year)))
+
+(defun logic-composite-calendar-holiday-p (calendar date)
+  "HOLIDAY-P of a COMPOSITE-CALENDAR from its logic model. The name joins the
+distinct names of the constituents with a holiday on DATE, in constituent
+order, with \"; \" (:UNION) or \"+\" (:INTERSECTION)."
+  (let* ((rd (dt:date-rd date))
+         (entry (composite-calendar-year calendar (dt:date-year date))))
+    (if (gethash rd (year-model-holidays (car entry)))
+        (values t (format nil (ecase (cal::composite-calendar-mode calendar)
+                                (:union "~{~a~^; ~}")
+                                (:intersection "~{~a~^+~}"))
+                          (remove-duplicates
+                           (loop for table in (cdr entry)
+                                 for names = (gethash rd table)
+                                 when names collect (first names))
+                           :test #'equal :from-end t)))
+        (values nil nil))))
+
+(defun logic-composite-calendar-business-day-p (calendar date)
+  "BUSINESS-DAY-P of a COMPOSITE-CALENDAR (no weekend override) from its logic model."
+  (values (gethash (dt:date-rd date)
+                   (year-model-business (composite-calendar-year-model calendar (dt:date-year date))))))

@@ -48,6 +48,7 @@ observe their nominal date only, and passes and bridges are left out."
     (:zm-cap-272-s-2-2 :substitute-queue :zm-cap-272-s-2-2)
     (:sg-holidays-act-s-4-2 :substitute-queue :sg-holidays-act-s-4-2)
     (:sunday-next :substitute-queue :sunday-next)
+    (:jp-furikae :substitute-queue :jp-furikae-rule)
     (:za-public-holidays-act-s-2-1 :za-public-holidays-act-s-2-1)
     (:sunday-monday :sunday-monday)
     (:ke-cap-110-s-4 :substitute-queue :ke-cap-110-s-4)
@@ -136,14 +137,23 @@ none or the CONTINUE restart leaves an unknown one out."
 
 (defun %year-nominals (calendar year)
   "((RULE . DATE) …): every valid nominal date of every rule of CALENDAR in
-YEAR, computed once per calendar (the calendar's engine cache, dropped with it)."
-  (let ((table (cal::%cached (calendar :logic-nominals) (make-hash-table :test 'eql))))
-    (or (gethash year table)
-        (setf (gethash year table)
-              (loop for rule in (cal:calendar-rules calendar)
-                    append (loop for nominal in (cal::rule-nominal-dates rule year)
-                                 when (cal::rule-valid-at-p rule nominal)
-                                   collect (cons rule nominal)))))))
+YEAR, computed once per calendar (the calendar's engine cache, dropped with it).
+The table sits behind an atomic reference and is copied on write, so readers
+on other threads never see it being written."
+  (let ((ref (cal::%cached (calendar :logic-nominals)
+               (stack-atomic:make-atomic-reference :value (make-hash-table :test 'eql)))))
+    (or (gethash year (stack-atomic:atomic-reference-value ref))
+        (let ((nominals (loop for rule in (cal:calendar-rules calendar)
+                              append (loop for nominal in (cal::rule-nominal-dates rule year)
+                                           when (cal::rule-valid-at-p rule nominal)
+                                             collect (cons rule nominal)))))
+          (stack-atomic:atomic-reference-update
+           ref (lambda (old)
+                 (let ((new (make-hash-table :test 'eql :size (1+ (hash-table-count old)))))
+                   (maphash (lambda (k v) (setf (gethash k new) v)) old)
+                   (setf (gethash year new) nominals)
+                   new)))
+          nominals))))
 
 (defun %nominal-facts (calendar lo hi)
   "NOMINAL and BRIDGED facts for the rules' dates in [LO, HI]."

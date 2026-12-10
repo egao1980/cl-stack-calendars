@@ -16,6 +16,7 @@ on:
       - 'src/logic/**'
       - 'src/rules.lisp'
       - 'src/rule-calendar.lisp'
+      - 'src/composite-calendar.lisp'
       - 'src/starter-*.lisp'
       - 'data/**'
       - 'tests/logic/adjudicated-*.sexp'
