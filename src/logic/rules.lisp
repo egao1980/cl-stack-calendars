@@ -947,6 +947,128 @@ YMD, MONTH-START."
   (rule (observed ?t ?l) :- (nominal-live ?d ?n :tv-pha-s-2-3) (weekday ?d 1)
         (next-day ?d ?t) (sub-label ?n ?l)))
 
+;; Oceania (#166): Kiribati.
+
+(define-rule-module :ki-pho-cap-81-s-2-1
+    (:authority ("Public Holidays Ordinance (Kiribati, Cap. 81, Laws of the Gilbert Islands Revised Edition 1977) s. 2(1) proviso — if any public holiday falls on a Saturday or a Sunday, the Monday next following shall be a public holiday unless otherwise ordered by the Minister by notice; the day itself stays a public holiday")
+     :uri ("http://web.archive.org/web/2024/http://www.paclii.org/ki/legis/consol_act/pho216/")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ki-pho-cap-81-s-2-1))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :ki-pho-cap-81-s-2-1) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :ki-pho-cap-81-s-2-1) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :ki-pho-cap-81-s-2-3
+    (:authority ("Public Holidays Ordinance (Kiribati, Cap. 81, Revised Edition 1977) s. 2(1) proviso and s. 2(3) — 26 December: on a Saturday the Monday next following (s. 2(1)); when the 26th day of December falls on a Sunday the Monday and Tuesday next following shall be public holidays, and when it falls on a Monday the Tuesday next following (s. 2(3)); the day itself stays a public holiday")
+     :uri ("http://web.archive.org/web/2024/http://www.paclii.org/ki/legis/consol_act/pho216/")
+     :needs ((weekday 1 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ki-pho-cap-81-s-2-3))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :ki-pho-cap-81-s-2-3) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :ki-pho-cap-81-s-2-3) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l))
+  (rule (observed ?t ?l) :- (nominal-live ?d ?n :ki-pho-cap-81-s-2-3) (weekday ?d 7)
+        (next-day ?d ?m) (next-day ?m ?t) (sub-label ?n ?l))
+  (rule (observed ?t ?l) :- (nominal-live ?d ?n :ki-pho-cap-81-s-2-3) (weekday ?d 1)
+        (next-day ?d ?t) (sub-label ?n ?l)))
+;; Oceania (#166): Micronesia (Federated States of).
+
+(define-rule-module :fm-fsmc-1-s-602
+    (:authority ("1 F.S.M.C. § 602 (PL 1-28 § 1; PL 4-86 § 2) — All holidays set forth in section 601 of this chapter shall, if they occur on a Saturday, be observed on the preceding Friday, and shall, if they occur on a Sunday, be observed on the following Monday. The day moves: the Saturday or Sunday is not a holiday; the text names no other day, also when that Friday or Monday is already a holiday")
+     :uri ("http://fsmlaw.org/fsm/code/title01/t1ch6_2014.html")
+     :needs ((weekday 6 7) next-day))
+  (rule (in-lieu ?d ?n ?d) :- (nominal-live ?d ?n :fm-fsmc-1-s-602) (not (weekday ?d 6)) (not (weekday ?d 7)))
+  (rule (in-lieu ?f ?n ?d) :- (nominal-live ?d ?n :fm-fsmc-1-s-602) (weekday ?d 6) (next-day ?f ?d))
+  (rule (in-lieu ?m ?n ?d) :- (nominal-live ?d ?n :fm-fsmc-1-s-602) (weekday ?d 7) (next-day ?d ?m))
+  (rule (observed ?d ?n) :- (in-lieu ?d ?n ?d))
+  (rule (observed ?t ?l) :- (in-lieu ?t ?n ?d) (/= ?t ?d) (sub-label ?n ?l)))
+;; Oceania (#166): Solomon Islands.
+
+(define-rule-module :sb-pha-cap-151-s-2-1
+    (:authority ("Public Holidays Act (Solomon Islands, Cap. 151, 1996 Edition) s. 2(1) proviso — if any public holiday falls on a Sunday the Monday next following shall be a public holiday unless otherwise ordered by the Minister by notice; the Sunday stays (the 2017 notice LN 68 of 2016 lists both); a Saturday is not moved")
+     :uri ("http://www.paclii.org/sb/legis/consol_act/pha163/")
+     :needs ((weekday 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :sb-pha-cap-151-s-2-1))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :sb-pha-cap-151-s-2-1) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :sb-pha-cap-151-s-2-2
+    (:authority ("Public Holidays Act (Solomon Islands, Cap. 151, 1996 Edition) s. 2(1) proviso and s. 2(2) — the twenty-sixth day of December on a Sunday gives the Monday next following (s. 2(1)); when the twenty-sixth day of December falls on a Monday the day following shall be a public holiday (s. 2(2)); the day itself stays")
+     :uri ("http://www.paclii.org/sb/legis/consol_act/pha163/")
+     :needs ((weekday 1 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :sb-pha-cap-151-s-2-2))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :sb-pha-cap-151-s-2-2) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l))
+  (rule (observed ?t ?l) :- (nominal-live ?d ?n :sb-pha-cap-151-s-2-2) (weekday ?d 1)
+        (next-day ?d ?t) (sub-label ?n ?l)))
+;; Oceania (#166): Nauru.
+
+(define-rule-module :nr-psa-2016-s-81-2-a
+    (:authority ("Public Service Act 2016 (Nauru, No. 11 of 2016) s. 81(2)(a) — if a public holiday other than Independence Day or Christmas Day falls on a Saturday or Sunday, there is no holiday on the day and instead the following Monday is a holiday in the public service (moves)")
+     :uri ("http://www.paclii.org/nr/legis/num_act/psa2016152/"
+           "http://web.archive.org/web/20241227074925/http://www.paclii.org/nr/legis/num_act/psa2016152/")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-a)
+        (not (weekday ?d 6)) (not (weekday ?d 7)))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-a) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-a) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :nr-psa-2016-s-81-2-b
+    (:authority ("Public Service Act 2016 (Nauru) s. 81(2)(b) — if Independence Day falls on a Saturday or Sunday, there is no holiday on the day and instead the following Monday and Tuesday are holidays in the public service (moves)")
+     :uri ("http://www.paclii.org/nr/legis/num_act/psa2016152/"
+           "http://web.archive.org/web/20241227074925/http://www.paclii.org/nr/legis/num_act/psa2016152/")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-b)
+        (not (weekday ?d 6)) (not (weekday ?d 7)))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-b) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
+  (rule (observed ?t ?l) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-b) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (next-day ?m ?t) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-b) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l))
+  (rule (observed ?t ?l) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-b) (weekday ?d 7)
+        (next-day ?d ?m) (next-day ?m ?t) (sub-label ?n ?l)))
+
+(define-rule-module :nr-psa-2016-s-81-2-c-d
+    (:authority ("Public Service Act 2016 (Nauru) s. 81(2)(c), (d) — if Christmas Day falls on a Sunday, there is no holiday on the day and instead the following Tuesday is a holiday in the public service; if Christmas Day falls on a Saturday, there is no holiday on the day or for Boxing Day on the following Sunday and instead the following Monday and Tuesday are holidays in the public service (moves)")
+     :uri ("http://www.paclii.org/nr/legis/num_act/psa2016152/"
+           "http://web.archive.org/web/20241227074925/http://www.paclii.org/nr/legis/num_act/psa2016152/")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-c-d)
+        (not (weekday ?d 6)) (not (weekday ?d 7)))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-c-d) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l))
+  (rule (observed ?t ?l) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-c-d) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (next-day ?m ?t) (sub-label ?n ?l))
+  (rule (observed ?t ?l) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-c-d) (weekday ?d 7)
+        (next-day ?d ?m) (next-day ?m ?t) (sub-label ?n ?l)))
+
+(define-rule-module :nr-psa-2016-s-81-2-a-d
+    (:authority ("Public Service Act 2016 (Nauru) s. 81(2)(a), (d) — Boxing Day: on a Saturday there is no holiday on the day and the following Monday is a holiday (para (a)); on a Sunday (Christmas Day on the Saturday) there is no holiday for Boxing Day and the Monday and Tuesday that para (d) gives stand for both days (moves)")
+     :uri ("http://www.paclii.org/nr/legis/num_act/psa2016152/"
+           "http://web.archive.org/web/20241227074925/http://www.paclii.org/nr/legis/num_act/psa2016152/")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-a-d)
+        (not (weekday ?d 6)) (not (weekday ?d 7)))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :nr-psa-2016-s-81-2-a-d) (weekday ?d 6)
+        (next-day ?d ?s) (next-day ?s ?m) (sub-label ?n ?l)))
+
+;; Oceania (#166): Palau.
+
+(define-rule-module :pw-pnca-1-s-702
+    (:authority ("Palau National Code Annotated, Title 1, § 702(a) (RPPL 2-15 § 2, re-enacted by RPPL 10-15 § 1, 2017) — if any of the holidays enumerated in section 701 falls on Sunday, the following Monday shall be observed as a holiday; if on Saturday, the preceding Friday shall be observed as a holiday. The § 701 day stays a legal holiday; the Friday or Monday is added. Not applied to days the President declares (not 'enumerated in section 701')")
+     :uri ("http://www.paclii.org/pw/legis/consol_act/pncgpt1409.pdf"
+           "http://web.archive.org/web/2025/https://paclii.org/pw/legis/num_act/fdrn10152017172.pdf")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :pw-pnca-1-s-702))
+  (rule (observed ?f ?l) :- (nominal-live ?d ?n :pw-pnca-1-s-702) (weekday ?d 6)
+        (next-day ?f ?d) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :pw-pnca-1-s-702) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
 ;; Oceania (#166): Samoa.
 
 (define-rule-module :ws-pha-2008-s-2-l

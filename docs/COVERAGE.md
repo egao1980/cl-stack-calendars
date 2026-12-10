@@ -69,6 +69,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | ET | normative | — | — | — | — | — | — | — | — |
 | FI | normative | yes | nationwide | 2005–2040 | 2000–2004 (secondary sources) | — | — | — | 4: Kirkkolaki 1054/1993, 4 luku 3 § (kirkolliset juhlapäivät) |
 | FJ | normative | yes | nationwide | 2016–2027 | — | — | — | — | 11: Employment Relations Act 2007, ss 64 and 65 (Minister declares public… |
+| FM | normative | yes | — | — | — | — | — | — | — |
 | FR | normative | — | — | — | — | vacanza 2020–2026 | — | — | — |
 | GA | normative | yes | nationwide | 2016–2016 | — | — | 2026 | provisional 2017–2020; provisional 2023; provisional 2025–2040 | 4: Décret n°715/PR/MTEFPRH du 02 avril 1992 modifiant la réglementation … |
 | GB | normative | — | — | — | — | govuk 2019–2028; govuk-archive 2012–2018; vacanza 2020–2026 | — | — | — |
@@ -108,6 +109,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | KE | normative | yes | nationwide | 2005–2040 | 2000–2026 (secondary sources) | — | 2027 | secondary 2000–2004; secondary 2006; secondary 2008; secondary 2011; secondary 2026; provisional 2027–2040 | 62: Public Holidays Act (Cap. 110), Laws of Kenya (originally Ordinance o… |
 | KG | normative | — | — | — | — | — | — | — | — |
 | KH | normative | — | — | — | — | — | — | — | — |
+| KI | normative | yes | — | — | — | — | — | secondary 2002; secondary 2006–2040 | — |
 | KM | normative | yes | — | — | — | — | 2027 | provisional 2026–2040 | — |
 | KN | normative | yes | nationwide | 2021–2027 | — | — | 2028 | provisional 2000–2016; provisional 2024–2025; provisional 2028–2040 | 4: Public Holidays Act, Cap. 23.23, Revised Laws of St. Christopher and … |
 | KP | normative | — | — | — | — | — | — | — | — |
@@ -151,6 +153,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | NL | normative | yes | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 2: Algemene termijnenwet (wet van 5 juni 1964, Stb. 1964, 314), art. 3, … |
 | NO | normative | — | — | — | — | — | — | — | — |
 | NP | normative | — | — | — | — | — | — | — | — |
+| NR | normative | yes | — | — | — | — | — | secondary 2016 | — |
 | NZ | normative | — | — | — | — | — | — | — | — |
 | OM | normative | — | nationwide | 2020–2040 | — | — | 2027 | estimated 2000–2019; provisional 2027–2040 | 56: المرسوم السلطاني رقم 56/91 بتحديد أيام العطلات الرسمية (Royal Decree … |
 | PA | normative | — | — | — | — | — | — | — | — |
@@ -162,12 +165,14 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | PL | normative | yes | nationwide | 2000–2040 | — | — | — | — | 4: Ustawa z dnia 18 stycznia 1951 r. o dniach wolnych od pracy (Dz.U. 19… |
 | PR | normative | yes | — | — | — | — | — | secondary 2015–2040 | — |
 | PT | normative | yes | nationwide | 2009–2040 | 2000–2008 (secondary sources) | — | — | — | 3: Lei n.º 7/2009, de 12 de fevereiro (Código do Trabalho), art. 234.º |
+| PW | normative | yes | — | — | — | — | — | secondary 2017 | — |
 | PY | normative | yes | — | — | — | — | 2027 | secondary 2001–2010; secondary 2012–2013; provisional 2014–2016; secondary 2017; provisional 2018–2019; secondary 2020; provisional 2021; secondary 2022; provisional 2023–2024; secondary 2025–2026; provisional 2027–2040 | — |
 | RO | normative | yes | nationwide | 2000–2040 | — | — | — | — | 8: Legea nr. 75/1996 pentru stabilirea zilelor de sărbătoare legală în c… |
 | RS | normative | — | — | — | — | — | — | — | — |
 | RU | normative | yes | — | — | — | production calendar 2000–2027 | 2028 | — | — |
 | RW | normative | — | — | — | — | — | — | — | — |
 | SA | normative | — | — | — | — | — | — | — | — |
+| SB | normative | yes | nationwide | 2017–2017 | — | — | 2018 | provisional 2000–2016; provisional 2018–2040 | 2: Public Holidays Act (Cap. 151, Laws of Solomon Islands 1996 Edition),… |
 | SD | normative | — | — | — | — | — | — | — | — |
 | SE | normative | yes | nationwide | 2000–2040 | — | — | — | — | 2: Lag (1989:253) om allmänna helgdagar |
 | SG | normative | — | nationwide | 2000–2040 | — | — | 2028 | — | 6: Holidays Act 1998 (Singapore), ss. 4 and 5 and the Schedule (Singapor… |

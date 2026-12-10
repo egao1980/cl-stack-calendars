@@ -467,3 +467,208 @@ the second Sunday in May."
   ;; 2002-2007: Act 4 of 2001 commencement not read. From 2019 National
   ;; Children's Day (White Sunday anchor) is missing. No notices collected.
   :years ((2002 2007 :secondary) (2008 2018 :primary) (2019 nil :provisional)))
+
+;;; --- Kiribati --------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +ki-pha-1992+
+    "Public Holidays Ordinance (Cap. 81) Schedule as substituted by the Public Holidays (Amendment) Act 1992 (No. 11 of 1992) s. 2, in force 1993-01-01, http://web.archive.org/web/2025/http://www.paclii.org/ki/legis/num_act/pha1992243/")
+  (defparameter +ki-pha-2002+
+    "Public Holidays Ordinance (Cap. 81) Schedule as substituted by the Public Holidays (Amendment) Act 2002 (No. 4 of 2002) s. 2, assented 2002-06-22 (commencement printed '2002'), http://web.archive.org/web/2025/http://www.paclii.org/ki/legis/num_act/pha2002243/")
+  (defparameter +ki-pha-1992-2002+
+    "Public Holidays Ordinance (Cap. 81) Schedule as substituted by Act 11 of 1992 and by Act 4 of 2002, http://web.archive.org/web/2025/http://www.paclii.org/ki/legis/num_act/pha2002243/"))
+
+(define-calendar kiribati-holidays-calendar
+    (:register "KI" :constructor kiribati-holidays-calendar :coverage (2000))
+  ;; From 2000: the Schedule of Act 11 of 1992, then the Schedule of Act 4 of
+  ;; 2002 from its assent (2002-06-22; the commencement day is not printed).
+  ;; Since Act 14 of 2005 (new s. 9) the Minister may change the Schedule by
+  ;; Gazette notice; none were found, so the 2002 Schedule stands. Every day
+  ;; stays and a Saturday or Sunday adds the Monday (s. 2(1)); 26 December per
+  ;; s. 2(3). Minister's orders (s. 2(1) "unless otherwise ordered", s. 6) were
+  ;; not collected.
+  (:fixed "New Year's Day" 1 1 :observed :ki-pho-cap-81-s-2-1 :authority #.+ki-pha-1992-2002+)
+  (:fixed "International Women's Day" 3 8 :from (2002 6 22) :observed :ki-pho-cap-81-s-2-1
+   :authority #.+ki-pha-2002+)
+  (:easter "Good Friday" -2
+   :authority "Public Holidays Ordinance (Cap. 81) Schedule (Act 11 of 1992; Act 4 of 2002: 'as from time to time determined by world Christians'), http://web.archive.org/web/2025/http://www.paclii.org/ki/legis/num_act/pha2002243/")
+  (:easter "Day after Good Friday" -1 :to (2002 6 21)
+   :authority #.+ki-pha-1992+)
+  (:easter "Easter Monday" 1
+   :authority "Public Holidays Ordinance (Cap. 81) Schedule (Act 11 of 1992; Act 4 of 2002: 'as from time to time determined by world Christians'), http://web.archive.org/web/2025/http://www.paclii.org/ki/legis/num_act/pha2002243/")
+  (:fixed "National Health Day" 4 19 :from (2002 6 22) :observed :ki-pho-cap-81-s-2-1
+   :authority #.+ki-pha-2002+)
+  (:fixed "9 May holiday" 5 9 :to (2002 6 21) :observed :ki-pho-cap-81-s-2-1
+   :authority "Public Holidays Ordinance (Cap. 81) Schedule as substituted by Act 11 of 1992 s. 2: '9th day of May' (no name given); not in the 2002 Schedule, http://web.archive.org/web/2025/http://www.paclii.org/ki/legis/num_act/pha1992243/")
+  (:fixed "Gospel Day" 7 11 :from (2002 6 22) :observed :ki-pho-cap-81-s-2-1
+   :authority #.+ki-pha-2002+)
+  (:fixed "National Day - Independence Anniversary" 7 12 :observed :ki-pho-cap-81-s-2-1
+   :authority "Public Holidays Ordinance (Cap. 81) Schedule: '12th day of July' (Act 11 of 1992), named by Act 4 of 2002, http://web.archive.org/web/2025/http://www.paclii.org/ki/legis/num_act/pha2002243/")
+  (:fixed "National Day (in honour of Unimwane)" 7 15 :from (2002 6 22) :observed :ki-pho-cap-81-s-2-1
+   :authority #.+ki-pha-2002+)
+  (:fixed "National Day (in honour of Unaine)" 7 16 :from (2002 6 22) :observed :ki-pho-cap-81-s-2-1
+   :authority #.+ki-pha-2002+)
+  (:nth-weekday "First Monday in August" 8 :monday 1 :to (2002 6 21)
+   :authority "Public Holidays Ordinance (Cap. 81) Schedule as substituted by Act 11 of 1992 s. 2: 'The first Monday in August' (no name given), http://web.archive.org/web/2025/http://www.paclii.org/ki/legis/num_act/pha1992243/")
+  (:fixed "Youth Day" 8 5 :from (2002 6 22) :observed :ki-pho-cap-81-s-2-1
+   :authority #.+ki-pha-2002+)
+  (:fixed "Human Rights and Peace Day" 12 9 :from (2002 6 22) :observed :ki-pho-cap-81-s-2-1
+   :authority #.+ki-pha-2002+)
+  (:fixed "Human Rights Day" 12 10 :to (2002 6 21) :observed :ki-pho-cap-81-s-2-1
+   :authority "Public Holidays Ordinance (Cap. 81) Schedule as substituted by Act 11 of 1992 s. 2: '10th day of December' (no name given; the name from the 2002 Schedule's 'Human Rights and Peace Day'), http://web.archive.org/web/2025/http://www.paclii.org/ki/legis/num_act/pha1992243/")
+  (:fixed "Christmas Day" 12 25 :observed :ki-pho-cap-81-s-2-1 :authority #.+ki-pha-1992-2002+)
+  (:fixed "Boxing Day" 12 26 :observed :ki-pho-cap-81-s-2-3
+   :authority "Public Holidays Ordinance (Cap. 81) Schedule ('26th day of December', Act 11 of 1992; 'Boxing Day', Act 4 of 2002); s. 2(1), s. 2(3), http://web.archive.org/web/2024/http://www.paclii.org/ki/legis/consol_act/pho216/"))
+
+(define-proclaimed-days "KI" kiribati-holidays-calendar "ki/proclaimed.sexp"
+  ;; 2002: Act 4 of 2002 taken from its assent (2002-06-22); the commencement
+  ;; day is not printed. From 2006: s. 9 Gazette notices (Act 14 of 2005) may
+  ;; have changed the Schedule; none found. No s. 6 orders collected.
+  :years ((2000 2001 :primary) (2002 2002 :secondary) (2003 2005 :primary)
+          (2006 nil :secondary)))
+;;; --- Micronesia (Federated States of) --------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +fm-601+
+    "1 F.S.M.C. § 601 (PL 7-20 § 1, approved 1991-10-22; FSM Code 1997 and 2014), http://fsmlaw.org/fsm/code/title01/t1ch6_2014.html")
+  (defparameter +fm-601-1997+
+    "1 F.S.M.C. § 601 as amended by PL 7-20 § 1 (approved 1991-10-22), FSM Code 1997 text, http://www.fsmlaw.org/fsm/code/title01/t01ch06.htm; PL 7-20: http://www.fsmlaw.org/fsm/code/PDF/CODE%201/PL%207-20.pdf"))
+
+(define-calendar micronesia-holidays-calendar
+    (:register "FM" :constructor micronesia-holidays-calendar :coverage (1992))
+  ;; National holidays, 1 F.S.M.C. § 601, from the first full year of PL 7-20
+  ;; (UN Day added; the earlier § 601 text, PL 4-86, was not read). § 602
+  ;; (PL 1-28, PL 4-86, unchanged since) moves every § 601 day off the
+  ;; weekend. § 603: national employees observe no other days. The four
+  ;; states' own days (Chuuk, Kosrae, Pohnpei, Yap) are out of scope.
+  (:fixed "New Year's Day" 1 1 :observed :fm-fsmc-1-s-602 :authority #.+fm-601+)
+  (:fixed "Micronesian Culture and Tradition Day" 3 31 :from (2010 3 17) :observed :fm-fsmc-1-s-602
+   :authority "1 F.S.M.C. § 601(7), added by PL 16-27 § 1 (approved 2010-03-17), http://www.fsmlaw.org/fsm/code/PDF/CODE%201/PL%2016-27.pdf")
+  (:fixed "Federated States of Micronesia Day" 5 10 :observed :fm-fsmc-1-s-602 :authority #.+fm-601+)
+  (:fixed "United Nations Day" 10 24 :observed :fm-fsmc-1-s-602 :authority #.+fm-601-1997+)
+  (:fixed "Independence Day" 11 3 :observed :fm-fsmc-1-s-602 :authority #.+fm-601+)
+  (:fixed "FSM Veterans of Foreign Wars Day" 11 11 :from (2004 6 23) :to (2020 11 23) :observed :fm-fsmc-1-s-602
+   :authority "1 F.S.M.C. § 601(4), added by PL 13-38 § 1 (approved 2004-06-23), http://www.fsmlaw.org/fsm/code/PDF/CODE%201/PL%2013-38.pdf")
+  (:fixed "Veterans Day" 11 11 :from (2020 11 24) :observed :fm-fsmc-1-s-602
+   :authority "1 F.S.M.C. § 601(4) as renamed by PL 21-209 § 1 (approved 2020-11-24), http://www.fsmlaw.org/fsm/code/PDF/CODE%201/PL%2021-209.pdf")
+  (:fixed "Presidents Day" 11 23 :from (2020 11 24) :observed :fm-fsmc-1-s-602
+   :authority "1 F.S.M.C. § 601(8), added by PL 21-209 § 1 (approved 2020-11-24; the first one 2021-11-23), http://www.fsmlaw.org/fsm/code/PDF/CODE%201/PL%2021-209.pdf")
+  (:fixed "Christmas Day" 12 25 :observed :fm-fsmc-1-s-602 :authority #.+fm-601+))
+
+(define-proclaimed-days "FM" micronesia-holidays-calendar "fm/proclaimed.sexp"
+  ;; § 601-602 fix every day; presidential proclamations of one-off days
+  ;; were not collected.
+  :years ((1992 nil :primary)))
+;;; --- Solomon Islands -------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +sb-pha+
+    "Public Holidays Act (Cap. 151, Laws of Solomon Islands 1996 Edition) s. 2(1), Schedule, http://www.paclii.org/sb/legis/consol_act/pha163/"))
+
+(defun sb-sovereign-birthday-estimate (year)
+  "ESTIMATE for the Schedule's Sovereign's Birthday: the third Saturday in
+June, the day of the one notice found (LN 68 of 2016: Saturday 17 June 2017)."
+  (nth-weekday-of-month year 6 6 3))
+
+(define-calendar solomon-islands-holidays-calendar
+    (:register "SB" :constructor solomon-islands-holidays-calendar :coverage (2000))
+  ;; The Schedule in all public offices (s. 2(1)), from 2000: the 1996 Edition
+  ;; is the last consolidation found; s. 7 orders after it are not known (the
+  ;; 2017 notice still lists every Schedule day). Only Sunday holidays move
+  ;; (s. 2(1) proviso); 26 December on a Monday adds the Tuesday (s. 2(2)).
+  ;; s. 6 special days and the Friday the 2017 notice adds are rows of
+  ;; data/sb/proclaimed.sexp. Provincial days (s. 6) are out of scope.
+  (:fixed "New Year's Day" 1 1 :observed :sb-pha-cap-151-s-2-1 :authority #.+sb-pha+)
+  (:easter "Good Friday" -2 :authority #.+sb-pha+)
+  (:easter "Holy Saturday" -1 :authority "Public Holidays Act (Cap. 151, 1996 Ed.) Schedule: 'The day after Good Friday', http://www.paclii.org/sb/legis/consol_act/pha163/")
+  (:easter "Easter Monday" 1 :authority #.+sb-pha+)
+  (:easter "Whit Monday" 50 :authority #.+sb-pha+)
+  (:computed "Anniversary of the Birthday of the Sovereign"
+   (appointed-dates "sb/proclaimed.sexp" "Anniversary of the Birthday of the Sovereign")
+   :observed :sb-pha-cap-151-s-2-1
+   :authority "Public Holidays Act (Cap. 151, 1996 Ed.) Schedule: 'The day appointed for the celebration of the Anniversary of the Birthday of the Sovereign'; the day appointed by notice (data/sb/proclaimed.sexp)")
+  (:computed "Anniversary of the Birthday of the Sovereign (estimated)"
+   (unless-appointed "sb/proclaimed.sexp" "Anniversary of the Birthday of the Sovereign"
+                     #'sb-sovereign-birthday-estimate)
+   :observed :sb-pha-cap-151-s-2-1
+   :authority "Public Holidays Act (Cap. 151, 1996 Ed.) Schedule; ESTIMATE (SB-SOVEREIGN-BIRTHDAY-ESTIMATE, third Saturday in June as in LN 68 of 2016), only in a year with no notice found")
+  (:fixed "Independence Day" 7 7 :observed :sb-pha-cap-151-s-2-1 :authority #.+sb-pha+)
+  (:fixed "Christmas Day" 12 25 :observed :sb-pha-cap-151-s-2-1 :authority #.+sb-pha+)
+  (:fixed "National Day of Thanksgiving" 12 26 :observed :sb-pha-cap-151-s-2-2
+   :authority "Public Holidays Act (Cap. 151, 1996 Ed.) Schedule: 'The twenty-sixth day of December (National Day of Thanksgiving)'; s. 2(1), s. 2(2), http://www.paclii.org/sb/legis/consol_act/pha163/"))
+
+(define-proclaimed-days "SB" solomon-islands-holidays-calendar "sb/proclaimed.sexp"
+  ;; The Sovereign's Birthday notice was found for 2017 only (LN 68 of 2016);
+  ;; other years estimate it. Special days not on PacLII (e.g. the 2019 and
+  ;; 2024 general elections) were not found.
+  :years ((2017 2017 :primary) (2000 nil :provisional)))
+;;; --- Nauru -----------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +nr-psa+
+    "Public Service Act 2016 (No. 11 of 2016, certified and in force 2016-01-29) s. 81(1), holidays in the public service, http://web.archive.org/web/20241227074925/http://www.paclii.org/nr/legis/num_act/psa2016152/")
+  (defparameter +nr-psa-moved+
+    "Public Service Act 2016 s. 81(1); s. 81(2)(a): on a Saturday or Sunday no holiday on the day, the following Monday instead (holidays in the public service)"))
+
+(define-calendar nauru-holidays-calendar
+    (:register "NR" :constructor nauru-holidays-calendar :coverage (2016))
+  ;; Public service holidays (s. 81; no general public holidays act found),
+  ;; from the Act's commencement on 2016-01-29: 1 January 2016 falls before
+  ;; it (the 1998 Act's holiday text is missing from PacLII). Weekend days
+  ;; move, they are not added (s. 81(2)). Minister's Gazette days (s. 81(1)(k))
+  ;; and substitutions (s. 81(3)) were not collected.
+  (:fixed "New Year's Day" 1 1 :from (2016 1 29) :observed :nr-psa-2016-s-81-2-a
+   :authority #.+nr-psa-moved+)
+  (:fixed "Independence Day" 1 31 :from (2016 1 29) :observed :nr-psa-2016-s-81-2-b
+   :authority "Public Service Act 2016 s. 81(1)(b); s. 81(2)(b): on a Saturday or Sunday the following Monday and Tuesday instead (holidays in the public service)")
+  (:fixed "Day after Independence Day" 2 1 :from (2016 1 29) :observed :nr-psa-2016-s-81-2-a
+   :authority "Public Service Act 2016 s. 81(1)(c) ('1 February', no name); s. 81(2)(a) (holidays in the public service)")
+  (:easter "Good Friday" -2 :from (2016 1 29) :authority #.+nr-psa+)
+  (:easter "Easter Monday" 1 :from (2016 1 29) :authority #.+nr-psa+)
+  (:easter "Easter Tuesday" 2 :from (2016 1 29)
+   :authority "Public Service Act 2016 s. 81(1)(f): the Tuesday following Easter Monday (holidays in the public service)")
+  (:fixed "Constitution Day" 5 17 :from (2016 1 29) :observed :nr-psa-2016-s-81-2-a
+   :authority #.+nr-psa-moved+)
+  (:fixed "Angam Day" 10 26 :from (2016 1 29) :observed :nr-psa-2016-s-81-2-a
+   :authority #.+nr-psa-moved+)
+  (:fixed "Christmas Day" 12 25 :from (2016 1 29) :observed :nr-psa-2016-s-81-2-c-d
+   :authority "Public Service Act 2016 s. 81(1)(i); s. 81(2)(c), (d): on a Sunday the following Tuesday, on a Saturday the following Monday and Tuesday (holidays in the public service)")
+  (:fixed "Boxing Day" 12 26 :from (2016 1 29) :observed :nr-psa-2016-s-81-2-a-d
+   :authority "Public Service Act 2016 s. 81(1)(j); s. 81(2)(a), (d) (holidays in the public service)"))
+
+(define-proclaimed-days "NR" nauru-holidays-calendar "nr/proclaimed.sexp"
+  ;; 2016: 1 January predates the Act (no source read for it). Gazette
+  ;; notices under s. 81(1)(k), (3) not collected.
+  :years ((2016 2016 :secondary) (2017 nil :primary)))
+;;; --- Palau -----------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +pw-pnca+
+    "Palau National Code Annotated, Title 1, § 701 (RPPL 2-15 § 1, amended by RPPL 10-15 § 1), Supp. 12, http://www.paclii.org/pw/legis/consol_act/pncgpt1409.pdf; the same day in the pre-2017 text (Source RPPL 2-15 § 1 only), http://web.archive.org/web/20150828050016/http://www.paclii.org/pw/legis/consol_act/gpt1262/")
+  (defparameter +pw-rppl-10-15+
+    "RPPL No. 10-15 (Tenth OEK, Senate Bill No. 10-41, passed 2017-11-07; in force on the President's approval in 2017, day illegible in the copy) § 1, 1 PNCA § 701(h): the fourth Friday of November, Family Day, http://web.archive.org/web/2025/https://paclii.org/pw/legis/num_act/fdrn10152017172.pdf"))
+
+(define-calendar palau-holidays-calendar
+    (:register "PW" :constructor palau-holidays-calendar :coverage (2004))
+  ;; 1 PNCA § 701 as written; § 702 adds the Friday before a Saturday day and
+  ;; the Monday after a Sunday day (the day itself stays). From 2004: the
+  ;; PacLII sessional list (2004-) has no holiday act before RPPL 10-15, and
+  ;; the 2015 consolidation cites RPPL 2-15 § 1 only. Family Day is the fourth
+  ;; Friday of November as the Act says, also when 1 November is a Friday (22
+  ;; November 2024, six days before Thanksgiving). Days the President declares
+  ;; (§ 701 chapeau) were not collected; § 702 does not apply to them.
+  (:fixed "New Year's Day" 1 1 :observed :pw-pnca-1-s-702 :authority #.+pw-pnca+)
+  (:fixed "Youth Day" 3 15 :observed :pw-pnca-1-s-702 :authority #.+pw-pnca+)
+  (:fixed "Senior Citizens Day" 5 5 :observed :pw-pnca-1-s-702 :authority #.+pw-pnca+)
+  (:fixed "Constitution Day" 7 9 :observed :pw-pnca-1-s-702 :authority #.+pw-pnca+)
+  (:nth-weekday "Labor Day" 9 :monday 1 :authority #.+pw-pnca+)
+  (:fixed "United Nations Day" 10 24 :observed :pw-pnca-1-s-702 :authority #.+pw-pnca+)
+  (:nth-weekday "Thanksgiving Day" 11 :thursday 4 :authority #.+pw-pnca+)
+  (:nth-weekday "Family Day" 11 :friday 4 :from (2017 11 7) :authority #.+pw-rppl-10-15+)
+  (:fixed "Christmas Day" 12 25 :observed :pw-pnca-1-s-702 :authority #.+pw-pnca+))
+
+(define-proclaimed-days "PW" palau-holidays-calendar "pw/proclaimed.sexp"
+  ;; 2017: RPPL 10-15's approval day is illegible, so whether Family Day (24
+  ;; November) was in force that year is open. Presidential declarations
+  ;; (§ 701 chapeau) were not collected.
+  :years ((2004 2016 :primary) (2017 2017 :secondary) (2018 nil :primary)))

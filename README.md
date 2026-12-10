@@ -410,6 +410,10 @@ What changed in 0.62.0 (#166, small European states, part 3):
 
 - **XK, MD, AL, VA, IM** answer from rule calendars: XK from 2009, MD from 2004, AL from 2019, VA from 2000, IM from 2013. XK and AL weekend rules chain to the next working days; Bajram dates from the yearly lists, tabular estimates elsewhere (`:provisional`). MD, VA and IM are `:secondary` (transfers not collected, no official list, the Act unread). BA stays on the corpus (entity model, #199).
 
+What changed in 0.70.0 (#166, states with no corpus, part 2):
+
+- **FM, PW, SB, KI, NR** answer from rule calendars: FM from 1992 (1 F.S.M.C. §§ 601-603, national days only), PW from 2004 (1 PNCA §§ 701-702), SB from 2000 (Cap. 151, Sunday-only moves; Sovereign's Birthday estimated except 2017: `:provisional`), KI from 2000 (Cap. 81 with the 1992 and 2002 Schedules; `:secondary` from 2006), NR from 2016 (Public Service Act 2016 s. 81, public service). The GEHH alias now resolves to KI.
+
 What changed in 0.69.0 (#166, states with no corpus, part 1):
 
 - **WS, MO, TL, MH, TV** answer from rule calendars; date-holidays never had them. WS from 2008 (Public Holidays Act 2008, Sunday-only moves, MCIL gold 2017-2019 and 2025-2027), MO from 2000 (OE 60/2000, gold 2000 and 2017-2027), TL from 2006 (Lei 10/2005, Eids estimated: `:provisional`), MH from 2000 (1 MIRC Ch. 9), TV from 2002 (Cap. 4.50). Each is in `list-country-calendars`; outside its coverage there is no corpus to fall back on, so the years signal `calendar-out-of-range` with the starter's coverage. The TP and TPTL aliases now resolve to TL.

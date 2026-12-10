@@ -32,7 +32,8 @@
   ;; an empty file so COUNTRY-CALENDAR and the index know the code. Indexed
   ;; with the corpus codes (alphabetical), not with the stubs.
   '(("WS" "Samoa") ("MO" "Macao") ("TL" "Timor-Leste") ("MH" "Marshall Islands")
-    ("TV" "Tuvalu")))
+    ("TV" "Tuvalu") ("FM" "Micronesia") ("PW" "Palau") ("SB" "Solomon Islands")
+    ("KI" "Kiribati") ("NR" "Nauru")))
 
 (defun read-sexp (path)
   (with-open-file (in path :external-format :utf-8)

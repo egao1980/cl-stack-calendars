@@ -133,7 +133,12 @@
     ("MH" marshall-islands-holidays-calendar)
     ("TV" tuvalu-holidays-calendar)
     ("TL" timor-leste-holidays-calendar)
-    ("MO" macao-holidays-calendar))
+    ("MO" macao-holidays-calendar)
+    ("KI" kiribati-holidays-calendar)
+    ("FM" micronesia-holidays-calendar)
+    ("SB" solomon-islands-holidays-calendar)
+    ("NR" nauru-holidays-calendar)
+    ("PW" palau-holidays-calendar))
   "Registered code → constructor that takes :YEAR. Every registered calendar
 whose constructor takes :YEAR is listed here or in *YEAR-DATA-EXCEPTIONS*.")
 
