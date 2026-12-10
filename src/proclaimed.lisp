@@ -11,7 +11,8 @@
 ;;;;     :holidays ((:date (2024 4 10) :name "Day off" [:authority :uri
 ;;;;                 :issued :published :confidence]) …)
 ;;;;     :suppressed ((:date (2024 5 1) [:name …]) …)   ; rule days cancelled
-;;;;     :working ((:date (2024 4 13) [:name …]) …))    ; weekend days worked
+;;;;     :working ((:date (2024 4 13) [:name …]) …)     ; weekend days worked
+;;;;     :appointed ((:date (2024 11 1) :name "Divali") …)) ; a statute day's date
 ;;;;    …)
 ;;;;
 ;;;; A row without its own :AUTHORITY, :URI, :ISSUED, :PUBLISHED or
@@ -20,8 +21,14 @@
 ;;;; logic engine reads them as (TRANSFER-TO …), (WORKING-OVERRIDE …) and
 ;;;; (SUPPRESSED …) facts, each with its (KNOWN KIND D ISSUED PUBLISHED) fact
 ;;;; (#93). Shape of TH's data/th files, which predate this loader.
+;;;;
+;;;; :APPOINTED rows are no transfers: they give the date the authority
+;;;; appoints for a day the statute names without a date (TT Divali "date to
+;;;; be appointed by the President by Notification"). A DEFINE-CALENDAR rule
+;;;; reads them with APPOINTED-DATES, so the day is a nominal rule day and the
+;;;; statute's observance module (a Sunday, a collision) applies to it.
 
-(defparameter *proclaimed-row-keys* '(:holidays :suppressed :working))
+(defparameter *proclaimed-row-keys* '(:holidays :suppressed :working :appointed))
 
 (defun %proclaimed-error (path fmt &rest args)
   (error 'invalid-holiday-rule
@@ -115,16 +122,57 @@ without :YEAR, :AUTHORITY or a valid :CONFIDENCE, a row without (Y M D)
   (let ((years (mapcar #'car (proclaimed-days path))))
     (and years (cons (reduce #'min years) (reduce #'max years)))))
 
-(defun proclaimed-provisional-year-p (path year)
-  "True for a year after PATH's last block: statute rules only, no proclaimed days."
-  (let ((years (proclaimed-years path)))
-    (and years (> year (cdr years)))))
+(defun %range-confidence (years year)
+  "The confidence of the first (FROM TO CONFIDENCE) of YEARS that holds YEAR
+(TO NIL = open-ended), or NIL."
+  (loop for (from to confidence) in years
+        when (and (>= year from) (or (null to) (<= year to)))
+          return confidence))
 
-(defun proclaimed-confidence (path year)
-  "The block's :CONFIDENCE (:PRIMARY or :SECONDARY) for YEAR, :PROVISIONAL
-after the last block, NIL before the first or in a year with no block."
-  (cond ((proclaimed-provisional-year-p path year) :provisional)
-        ((getf (cdr (assoc year (proclaimed-days path))) :confidence))))
+(defun proclaimed-provisional-year-p (path year &optional years)
+  "True for a year after PATH's last block: statute rules only, no proclaimed
+days. With YEARS (DEFINE-PROCLAIMED-DAYS :YEARS), only when YEARS also call
+that year :PROVISIONAL."
+  (let ((blocks (proclaimed-years path)))
+    (and (or (null blocks) (> year (cdr blocks)))
+         (if years
+             (eq :provisional (%range-confidence years year))
+             (and blocks t)))))
+
+(defun proclaimed-confidence (path year &optional years)
+  "The block's :CONFIDENCE (:PRIMARY or :SECONDARY) for YEAR. A year with no
+block: its range in YEARS, a list of (FROM TO CONFIDENCE) (DEFINE-PROCLAIMED-DAYS
+:YEARS); without YEARS, :PROVISIONAL after the last block, else NIL."
+  (cond ((getf (cdr (assoc year (proclaimed-days path))) :confidence))
+        (years (%range-confidence years year))
+        ((proclaimed-provisional-year-p path year) :provisional)))
+
+(defun appointed-dates (path name &key estimate)
+  "A COMPUTE function for a DEFINE-CALENDAR :COMPUTED rule: the dates of the
+:APPOINTED rows of PATH named NAME in the year asked. ESTIMATE, a function of
+the year, answers a year with no such row (and then the rule's :AUTHORITY
+must say it is an estimate); without it such a year has no date."
+  (lambda (year)
+    (let ((dates (loop for row in (proclaimed-rows path year)
+                       when (and (eq :appointed (proclaimed-row-kind row))
+                                 (string= name (proclaimed-row-name row)))
+                         collect (proclaimed-row-date row))))
+      (cond (dates dates)
+            (estimate (funcall estimate year))))))
+
+(defun appointed-year-p (path name year)
+  "True when PATH has an :APPOINTED row named NAME in YEAR."
+  (and (find-if (lambda (row) (and (eq :appointed (proclaimed-row-kind row))
+                                   (string= name (proclaimed-row-name row))))
+                (proclaimed-rows path year))
+       t))
+
+(defun unless-appointed (path name estimate)
+  "A COMPUTE function: ESTIMATE's dates in a year with no :APPOINTED row named
+NAME. For an estimate kept as its own rule, named as an estimate."
+  (lambda (year)
+    (unless (appointed-year-p path name year)
+      (funcall estimate year))))
 
 (defun make-proclaimed-calendar (class path &key year)
   "An instance of CLASS (a DEFINE-CALENDAR class) with the proclaimed days of
@@ -146,18 +194,26 @@ dates for (KNOWN …) facts and its citation for EXPLAIN-HOLIDAY."
            (setf (gethash (cons :working-override (date-rd date)) provenance) row))
           (:suppressed
            (push date suppressed)
-           (setf (gethash (cons :suppressed (date-rd date)) provenance) row)))))
+           (setf (gethash (cons :suppressed (date-rd date)) provenance) row))
+          ;; Read by the rules (APPOINTED-DATES), not a transfer.
+          (:appointed nil))))
     (make-instance class
                    :transfers (nreverse transfers)
                    :working-days (nreverse working)
                    :suppressed-dates (nreverse suppressed)
                    :row-provenance provenance)))
 
-(defmacro define-proclaimed-days (code constructor path)
+(defmacro define-proclaimed-days (code constructor path &key years)
   "Define CONSTRUCTOR (&key YEAR) → MAKE-PROCLAIMED-CALENDAR of the class of
 the same name and PATH, and <CODE>-CONFIDENCE / <CODE>-PROVISIONAL-YEAR-P,
 which docs/COVERAGE.md reads. Pair it with
-  (define-calendar CONSTRUCTOR (:register CODE :constructor CONSTRUCTOR) rules…)"
+  (define-calendar CONSTRUCTOR (:register CODE :constructor CONSTRUCTOR) rules…)
+
+YEARS, a list of (FROM TO CONFIDENCE), says how sure a year with no block is
+(TO NIL = open-ended): :PRIMARY where the statute alone settles the year,
+:SECONDARY where only secondary sources back it, :PROVISIONAL where a day
+depends on a proclamation not yet found (estimates stand in). Without YEARS,
+a year after the last block is :PROVISIONAL and any other is NIL."
   (flet ((sym (suffix) (intern (format nil "~:@(~a~)-~a" code suffix))))
     `(progn
        (defun ,constructor (&key year)
@@ -165,7 +221,7 @@ which docs/COVERAGE.md reads. Pair it with
 data/~a (every year's, or only YEAR's)." code path)
          (make-proclaimed-calendar ',constructor ,path :year year))
        (defun ,(sym "CONFIDENCE") (year)
-         (proclaimed-confidence ,path year))
+         (proclaimed-confidence ,path year ',years))
        (defun ,(sym "PROVISIONAL-YEAR-P") (year)
-         (proclaimed-provisional-year-p ,path year))
+         (proclaimed-provisional-year-p ,path year ',years))
        ',constructor)))

@@ -214,7 +214,8 @@ rearrangements in starter calendars (normative source of truth)."
                                       furikae-chain-p furikae-from
                                       furikae-chain-from
                                       observance-pass
-                                      substitute-name)
+                                      substitute-name
+                                      coverage)
                                 &body rules)
   "Define NAME as a RULE-CALENDAR subclass from RULES. Its instances report
 CALENDAR-PROVENANCE :NORMATIVE.
@@ -251,6 +252,11 @@ Statute-named OBSERVED (prefer these):
   :RU-TK-112-TRANSFER          ТК РФ ст. 112 ч. 2 (except Jan 1–8)
 
 :OBSERVED-FROM limits when OBSERVED applies (year or date) — e.g. JP 振替 from 1973.
+
+COVERAGE, (FROM . TO) years (TO NIL = open-ended), bounds the years the
+sources support: HOLIDAY-P signals CALENDAR-OUT-OF-RANGE outside them, and so
+does a COUNTRY-CALENDAR that defers to the starter. NIL (default): unbounded
+statute rules.
 
 SUBSTITUTE-NAME is a format control with one ~A, the holiday's name, for the
 substitute days an OBSERVED policy places: \"~a (observed)\" (USFED),
@@ -294,6 +300,7 @@ CALENDAR-TRANSFERS / MAKE-RUSSIAN-HOLIDAYS-CALENDAR — not in this macro."
         :furikae-chain-from ,(%bound-form furikae-chain-from)
         :observance-pass ,(and observance-pass `',observance-pass)
         :substitute-name ,substitute-name
+        ,@(when coverage `(:coverage ',coverage))
         :rules (list ,@(mapcar #'%holiday-rule-constructor-form rules))))
      ,@(when register
          (if constructor

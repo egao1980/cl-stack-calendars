@@ -63,7 +63,13 @@
     ("LV" latvia-holidays-calendar)
     ("LT" lithuania-holidays-calendar)
     ("SE" sweden-holidays-calendar)
-    ("FI" finland-holidays-calendar))
+    ("FI" finland-holidays-calendar)
+    ("TT" trinidad-and-tobago-holidays-calendar)
+    ("BB" barbados-holidays-calendar)
+    ("BS" bahamas-holidays-calendar)
+    ("GD" grenada-holidays-calendar)
+    ("KN" saint-kitts-and-nevis-holidays-calendar)
+    ("MS" montserrat-holidays-calendar))
   "Registered code → constructor that takes :YEAR. Every registered calendar
 whose constructor takes :YEAR is listed here or in *YEAR-DATA-EXCEPTIONS*.")
 
@@ -88,9 +94,12 @@ BUSINESS-DAY-P, as (Y M D) lists."
     ((code constructor) :rows *year-data-calendars*)
   (let ((registered (find-calendar code))
         (bad '()))
+    ;; Years outside a calendar's :COVERAGE signal; only covered years compare.
     (loop for year from 1990 to 2040
-          for diff = (%year-disagreements registered
-                                          (funcall constructor :year year) year)
+          for diff = (and (date-covered-p (calendar-coverage registered)
+                                          (make-date year 1 1))
+                          (%year-disagreements registered
+                                               (funcall constructor :year year) year))
           when diff do (push (cons year diff) bad))
     (ok (null bad)
         (format nil "find-calendar ~s vs (~(~a~) :year Y): ~s"

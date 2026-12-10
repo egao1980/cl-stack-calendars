@@ -56,8 +56,11 @@
              (if v (list t (unless (eq v t) v)) (list nil nil))))
           ((and (typep calendar 'cl-stack-calendars::normative-country-calendar)
                 (null (cl-stack-calendars::%calendar-types calendar)))
-           (multiple-value-list
-            (holiday-p (cl-stack-calendars::country-calendar-normative calendar) date)))
+           ;; A starter with :COVERAGE (#166) signals outside it.
+           (handler-case
+               (multiple-value-list
+                (holiday-p (cl-stack-calendars::country-calendar-normative calendar) date))
+             (calendar-out-of-range () :oor)))
           ((not (covered-p)) :oor)
           (t (let ((e (%old-entries calendar date)))
                (if e (list t (%old-join e)) (list nil nil)))))))
@@ -74,7 +77,8 @@
                      (cl-stack-calendars::%calendar-types calendar)))
          (normative (typep calendar 'cl-stack-calendars::normative-country-calendar))
          (starter (and normative (cl-stack-calendars::country-calendar-normative calendar)))
-         (business (cond ((and normative (null types)) (and (business-day-p starter date) t))
+         (business (cond ((and normative (eq hol :oor)) :oor)
+                         ((and normative (null types)) (and (business-day-p starter date) t))
                          ((and normative (member :public types))
                           (and (business-day-p starter date)
                                (null (remove :public (%old-corpus-entries calendar date) :key #'cdr))))

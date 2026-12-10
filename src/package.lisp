@@ -95,6 +95,7 @@
    #:define-proclaimed-days #:proclaimed-row #:proclaimed-row-kind #:proclaimed-row-date
    #:proclaimed-row-name #:proclaimed-row-authority #:proclaimed-row-uri
    #:proclaimed-row-issued #:proclaimed-row-published #:proclaimed-row-confidence
+   #:appointed-dates #:appointed-year-p #:unless-appointed
    ;; aliases for renamed states
    #:register-calendar-alias #:calendar-alias-target #:list-calendar-aliases
 
@@ -506,6 +507,13 @@
    #:thai-buddhist-day
    #:*thai-lunar-uncertain-years*
    #:*th-substitute-eras*
+   ;; Commonwealth Caribbean (#166)
+   #:trinidad-and-tobago-holidays-calendar #:tt-confidence #:tt-provisional-year-p
+   #:barbados-holidays-calendar #:bb-confidence #:bb-provisional-year-p
+   #:bahamas-holidays-calendar #:bs-confidence #:bs-provisional-year-p
+   #:grenada-holidays-calendar #:gd-confidence #:gd-provisional-year-p
+   #:saint-kitts-and-nevis-holidays-calendar #:kn-confidence #:kn-provisional-year-p
+   #:montserrat-holidays-calendar #:ms-confidence #:ms-provisional-year-p
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p

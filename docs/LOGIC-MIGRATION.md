@@ -119,6 +119,11 @@ Queues: `:weekday` (no weekend day, not occupied) and `:workday` (a working day:
 | `:za-public-holidays-act-s-2-1` | Act 36 of 1994 s. 2(1) | kept; Sunday → the Monday only if free |
 | `:ke-cap-110-s-4` | Cap. 110 s. 4 | Sunday → moves, `:weekday`; Saturday kept |
 | `:mw-cap-18-05-s-4` | Cap. 18:05 s. 4 | weekend → moves, `:weekday` |
+| `:tt-chap-19-05-s-3-2` | TT Chap. 19:05 s. 3(2) | kept; Sunday, or the later-named of two on one day → queue `:tt-next-day` (no Sunday, Saturday allowed) |
+| `:bb-cap-352-proviso-a`, `-b`, `-c` | BB Cap. 352 First Schedule proviso (a), (b), (c) | (a) Sunday → moves, `:weekday`; (b) 1 Aug: Sunday moves, Monday kept, both → `:weekday` (the Tuesday); (c) Christmas kept, Sunday → `:weekday` |
+| `:bs-ch-36-s-3`, `:gd-cap-25-schedule` | BS Ch. 36 s. 3 proviso; GD Cap. 25 Schedule note | kept; Sunday → the next day only if free |
+| `:kn-cap-23-23-schedule`, `:kn-cap-23-23-boxing-day` (+ `:kn-cap-23-23-christmas`) | KN Cap. 23.23 Schedule | Sunday → moves, `:weekday`; Boxing Day on a Sunday moves; Christmas kept, Sunday → `:weekday` |
+| `:ms-public-holidays-schedule` | MS Cap. 6.09 Schedule (1999, 2017); Act 13 of 2024 s. 9 | weekend → moves, `:weekday`; the later-named of two on one day → `:weekday` |
 | `:nyse-rule-7-2` | NYSE Rule 7.2 | Sat → Friday unless the Friday ends a month (`month-start`), Sun → `:weekday` |
 | `:nearest-weekday`, `:sunday-to-monday`, `:substitute-next`, `:sunday-next`, `:sunday-monday`, `:next-weekday` (+ `:monday`), `:previous-weekday` | mechanical atoms; the data rule's `:authority` cites the exchange | as named; backward moves take the nearest earlier free weekday (`:max`) |
 | `:bridge-adjacent` | a rule's `:bridge :adjacent` (no registered user; kept for parity) | Tue → Mon, Thu → Fri |

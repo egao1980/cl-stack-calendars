@@ -17,6 +17,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | AT | normative | — | — | — | — | — | — | — | — |
 | AU | normative | — | national | 2000–2040 | — | vacanza 2020–2026 | — | — | 4: Fair Work Act 2009 (Cth) s. 115 |
 | AZ | normative | — | — | — | — | — | — | — | — |
+| BB | normative | yes | nationwide | 2012–2026 | — | — | — | — | 10: Public Holidays Act, Cap. 352 (Laws of Barbados), 1968-49; amended 19… |
 | BD | normative | yes | government offices | 2013–2040 | 2002–2012 (secondary sources) | — | 2028 | estimated 2000–2001; secondary 2002–2008; estimated 2009; secondary 2010–2012; provisional 2028–2040 | 47: জনপ্রশাসন মন্ত্রণালয় বিধি-৪ শাখা প্রজ্ঞাপন: ২০১৩ সালের ছুটি (2013) |
 | BE | normative | — | — | — | — | — | — | — | — |
 | BF | normative | — | — | — | — | — | — | — | — |
@@ -24,6 +25,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | BJ | normative | — | — | — | — | — | — | — | — |
 | BO | normative | — | — | — | — | — | — | — | — |
 | BR | normative | — | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 8: Lei nº 662/1949 art. 1 (redação da Lei nº 10.607/2002, DOU 2002-12-20) |
+| BS | normative | yes | — | — | — | — | — | secondary 2013–2014 | — |
 | BY | normative | — | — | — | — | — | — | — | — |
 | CA | normative | — | federal | 2000–2040 | — | vacanza 2020–2026 | — | — | 7: Canada Labour Code (R.S.C. 1985, c. L-2) s. 166, "general holiday" |
 | CD | normative | — | — | — | — | — | — | — | — |
@@ -50,6 +52,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | FR | normative | — | — | — | — | vacanza 2020–2026 | — | — | — |
 | GB | normative | — | — | — | — | govuk 2019–2028; govuk-archive 2012–2018; vacanza 2020–2026 | — | — | — |
 | GBLO | normative | — | — | — | — | — | — | — | — |
+| GD | normative | yes | nationwide | 2007–2026 | — | — | — | secondary 2027–2040 | 22: Bank Holidays Act, Cap. 25, Revised Laws of Grenada (Chapter No. 27 o… |
 | GE | normative | — | — | — | — | — | — | — | — |
 | GH | normative | — | — | — | — | — | — | — | — |
 | GN | normative | — | — | — | — | — | — | — | — |
@@ -72,6 +75,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | KE | normative | yes | nationwide | 2005–2040 | 2000–2026 (secondary sources) | — | 2027 | secondary 2000–2004; secondary 2006; secondary 2008; secondary 2011; secondary 2026; provisional 2027–2040 | 62: Public Holidays Act (Cap. 110), Laws of Kenya (originally Ordinance o… |
 | KG | normative | — | — | — | — | — | — | — | — |
 | KH | normative | — | — | — | — | — | — | — | — |
+| KN | normative | yes | nationwide | 2021–2027 | — | — | 2028 | provisional 2000–2016; provisional 2024–2025; provisional 2028–2040 | 4: Public Holidays Act, Cap. 23.23, Revised Laws of St. Christopher and … |
 | KP | normative | — | — | — | — | — | — | — | — |
 | KR | normative | yes | nationwide | 2000–2040 | — | vacanza 2020–2026 | 2028 | — | 9: 관공서의 공휴일에 관한 규정 (대통령령 제36290호, 2026. 4. 30., 시행 2026. 5. 11.) 제2조 |
 | KW | normative | — | government sector | 2020–2040 | 2011–2019 (secondary sources) | — | 2027 | estimated 2000–2010; secondary 2011–2019; provisional 2027–2040 | 51: القانون رقم 6 لسنة 2010 في شأن العمل في القطاع الأهلي، المادة 68 (الإ… |
@@ -87,6 +91,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | MG | normative | yes | nationwide | 2006–2040 | 2000–2023 (secondary sources) | — | 2027 | estimated 2000; secondary 2001; estimated 2002–2003; secondary 2004–2005; estimated 2008; secondary 2010; estimated 2021; secondary 2023; provisional 2027–2040 | 40: Décret n° 62-150 du 28 mars 1962 déterminant les modalités d'applicat… |
 | ML | normative | — | — | — | — | — | — | — | — |
 | MM | normative | — | — | — | — | — | — | — | — |
+| MS | normative | yes | nationwide | 2020–2026 | — | — | 2027 | provisional 2000–2012; provisional 2017; provisional 2027–2040 | 13: Public Holidays Act (Cap. 6.09), Act 19 of 1954, amended by S.R.O. 15… |
 | MT | normative | — | — | — | — | — | — | — | — |
 | MW | normative | yes | nationwide | 2000–2040 | — | — | 2027 | estimated 2000–2012; secondary 2013; estimated 2014–2015; secondary 2016–2017; estimated 2018; secondary 2019–2020; estimated 2021–2022; secondary 2023–2024; estimated 2025; secondary 2026; provisional 2027–2040 | 11: Public Holidays Act, Chapter 18:05 (Act 11 of 1967), revised and cons… |
 | MX | normative | — | nationwide | 2000–2040 | — | — | — | — | 4: Ley Federal del Trabajo art. 74 (texto vigente, última reforma DOF 14… |
@@ -132,6 +137,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | TJ | normative | — | — | — | — | — | — | — | — |
 | TN | normative | — | — | — | — | — | — | — | — |
 | TR | normative | — | — | — | — | — | — | — | — |
+| TT | normative | yes | — | — | — | — | 2027 | provisional 2000–2007; provisional 2027–2040 | — |
 | TW | normative | yes | nationwide | 2000–2040 | — | — | 2028 | — | 6: 公務人員週休二日實施辦法 第3條、第11條 (A0030127; 2001-01-01 施行; 2002-08-30, 2014-09-2… |
 | TZ | normative | — | — | — | — | — | — | — | — |
 | UA | normative | — | — | — | — | — | — | — | — |
