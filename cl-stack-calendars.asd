@@ -1,5 +1,5 @@
 (defsystem "cl-stack-calendars"
-  :version "0.54.1"
+  :version "0.55.0"
   :description "Holiday and trading calendars for cl-stack (business days, sessions, versioned as-of)"
   :author "Nikolai Matiushev"
   :license "MIT"
@@ -21,6 +21,7 @@
                (:file "transfer")
                (:file "gazette")
                (:file "rule-calendar")
+               (:file "proclaimed")
                (:file "data-calendar")
                (:file "composite-calendar")
                (:file "versioned-calendar")
@@ -47,13 +48,15 @@
                (:file "corpus-inference")
                (:file "starter-territories")
                (:file "starter-subnational")
+               (:file "aliases")
                (:file "exchange-date-functions")
                (:file "exchange-calendar")
                (:file "exchange-hours")
                (:file "logic/rules")
                (:file "logic/facts")
                (:file "logic/engine")
-               (:file "logic/explain"))
+               (:file "logic/explain")
+               (:file "logic/lists"))
   :in-order-to ((test-op (test-op "cl-stack-calendars/tests"))))
 
 (defsystem "cl-stack-calendars/tests"
@@ -95,7 +98,8 @@
                (:file "exchange-engine-test")
                (:file "cme-calendar-test")
                (:file "data-root-test")
-               (:file "engine-switch-test"))
+               (:file "engine-switch-test")
+               (:file "list-kinds-test"))
   :perform (test-op (o c)
                     (unless (symbol-call :rove :run c)
                       (error "tests failed for ~A" (component-name c)))))

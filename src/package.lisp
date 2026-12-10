@@ -88,6 +88,15 @@
    #:add-data-calendar-holiday
    #:load-data-calendar
    #:write-data-calendar-file
+   #:data-calendar-source
+   ;; proclaimed days of new country calendars (docs/NEW-COUNTRY.md)
+   #:load-proclaimed-days #:proclaimed-days #:proclaimed-rows #:proclaimed-years
+   #:proclaimed-confidence #:proclaimed-provisional-year-p #:make-proclaimed-calendar
+   #:define-proclaimed-days #:proclaimed-row #:proclaimed-row-kind #:proclaimed-row-date
+   #:proclaimed-row-name #:proclaimed-row-authority #:proclaimed-row-uri
+   #:proclaimed-row-issued #:proclaimed-row-published #:proclaimed-row-confidence
+   ;; aliases for renamed states
+   #:register-calendar-alias #:calendar-alias-target #:list-calendar-aliases
 
    ;; composite-calendar
    #:composite-calendar

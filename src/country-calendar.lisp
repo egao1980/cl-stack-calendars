@@ -17,7 +17,7 @@
   "(CODE WEEKEND-DAYS STRICT) → COUNTRY-HOLIDAY-CALENDAR. Synchronized: safe
 for concurrent first use; two racing loads build equal calendars.")
 
-(defclass country-holiday-calendar (weekend-spec-mixin holiday-calendar)
+(defclass country-holiday-calendar (engine-cache-mixin weekend-spec-mixin holiday-calendar)
   ((code :initarg :code :reader country-calendar-code)
    (name :initarg :name :accessor calendar-name)
    (source :initarg :source :initform nil :reader country-calendar-source)
@@ -42,7 +42,9 @@ territory code. Provenance is COUNTRY-CALENDAR-SOURCE / LICENSE. The weekend
 defaults to COUNTRY-WEEKEND-DAYS of the code (era-aware). HOLIDAY-P signals
 CALENDAR-OUT-OF-RANGE outside COUNTRY-CALENDAR-YEAR-RANGE and for stubs,
 unless the calendar was loaded with :STRICT NIL. Loaded with :TYPES, it counts
-only the corpus rows of those types (see CALENDAR-HOLIDAY-TYPES)."))
+only the corpus rows of those types (see CALENDAR-HOLIDAY-TYPES). Each corpus
+row is a (LISTED …) base fact of the logic year model; EXPLAIN-HOLIDAY cites
+it as a corpus row, never as a statute (docs/LOGIC-MIGRATION.md §2.8)."))
 
 (defun %countries-index-path ()
   (sp:join (countries-data-directory) "index.sexp"))
@@ -122,7 +124,9 @@ TYPE-ERROR (with a STORE-VALUE restart) for a non-list or an unknown type."
 strongest first. No coverage check: callers ask HOLIDAY-P first."))
 
 (defmethod %holiday-entries ((calendar country-holiday-calendar) date)
-  (%corpus-entries calendar date))
+  (if (%logic-engine-p)
+      (cl-stack-calendars/logic:list-date-rows calendar date)
+      (%corpus-entries calendar date)))
 
 (defparameter *country-calendar-normative*
   '(("RU" . russian-holidays-calendar)
@@ -258,7 +262,9 @@ CONSTRUCTOR when WEEKEND-DAYS overrides its weekend."
   "The starter's holiday, typed :PUBLIC (the starter's own scope), when
 :PUBLIC is counted; then, with :TYPES, the corpus rows of the other counted
 types (DE :BANK Heiliger Abend). The corpus :PUBLIC rows never answer: the
-starter replaces them."
+starter replaces them (rule REPLACED of module :LISTED-DAYS)."
+  (when (%logic-engine-p)
+    (return-from %holiday-entries (cl-stack-calendars/logic:list-date-rows calendar date)))
   (let* ((types (%calendar-types calendar))
          (starter-entry
            (when (or (null types) (member :public types))
@@ -278,15 +284,18 @@ when :PUBLIC is counted, plus the corpus rows of the other counted types."
       (call-with-coverage
        calendar date (calendar-strict-p calendar)
        (lambda ()
-         (let ((entries (%holiday-entries calendar date)))
-           (if entries
-               (values t (%join-holiday-names entries))
-               (values nil nil)))))))
+         (if (%logic-engine-p)
+             (cl-stack-calendars/logic:list-holiday-p calendar date)
+             (let ((entries (%holiday-entries calendar date)))
+               (if entries
+                   (values t (%join-holiday-names entries))
+                   (values nil nil))))))))
 
 (defmethod business-day-p ((calendar normative-country-calendar) date)
   (let ((starter (country-calendar-normative calendar))
         (types (%calendar-types calendar)))
     (cond ((null types) (business-day-p starter date))
+          ((%logic-engine-p) (cl-stack-calendars/logic:list-business-day-p calendar date))
           ((member :public types)
            ;; The starter's business day (decree working days included),
            ;; closed by any counted corpus row of another type.
@@ -335,8 +344,12 @@ from the hand starter; there :PUBLIC means the starter's holidays and the
 other types add the corpus rows of that type (DE :BANK Heiliger Abend).
 An unknown type signals TYPE-ERROR.
 
-The cache is keyed on CODE, WEEKEND-DAYS, STRICT and the normalized TYPES."
-  (let* ((cc (string-upcase code))
+The cache is keyed on CODE, WEEKEND-DAYS, STRICT and the normalized TYPES.
+An alias code (REGISTER-CALENDAR-ALIAS: \"ZR\", \"ZRCD\") gives the
+target's calendar (\"CD\")."
+  (let* ((cc (let ((c (string-upcase code)))
+               ;; A renamed state's code loads its successor's corpus.
+               (or (calendar-alias-target c) c)))
          (types (%normalize-holiday-types types))
          (key (list cc weekend-days (and strict t) types))
          (cached (gethash key *country-calendar-cache*)))
@@ -384,10 +397,34 @@ counted name of the date with \"; \", strongest type first."
   (call-with-coverage
    calendar date (calendar-strict-p calendar)
    (lambda ()
-     (let ((entries (%corpus-entries calendar date)))
-       (if entries
-           (values t (%join-holiday-names entries))
-           (values nil nil))))))
+     (if (%logic-engine-p)
+         (cl-stack-calendars/logic:list-holiday-p calendar date)
+         (let ((entries (%corpus-entries calendar date)))
+           (if entries
+               (values t (%join-holiday-names entries))
+               (values nil nil)))))))
+
+(defun %country-range-covered-p (calendar start end)
+  "True when HOLIDAY-P of CALENDAR cannot signal on any day of [START, END]."
+  (or (not (calendar-strict-p calendar))
+      (let ((coverage (calendar-coverage calendar)))
+        (cond ((null coverage) t)
+              ((eq coverage :none) nil)
+              (t (let* ((y0 (date-year start)) (y1 (if (eq start end) y0 (date-year end))))
+                   (and (<= (car coverage) y0)
+                        (or (null (cdr coverage)) (<= y1 (cdr coverage))))))))))
+
+(defmethod weekend-day-p ((calendar country-holiday-calendar) date)
+  (if (%logic-engine-p)
+      (cl-stack-calendars/logic:list-weekend-day-p calendar date)
+      (call-next-method)))
+
+(defmethod business-day-p ((calendar country-holiday-calendar) date)
+  "Under :LOGIC the year model's business days; a date HOLIDAY-P would refuse
+(outside a strict calendar's coverage) goes through HOLIDAY-P, so it signals."
+  (if (and (%logic-engine-p) (%country-range-covered-p calendar date date))
+      (cl-stack-calendars/logic:list-business-day-p calendar date)
+      (call-next-method)))
 
 (defmethod holiday-info ((calendar country-holiday-calendar) date)
   "One HOLIDAY-OBSERVANCE per counted holiday of DATE, with its type."
@@ -401,6 +438,9 @@ counted name of the date with \"; \", strongest type first."
 (defmethod holidays-between ((calendar country-holiday-calendar) start end)
   "One observance per holiday date: every counted name joined, typed by the
 strongest counted row."
+  (when (and (%logic-engine-p) (%country-range-covered-p calendar start end))
+    (return-from holidays-between
+      (cl-stack-calendars/logic:list-holidays-between calendar start end)))
   (loop for d = start then (+ d 1)
         while (<= d end)
         for (holidayp name) = (multiple-value-list (holiday-p calendar d))

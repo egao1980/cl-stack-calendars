@@ -320,7 +320,19 @@ given the window's NOMINAL facts: eras and day names. Default: the module's
 the act and its publication, for CALENDAR's data rows (KIND :TRANSFER-TO,
 :TRANSFER-FROM, :WORKING-OVERRIDE or :SUPPRESSED), or NIL when the loaded data
 keeps no such dates. Used for (KNOWN KIND RD ISSUED PUBLISHED) facts.")
-  (:method (calendar) (declare (ignore calendar)) nil))
+  (:method (calendar) (declare (ignore calendar)) nil)
+  (:method ((calendar cal:rule-calendar))
+    ;; Rows loaded by MAKE-PROCLAIMED-CALENDAR keep their dates.
+    (let ((table (cal::%calendar-row-provenance calendar)))
+      (when table
+        (lambda (kind rd)
+          (let ((row (gethash (cons kind rd) table)))
+            (if row
+                (values (%rd-or-nil (cal::proclaimed-row-issued row))
+                        (%rd-or-nil (cal::proclaimed-row-published row)))
+                (values nil nil))))))))
+
+(defun %rd-or-nil (date) (and date (dt:date-rd date)))
 
 (defun %th-provenance (blocks)
   "Provenance from data/th block rows (each row and block head has :ISSUED and
