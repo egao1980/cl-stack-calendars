@@ -136,6 +136,14 @@ Queues: `:weekday` (no weekend day, not occupied) and `:workday` (a working day:
 | `:bz-cap-289-s-3` (`:bz-sunday-monday`, `:bz-mondayised`) | BZ Cap. 289 s. 3(2)-(4) | Sunday → the Monday if free, else kept; Tue-Thu → the Monday before, Fri/Sun → `:weekday` |
 | `:vc-cap-274-sunday` | VC Cap. 274 (PMO lists) | kept; Sunday → `:weekday` |
 | `:vg-cap-199-s-5` | VG Cap. 199 s. 5 proclamations (practice) | weekend → moves, `:weekday` |
+| `:gi-bfda-s-2-orders` | GI BFDA 1973-20 s. 2, the yearly Orders (practice) | weekend → moves, `:weekday` |
+| `:je-1952-schedule` (`:je-1952-sunday-moves`, `:je-2004-new-year`, `:je-1952-christmas`, `:je-2004-christmas`) | JE 1952 Act Schedule, R&O.123/2004 | Sunday → moves; Saturday New Year / Christmas kept + `:weekday` (from 2004); Christmas kept, Sunday → `:weekday` |
+| `:je-2010-schedule-1` (`:je-2010-christmas`) | JE 2010 Act Sch. Pt 1 paras 3, 7 | weekend → moves; Christmas kept, weekend → `:weekday` |
+| `:je-liberation-day` | JE 2010 Act Sch. Pt 1 para 5(2) | not on a Sunday, no substitute |
+| `:gg-1994-sunday` | GG 1994 Ordinance (inferred) | kept; Sunday → `:weekday` |
+| `:gg-2009-s-1` (`:gg-2009-christmas`) | GG 1994 Ordinance s. 1 (2009 text) | weekend → moves; Christmas kept, weekend → `:weekday` |
+| `:mc-loi-798-art-1-al-2` | MC Loi n° 798 art. 1 al. 2 | Sunday → moves, `:weekday` |
+| `:ic-et-37-2-decree` | IC ET art. 37.2, RD 2001/1983 art. 45 | not on a Sunday; Mondays only by decree (rows) |
 | `:nyse-rule-7-2` | NYSE Rule 7.2 | Sat → Friday unless the Friday ends a month (`month-start`), Sun → `:weekday` |
 | `:nearest-weekday`, `:sunday-to-monday`, `:substitute-next`, `:sunday-next`, `:sunday-monday`, `:next-weekday` (+ `:monday`), `:previous-weekday` | mechanical atoms; the data rule's `:authority` cites the exchange | as named; backward moves take the nearest earlier free weekday (`:max`) |
 | `:bridge-adjacent` | a rule's `:bridge :adjacent` (no registered user; kept for parity) | Tue → Mon, Thu → Fri |

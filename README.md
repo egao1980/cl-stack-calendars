@@ -398,6 +398,10 @@ What changed in 0.59.0 (#166, Commonwealth Caribbean, part 3):
 - **DM, LC, AI, BZ, VC, VG** answer from rule calendars. AI from 2011, BZ from 2020, VC from 2019 and VG from 2015 (`:coverage`); `country-calendar` answers the earlier years from the corpus. Gold from the official lists (LC, AI, BZ, VC, VG); DM: statute spot tests.
 - The whole batch of #166: 18 Commonwealth Caribbean codes are normative.
 
+What changed in 0.60.0 (#166, small European states, part 1):
+
+- **GI, JE, GG, IC, MC** answer from rule calendars, from 2000. Weekend rules as each act words them; the GI yearly Orders, the IC yearly decrees, the JE and GG one-year Acts and Ordinances and the MC one-off laws as data. Gold from the official lists, 0 differences.
+
 ```sh
 cl-repo test                                             # primary suite
 CAL_LOGIC_SWEEP=1 cl-repo test                           # + date-list kinds, every corpus code and exchange

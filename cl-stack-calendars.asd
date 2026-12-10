@@ -1,5 +1,5 @@
 (defsystem "cl-stack-calendars"
-  :version "0.59.0"
+  :version "0.60.0"
   :description "Holiday and trading calendars for cl-stack (business days, sessions, versioned as-of)"
   :author "Nikolai Matiushev"
   :license "MIT"
@@ -44,6 +44,7 @@
                (:file "starter-yearly-lists")
                (:file "starter-europe")
                (:file "starter-caribbean")
+               (:file "starter-europe-small")
                (:file "coverage")
                (:file "country-calendar")
                (:file "corpus-inference")
@@ -74,6 +75,7 @@
                (:file "yearly-lists-holiday-gold-test")
                (:file "europe-holiday-gold-test")
                (:file "caribbean-holiday-gold-test")
+               (:file "europe-small-holiday-gold-test")
                (:file "normative-calendar-test")
                (:file "country-calendar-test")
                (:file "holiday-types-test")
