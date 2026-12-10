@@ -406,6 +406,10 @@ What changed in 0.61.0 (#166, small European states, part 2):
 
 - **IS, LI, AX, MK, ME** answer from rule calendars: IS, LI, AX from 2000, MK from 2010, ME from 2008. MK Sunday rule and Рамазан Бајрам from the yearly programmes (gold 2010-2025, 0 differences); ME two-day holidays and its Sunday rule. Community, religious-leave, regional and state-staff days are out of scope.
 
+What changed in 0.62.0 (#166, small European states, part 3):
+
+- **XK, MD, AL, VA, IM** answer from rule calendars: XK from 2009, MD from 2004, AL from 2019, VA from 2000, IM from 2013. XK and AL weekend rules chain to the next working days; Bajram dates from the yearly lists, tabular estimates elsewhere (`:provisional`). MD, VA and IM are `:secondary` (transfers not collected, no official list, the Act unread). BA stays on the corpus (entity model, #199).
+
 ```sh
 cl-repo test                                             # primary suite
 CAL_LOGIC_SWEEP=1 cl-repo test                           # + date-list kinds, every corpus code and exchange

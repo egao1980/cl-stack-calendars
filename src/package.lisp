@@ -538,6 +538,12 @@
    #:liechtenstein-holidays-calendar #:aland-holidays-calendar
    #:north-macedonia-holidays-calendar #:mk-confidence #:mk-provisional-year-p
    #:montenegro-holidays-calendar
+   #:kosovo-holidays-calendar #:xk-confidence #:xk-provisional-year-p
+   #:moldova-holidays-calendar #:md-confidence #:md-provisional-year-p
+   #:albania-holidays-calendar #:al-confidence #:al-provisional-year-p
+   #:holy-see-holidays-calendar #:va-confidence #:va-provisional-year-p
+   #:isle-of-man-holidays-calendar #:im-confidence #:im-provisional-year-p
+   #:al-orthodox-easter #:im-tt-bank-holiday-estimate
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p

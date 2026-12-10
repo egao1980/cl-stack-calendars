@@ -347,3 +347,207 @@ of the Sovereign); the Orders appoint the day, sometimes a week later."
   "State holidays of Montenegro (\"ME\"): two days each, čl. 2-3. YEAR is accepted for the registry and ignored: no yearly data."
   (declare (ignore year))
   (make-instance 'montenegro-holidays-calendar))
+
+;;; --- Kosovo ------------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +xk-ligji+
+    "Ligji Nr. 03/L-064 për festat zyrtare në Republikën e Kosovës (GZ 30/2008, in force 15.06.2008), neni 2.1"))
+
+(define-calendar kosovo-holidays-calendar
+    (:register "XK" :constructor kosovo-holidays-calendar :coverage (2009))
+  ;; The law is in force from 15 June 2008: coverage from the first whole
+  ;; year. Neni 5.5 memorial days and neni 7 municipal days are no days off.
+  (:fixed "Viti i Ri" 1 1 :observed :xk-ligji-03-l-064-neni-4 :authority #.+xk-ligji+)
+  (:fixed "Viti i Ri (dita e dytë)" 1 2 :observed :xk-ligji-03-l-064-neni-4 :authority #.+xk-ligji+)
+  (:fixed "Krishtlindjet Ortodokse" 1 7 :observed :xk-ligji-03-l-064-neni-4 :authority #.+xk-ligji+)
+  (:fixed "Dita e Pavarësisë" 2 17 :observed :xk-ligji-03-l-064-neni-4 :authority #.+xk-ligji+)
+  (:easter "Pashkët Katolike, e hëna" 1 :authority #.+xk-ligji+)
+  (:easter "Pashkët Ortodokse, e hëna" 1 :orthodox t
+   :authority #.(concatenate 'string +xk-ligji+ "; one day when both Easters fall together (2025 calendar)"))
+  (:fixed "Dita e Kushtetutës" 4 9 :observed :xk-ligji-03-l-064-neni-4 :authority #.+xk-ligji+)
+  (:fixed "Dita Ndërkombëtare e Punës" 5 1 :observed :xk-ligji-03-l-064-neni-4 :authority #.+xk-ligji+)
+  (:fixed "Dita e Evropës" 5 9 :observed :xk-ligji-03-l-064-neni-4 :authority #.+xk-ligji+)
+  (:computed "Bajrami i Madh" (appointed-dates "xk/proclaimed.sexp" "Bajrami i Madh")
+   :observed :xk-ligji-03-l-064-neni-4
+   :authority "Ligji Nr. 03/L-064 neni 2.1 (f): Bajrami i Madh is Eid al-Fitr in Kosovo usage; the day each yearly calendar names (data/xk/proclaimed.sexp)")
+  (:computed "Bajrami i Madh (estimated)"
+   (unless-appointed "xk/proclaimed.sexp" "Bajrami i Madh" #'eid-al-fitr)
+   :observed :xk-ligji-03-l-064-neni-4
+   :authority "Ligji Nr. 03/L-064 neni 2.1 (f); ESTIMATE (tabular 1 Shawwal), only in a year with no calendar found")
+  (:computed "Bajrami i Vogël" (appointed-dates "xk/proclaimed.sexp" "Bajrami i Vogël")
+   :observed :xk-ligji-03-l-064-neni-4
+   :authority "Ligji Nr. 03/L-064 neni 2.1 (g): Bajrami i Vogël (Kurban Bajram, Eid al-Adha); the day each yearly calendar names")
+  (:computed "Bajrami i Vogël (estimated)"
+   (unless-appointed "xk/proclaimed.sexp" "Bajrami i Vogël" #'eid-al-adha)
+   :observed :xk-ligji-03-l-064-neni-4
+   :authority "Ligji Nr. 03/L-064 neni 2.1 (g); ESTIMATE (tabular 10 Dhu al-Hijjah), only in a year with no calendar found")
+  (:fixed "Krishtlindjet Katolike" 12 25 :observed :xk-ligji-03-l-064-neni-4 :authority #.+xk-ligji+))
+
+(define-proclaimed-days "XK" kosovo-holidays-calendar "xk/proclaimed.sexp"
+  :years ((2024 2025 :primary) (2009 nil :provisional)))
+
+;;; --- Moldova -----------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +md-cm-111+
+    "Codul muncii nr. 154/2003 (in force 1 Oct 2003), art. 111 alin. (1)"))
+
+(define-calendar moldova-holidays-calendar
+    (:register "MD" :constructor moldova-holidays-calendar :coverage (2004))
+  ;; No weekend rule (alin. (1^1) is a pay rule). Lit. j) Hram is a local
+  ;; day. Government transfers under alin. (5) were not collected.
+  (:fixed "Anul Nou" 1 1 :authority #.+md-cm-111+)
+  (:fixed "Crăciunul pe stil vechi" 1 7 :authority #.(concatenate 'string +md-cm-111+ " lit. b)"))
+  (:fixed "Crăciunul pe stil vechi (a doua zi)" 1 8 :authority #.(concatenate 'string +md-cm-111+ " lit. b)"))
+  (:fixed "Ziua internaţională a femeii" 3 8 :authority #.+md-cm-111+)
+  (:easter "Paştele" 0 :orthodox t :authority #.(concatenate 'string +md-cm-111+ " lit. d) (calendarul bisericesc)"))
+  (:easter "Paştele (a doua zi)" 1 :orthodox t :authority #.(concatenate 'string +md-cm-111+ " lit. d)"))
+  (:easter "Paştele Blajinilor" 8 :orthodox t
+   :authority #.(concatenate 'string +md-cm-111+ " lit. e) (ziua de luni la o săptămînă după Paşte)"))
+  (:fixed "Ziua internaţională a solidarităţii oamenilor muncii" 5 1 :authority #.+md-cm-111+)
+  (:fixed "Ziua Victoriei" 5 9 :authority #.(concatenate 'string +md-cm-111+ " lit. g)"))
+  (:fixed "Ziua Europei" 5 9 :from 2019
+   :authority #.(concatenate 'string +md-cm-111+ " lit. g1) (LP203/2018, in force 12.01.2019)"))
+  (:fixed "Ziua Independenţei" 8 27 :authority #.+md-cm-111+)
+  (:fixed "Limba noastră" 8 31 :authority #.(concatenate 'string +md-cm-111+ " lit. i)"))
+  (:fixed "Crăciunul pe stil nou" 12 25 :from 2014
+   :authority #.(concatenate 'string +md-cm-111+ " lit. i1) (LP310/2013, MO 21.01.2014)")))
+
+(define-proclaimed-days "MD" moldova-holidays-calendar "md/proclaimed.sexp"
+  :years ((2004 nil :secondary)))
+
+;;; --- Albania -----------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +al-ligji+
+    "Ligji nr. 7651, datë 21.12.1992 Për festat zyrtare e ditët përkujtimore (i ndryshuar); the Bank of Albania lists 2019-2027"))
+
+(defun al-orthodox-easter (year)
+  "Orthodox Easter Sunday, or NIL when it falls on the Catholic one: the lists
+then give one holiday and one Monday (2025)."
+  (let ((o (easter-orthodox year)))
+    (unless (= o (easter-western year)) o)))
+
+(define-calendar albania-holidays-calendar
+    (:register "AL" :constructor albania-holidays-calendar :coverage (2019))
+  ;; Coverage from the first Bank of Albania list: the start years of Dita e
+  ;; Verës, Nevruz and Dita e Rinisë are secondary, and the law text unread.
+  (:fixed "Festat e Vitit të Ri" 1 1 :observed :al-ligji-7651 :authority #.+al-ligji+)
+  (:fixed "Festat e Vitit të Ri (dita e dytë)" 1 2 :observed :al-ligji-7651 :authority #.+al-ligji+)
+  (:fixed "Dita e Verës" 3 14 :observed :al-ligji-7651 :authority #.+al-ligji+)
+  (:fixed "Dita e Nevruzit" 3 22 :observed :al-ligji-7651 :authority #.+al-ligji+)
+  (:easter "E diela e Pashkëve Katolike" 0 :observed :al-ligji-7651 :authority #.+al-ligji+)
+  (:computed "E diela e Pashkëve Ortodokse" #'al-orthodox-easter :observed :al-ligji-7651
+   :authority #.(concatenate 'string +al-ligji+ "; one holiday when both Easters fall together (2025)"))
+  (:fixed "Dita Ndërkombëtare e Punonjësve" 5 1 :observed :al-ligji-7651 :authority #.+al-ligji+)
+  (:computed "Bajrami i Madh" (appointed-dates "al/proclaimed.sexp" "Bajrami i Madh")
+   :observed :al-ligji-7651
+   :authority "Ligji nr. 7651: Bajrami i Madh is Eid al-Fitr in Albanian usage; the day each Bank of Albania list names (data/al/proclaimed.sexp)")
+  (:computed "Bajrami i Madh (estimated)"
+   (unless-appointed "al/proclaimed.sexp" "Bajrami i Madh" #'eid-al-fitr) :observed :al-ligji-7651
+   :authority "Ligji nr. 7651; ESTIMATE (tabular 1 Shawwal), only in a year with no list found")
+  (:computed "Kurban Bajrami" (appointed-dates "al/proclaimed.sexp" "Kurban Bajrami")
+   :observed :al-ligji-7651
+   :authority "Ligji nr. 7651: Dita e Kurban Bajramit (Eid al-Adha); the day each Bank of Albania list names")
+  (:computed "Kurban Bajrami (estimated)"
+   (unless-appointed "al/proclaimed.sexp" "Kurban Bajrami" #'eid-al-adha) :observed :al-ligji-7651
+   :authority "Ligji nr. 7651; ESTIMATE (tabular 10 Dhu al-Hijjah), only in a year with no list found")
+  (:fixed "Dita e Shenjtërimit të Shenjt Terezës" 9 5 :observed :al-ligji-7651
+   :authority "Ligji nr. 1/2018 (FZ 12.02.2018, in force 27.02.2018), replacing 19 October; the Bank of Albania lists 2019-2027")
+  (:fixed "Dita e Alfabetit" 11 22 :from 2024 :observed :al-ligji-7651
+   :authority "An amendment to Ligji nr. 7651 in 2024 (number not found); the Bank of Albania lists 2024-2027 and the Labour Inspectorate 2025")
+  (:fixed "Dita e Flamurit dhe e Pavarësisë" 11 28 :observed :al-ligji-7651 :authority #.+al-ligji+)
+  (:fixed "Dita e Çlirimit" 11 29 :observed :al-ligji-7651 :authority #.+al-ligji+)
+  (:fixed "Dita Kombëtare e Rinisë" 12 8 :observed :al-ligji-7651 :authority #.+al-ligji+)
+  (:fixed "Krishtlindjet" 12 25 :observed :al-ligji-7651 :authority #.+al-ligji+))
+
+(define-proclaimed-days "AL" albania-holidays-calendar "al/proclaimed.sexp"
+  :years ((2020 2020 :provisional) (2019 2025 :primary) (2026 nil :provisional)))
+
+;;; --- Holy See (Vatican City) -------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +va-rgcr-50+
+    "Regolamento Generale della Curia Romana (1999, updated 2009) art. 50: giorni di vacanza of the Roman Curia")
+  (defparameter +va-precetto+
+    "RGCR art. 50: le feste di precetto, as listed in CIC can. 1246 §1"))
+
+(define-calendar holy-see-holidays-calendar
+    (:register "VA" :constructor holy-see-holidays-calendar :coverage (2000))
+  ;; Roman Curia days off (RGCR art. 50); the Governatorato is assumed to
+  ;; follow. The reigning Pope's name day (n. 2) is not sourced: left out.
+  (:fixed "Maria Santissima Madre di Dio" 1 1 :authority #.+va-precetto+)
+  (:fixed "Epifania del Signore" 1 6 :authority #.+va-precetto+)
+  (:fixed "Anniversario della istituzione dello Stato della Città del Vaticano" 2 11
+   :authority #.(concatenate 'string +va-rgcr-50+ " n. 3"))
+  (:fixed "San Giuseppe" 3 19 :authority #.+va-precetto+)
+  (:easter "Giovedì santo" -3 :authority #.(concatenate 'string +va-rgcr-50+ " n. 5"))
+  (:easter "Venerdì santo" -2 :authority #.(concatenate 'string +va-rgcr-50+ " n. 5"))
+  (:easter "Sabato santo" -1 :authority #.(concatenate 'string +va-rgcr-50+ " n. 5"))
+  (:easter "Pasqua" 0 :authority "RGCR art. 50: le domeniche")
+  (:easter "Lunedì di Pasqua" 1 :authority #.(concatenate 'string +va-rgcr-50+ " n. 6"))
+  (:easter "Martedì di Pasqua" 2 :authority #.(concatenate 'string +va-rgcr-50+ " n. 6"))
+  (:fixed "San Giuseppe artigiano" 5 1 :authority #.(concatenate 'string +va-rgcr-50+ " n. 4"))
+  (:easter "Ascensione" 39
+   :authority #.(concatenate 'string +va-precetto+ "; kept on the Thursday (secondary: not confirmed against a Sunday transfer)"))
+  (:easter "Corpus Domini" 60
+   :authority #.(concatenate 'string +va-precetto+ "; kept on the Thursday (secondary: not confirmed against a Sunday transfer)"))
+  (:fixed "Santi Pietro e Paolo" 6 29 :authority #.+va-precetto+)
+  (:fixed "Vigilia dell'Assunzione" 8 14 :authority #.(concatenate 'string +va-rgcr-50+ " n. 7"))
+  (:fixed "Assunzione di Maria" 8 15 :authority #.+va-precetto+)
+  (:fixed "Giorno successivo all'Assunzione" 8 16 :authority #.(concatenate 'string +va-rgcr-50+ " n. 7"))
+  (:fixed "Ognissanti" 11 1 :authority #.+va-precetto+)
+  (:fixed "Commemorazione dei fedeli defunti" 11 2 :authority #.(concatenate 'string +va-rgcr-50+ " n. 8"))
+  (:fixed "Immacolata Concezione" 12 8 :authority #.+va-precetto+)
+  (:fixed "Vigilia del Santo Natale" 12 24 :authority #.(concatenate 'string +va-rgcr-50+ " n. 9"))
+  (:fixed "Natale" 12 25 :authority #.+va-precetto+)
+  (:fixed "Santo Stefano" 12 26 :authority #.(concatenate 'string +va-rgcr-50+ " n. 9"))
+  (:fixed "San Giovanni" 12 27 :authority #.(concatenate 'string +va-rgcr-50+ " n. 9"))
+  (:fixed "Ultimo giorno dell'anno" 12 31 :authority #.(concatenate 'string +va-rgcr-50+ " n. 10"))
+  ;; n. 1: each anniversary while that Pope reigns (pontificate dates from
+  ;; the vatican.va Pope pages); the election day is no anniversary.
+  (:fixed "Anniversario dell'elezione del Sommo Pontefice (Giovanni Paolo II)" 10 16 :to 2004
+   :authority #.(concatenate 'string +va-rgcr-50+ " n. 1; elected 16 Oct 1978, died 2 Apr 2005"))
+  (:fixed "Anniversario dell'elezione del Sommo Pontefice (Benedetto XVI)" 4 19 :from 2006 :to 2012
+   :authority #.(concatenate 'string +va-rgcr-50+ " n. 1; elected 19 Apr 2005, resigned 28 Feb 2013"))
+  (:fixed "Anniversario dell'elezione del Sommo Pontefice (Francesco)" 3 13 :from 2014 :to 2025
+   :authority #.(concatenate 'string +va-rgcr-50+ " n. 1; elected 13 Mar 2013, died 21 Apr 2025"))
+  (:fixed "Anniversario dell'elezione del Sommo Pontefice (Leone XIV)" 5 8 :from 2026
+   :authority #.(concatenate 'string +va-rgcr-50+ " n. 1; elected 8 May 2025")))
+
+(define-proclaimed-days "VA" holy-see-holidays-calendar "va/proclaimed.sexp"
+  :years ((2000 nil :secondary)))
+
+;;; --- Isle of Man -------------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +im-lists+
+    "Isle of Man Government bank holiday lists 2013-2026 (gov.im; Bank Holidays Act 1989, not read)"))
+
+(defun im-tt-bank-holiday-estimate (year)
+  "The first Friday of June (the TT Bank Holiday in 2024-2026); an estimate:
+the day follows the TT race week, set each year."
+  (nth-weekday-of-month year 6 5 1))
+
+(define-calendar isle-of-man-holidays-calendar
+    (:register "IM" :constructor isle-of-man-holidays-calendar :coverage (2013))
+  ;; Secondary: built from the gov.im lists, the Act unread. Coverage from
+  ;; the first list found (2013).
+  (:fixed "New Year's Day" 1 1 :observed :im-gov-lists :authority #.+im-lists+)
+  (:easter "Good Friday" -2 :authority #.+im-lists+)
+  (:easter "Easter Monday" 1 :authority #.+im-lists+)
+  (:nth-weekday "Early May Bank Holiday" 5 :monday 1 :authority #.+im-lists+)
+  (:nth-weekday "Spring Bank Holiday" 5 :monday -1 :authority #.+im-lists+)
+  (:computed "TT Bank Holiday" (appointed-dates "im/proclaimed.sexp" "TT Bank Holiday")
+   :authority "gov.im lists: the Friday of TT race week each list names (data/im/proclaimed.sexp)")
+  (:computed "TT Bank Holiday (estimated)"
+   (unless-appointed "im/proclaimed.sexp" "TT Bank Holiday" #'im-tt-bank-holiday-estimate)
+   :authority "ESTIMATE (IM-TT-BANK-HOLIDAY-ESTIMATE), only in a year with no list found")
+  (:fixed "Tynwald Day" 7 5 :observed :im-gov-lists :authority #.+im-lists+)
+  (:nth-weekday "Summer Bank Holiday" 8 :monday -1 :authority #.+im-lists+)
+  (:fixed "Christmas Day" 12 25 :observed :im-gov-lists :authority #.+im-lists+)
+  (:fixed "Boxing Day" 12 26 :observed :im-gov-lists :authority #.+im-lists+))
+
+(define-proclaimed-days "IM" isle-of-man-holidays-calendar "im/proclaimed.sexp"
+  :years ((2013 2026 :secondary) (2027 nil :provisional)))

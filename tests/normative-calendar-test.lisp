@@ -569,7 +569,7 @@ Wednesday 16 (Cabinet overview 2568). Saturday 12 April is no holiday (#40)."
   "Corpus-only codes (outside population-order) are registered, as the
 corpus-inferred rule calendar or as the corpus itself (#33), never as
 normative."
-  (dolist (code '("AD" "AL" "AS" "AW"))
+  (dolist (code '("AD" "BA" "AS" "AW"))
     (let ((cal (find-calendar code :errorp nil)))
       (ok cal (format nil "~a registered" code))
       (ok (member (calendar-provenance cal) '(:corpus :corpus-derived))

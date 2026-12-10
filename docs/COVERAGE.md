@@ -14,6 +14,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | AF | normative | — | — | — | — | — | — | — | — |
 | AG | normative | yes | — | — | 2026–2026 (nationwide) | — | 2027 | secondary 2025–2026; provisional 2027–2040 | — |
 | AI | normative | yes | nationwide | 2011–2026 | — | — | 2027 | provisional 2027–2040 | 20: Public Holidays Act, R.S.A. c. P130 (Revised Statutes of Anguilla); E… |
+| AL | normative | yes | nationwide | 2019–2027 | — | — | 2028 | provisional 2020; provisional 2026–2040 | 11: Ligji nr. 7651, datë 21.12.1992 "Për festat zyrtare e ditët përkujtim… |
 | AO | normative | — | — | — | — | — | — | — | — |
 | AR | normative | yes | nationwide | 2000–2040 | — | — | — | — | 16: Ley 21.329 (1976) art. 1, texto Ley 22.655 y Ley 24.445 |
 | AT | normative | — | — | — | — | — | — | — | — |
@@ -76,6 +77,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | ID-CUTI | normative | — | — | — | — | — | — | — | — |
 | IE | normative | yes | nationwide | 2000–2040 | — | — | — | — | 4: Organisation of Working Time Act 1997 (No. 20 of 1997), Second Schedu… |
 | IL | normative | — | — | — | — | — | — | — | — |
+| IM | normative | yes | nationwide | 2013–2026 | — | — | 2027 | secondary 2013–2026; provisional 2027–2040 | 15: Bank Holidays Act 1989, Act of Tynwald 1989 c.5 (AT 5 of 1989) |
 | IN | normative | yes | Central Government offices, Delhi/New Delhi | 2002–2040 | — | — | 2028 | estimated 2000–2001; estimated 2005–2006; provisional 2028–2040 | 54: DoPT O.M. No. 12/6/2001-JCA dated 10.07.2001: Holidays to be observed… |
 | IQ | normative | — | federal | 2019–2040 | — | — | 2027 | estimated 2000–2018; provisional 2027–2040 | 66: قانون العطلات الرسمية رقم (110) لسنة 1972 |
 | IR | normative | yes | nationwide | 2000–2040 | — | — | 2027 | provisional 2027–2040 | 34: قانون تقویم (Majlis law adopting the Solar Hijri calendar, 11 Farvard… |
@@ -105,6 +107,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | LY | normative | — | — | — | — | — | — | — | — |
 | MA | normative | yes | public administrations | 2003–2040 | — | — | 2027 | estimated 2000–2002; secondary 2003–2026; provisional 2027–2040 | 103: Décret n° 2-77-169 du 9 rabii I 1397 (28 février 1977) fixant la list… |
 | MC | normative | yes | nationwide | 2002–2027 | — | — | 2030 | provisional 2030 | 29: Loi n° 798 du 18 février 1966 portant fixation des jours fériés légau… |
+| MD | normative | yes | — | — | — | — | — | secondary 2004–2040 | — |
 | ME | normative | yes | — | — | — | — | — | — | — |
 | MG | normative | yes | nationwide | 2006–2040 | 2000–2023 (secondary sources) | — | 2027 | estimated 2000; secondary 2001; estimated 2002–2003; secondary 2004–2005; estimated 2008; secondary 2010; estimated 2021; secondary 2023; provisional 2027–2040 | 40: Décret n° 62-150 du 28 mars 1962 déterminant les modalités d'applicat… |
 | MK | normative | yes | nationwide | 2010–2025 | — | — | 2026 | provisional 2026–2040 | 18: Закон за празниците на Република Македонија, Службен весник на Републ… |
@@ -167,11 +170,13 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | USSR | normative | — | — | — | — | — | — | — | — |
 | UY | normative | — | — | — | — | — | — | — | — |
 | UZ | normative | — | — | — | — | — | — | — | — |
+| VA | normative | yes | — | — | — | — | — | secondary 2000–2040 | — |
 | VC | normative | yes | nationwide | 2019–2027 | — | — | 2028 | secondary 2019–2027; provisional 2028–2040 | 11: Public Holidays (Amendment) Act, 2024, Act No. 14 of 2024 |
 | VE | normative | — | — | — | — | — | — | — | — |
 | VG | normative | yes | nationwide | 2015–2027 | — | — | 2028 | secondary 2015–2027; provisional 2028–2040 | 16: Public Holidays Act, Cap. 199 (Revised Laws of the Virgin Islands) |
 | VN | normative | yes | nationwide | 2000–2040 | — | — | 2028 | — | 8: Bộ luật Lao động 1994 Điều 73; Luật 35/2002/QH10; Luật 84/2007/QH11 (… |
 | WEEKEND | normative | — | — | — | — | — | — | — | — |
+| XK | normative | yes | nationwide | 2024–2025 | — | — | 2026 | provisional 2009–2023; provisional 2026–2040 | 4: Ligji Nr. 03/L-064 për festat zyrtare në Republikën e Kosovës (Zakon … |
 | YE | normative | — | — | — | — | — | — | — | — |
 | ZA | normative | yes | nationwide | 2000–2040 | — | — | 2028 | provisional 2028–2040 | 38: Public Holidays Act 36 of 1994 |
 | ZM | normative | yes | nationwide | 2013–2040 | 2000–2026 (secondary sources) | — | 2027 | estimated 2000–2012; secondary 2026; provisional 2027–2040 | 35: Public Holidays Act, Chapter 272 of the Laws of Zambia (Act 14 of 196… |

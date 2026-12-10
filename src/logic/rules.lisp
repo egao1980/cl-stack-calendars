@@ -681,6 +681,27 @@ YMD, MONTH-START."
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :me-zakon-cl-3))
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :me-zakon-cl-3) (weekday ?d 7)))
 
+;; --- Kosovo, Albania, Isle of Man (#166) ---
+
+(define-rule-module :xk-ligji-03-l-064-neni-4
+    (:authority ("Ligji Nr. 03/L-064 për festat zyrtare në Republikën e Kosovës, neni 4 — Kur ditët e festave zyrtare të cekura në nenin 2 bien ditën e shtunë ose të diel, ditë pushimi do të jenë ditët pasardhëse të punës (the 2024 and 2025 calendars list the weekend day and the rest day)")
+     :uri ("https://gzk.rks-gov.net/ActDetail.aspx?ActID=2539"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :xk-ligji-03-l-064-neni-4))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :xk-ligji-03-l-064-neni-4) (weekend-dow ?d)))
+
+(define-rule-module :al-ligji-7651
+    (:authority ("Ligji nr. 7651, datë 21.12.1992 Për festat zyrtare e ditët përkujtimore (i ndryshuar); Kodi i Punës neni 86 — kur festa apo festat zyrtare bie/bien në ditën apo ditët e pushimit javor (e shtunë dhe/ose e diel), pushimi shtyhet në ditën apo ditët pasardhëse të punës (e hënë dhe e martë): the Bank of Albania lists 2021-2027; the law text was not read (secondary)")
+     :uri ("https://www.bankofalbania.org/Shtypi/Kalendari_i_festave_zyrtare_2026/"
+           "https://inspektoriatipunes.gov.al/wp-content/uploads/2025/04/ADDITIONAL-REMUNERATION-11.3.2025.pdf"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :al-ligji-7651))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :al-ligji-7651) (weekend-dow ?d)))
+
+(define-rule-module :im-gov-lists
+    (:authority ("Isle of Man Government bank holiday lists 2013-2026 (gov.im) — a Saturday or Sunday holiday is kept on the next weekday not already a holiday, and the list names only that day; the Bank Holidays Act 1989 was not read (secondary)")
+     :uri ("http://web.archive.org/web/20260913154716id_/https://www.gov.im/categories/home-and-neighbourhood/bank-holidays/"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :im-gov-lists) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :im-gov-lists) (weekend-dow ?d)))
+
 (define-rule-module :next-weekday
     (:authority "Mechanical atoms :NEXT-WEEKDAY / :MONDAY: a weekend holiday moves to the next free weekday")
   (rule (observed ?d ?n) :- (nominal-live ?d ?n ?p) (next-weekday-policy ?p) (not (weekend-dow ?d)))

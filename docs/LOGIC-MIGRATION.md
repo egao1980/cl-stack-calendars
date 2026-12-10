@@ -145,6 +145,9 @@ Queues: `:weekday` (no weekend day, not occupied) and `:workday` (a working day:
 | `:mc-loi-798-art-1-al-2` | MC Loi n° 798 art. 1 al. 2 | Sunday → moves, `:weekday` |
 | `:ic-et-37-2-decree` | IC ET art. 37.2, RD 2001/1983 art. 45 | not on a Sunday; Mondays only by decree (rows) |
 | `:mk-zakon-cl-3` | MK Закон за празниците чл. 3 | kept; Sunday → the next day when free (no queue) |
+| `:xk-ligji-03-l-064-neni-4` | XK Ligji 03/L-064 neni 4 | kept; weekend → `:weekday`, chained |
+| `:al-ligji-7651` | AL Ligji 7651, Kodi i Punës neni 86 (BoA lists) | kept; weekend → `:weekday`, chained |
+| `:im-gov-lists` | IM gov.im lists (Act not read) | weekend → moves, `:weekday` |
 | `:me-zakon-cl-3` | ME Zakon o državnim i drugim praznicima čl. 2-3 | kept; Sunday → `:weekday` (a Sunday first day lands on the Tuesday) |
 | `:nyse-rule-7-2` | NYSE Rule 7.2 | Sat → Friday unless the Friday ends a month (`month-start`), Sun → `:weekday` |
 | `:nearest-weekday`, `:sunday-to-monday`, `:substitute-next`, `:sunday-next`, `:sunday-monday`, `:next-weekday` (+ `:monday`), `:previous-weekday` | mechanical atoms; the data rule's `:authority` cites the exchange | as named; backward moves take the nearest earlier free weekday (`:max`) |
