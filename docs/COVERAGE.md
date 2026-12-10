@@ -8,7 +8,7 @@ cl-repo run -- ros -l scripts/generate-coverage-table.lisp -q
 
 Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "Gold" is the fixture a test compares every day of those years against (0 differences); "primary" fixtures are built from the official texts, "secondary" ones from copies, news or other secondary sources. "Provisional from" is the first year with no published list or decree: from then on the calendar applies the statute and estimates the rest. "Confidence" lists the years whose `…-confidence` function does not answer `:primary`.
 
-| Code | Provenance | Corpus defers | Scope | Gold primary | Gold secondary | Other checks | Provisional from | Confidence (not primary), 2000–2040 | Gold sources |
+| Code | Provenance | Corpus defers | Scope | Gold primary | Gold secondary | Other checks | Provisional from | Confidence (not primary), 2000–2040 or the covered years | Gold sources |
 |---|---|---|---|---|---|---|---|---|---|
 | AE | normative | — | — | — | — | — | — | — | — |
 | AF | normative | — | — | — | — | — | — | — | — |
@@ -52,11 +52,13 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | CN | normative | yes | nationwide | 2007–2040 | 2000–2006 (secondary sources) | — | 2028 | secondary 2000–2006; provisional 2028–2040 | 29: 全国年节及纪念日放假办法 (国务院1999年9月18日修订, 国务院令第270号) 第二条、第六条 |
 | CO | normative | yes | nationwide | 2000–2040 | — | — | — | — | 2: Ley 51 de 1983 (Ley Emiliani) art. 1 |
 | CR | normative | — | — | — | — | — | — | — | — |
+| CSHH | normative | — | — | — | — | — | — | secondary 1949–1961; secondary 1966–1969 | — |
 | CU | normative | — | — | — | — | — | — | — | — |
 | CW | normative | yes | nationwide | 2023–2023 | — | — | — | secondary 2010–2040 | 5: Landsverordening Arbeidsregeling 2000 (Netherlands Antilles), P.B. 20… |
 | CX | normative | yes | nationwide | 2016–2026 | — | — | 2028 | provisional 2010–2012; provisional 2014–2015; provisional 2018; provisional 2028–2040 | 4: Public and Bank Holidays Act 1972 (WA)(CI) - WA Act applied to the Te… |
 | CY | normative | yes | nationwide | 2000–2040 | — | — | — | — | 1: Central Bank of Cyprus, yearly lists of bank holidays (Τραπεζικές αργ… |
 | CZ | normative | yes | nationwide | 2000–2040 | — | — | — | — | 3: Zákon č. 93/1951 Sb., o státním svátku, o dnech pracovního klidu a o … |
+| DDDE | normative | — | nationwide | 1990–1990 | — | — | — | secondary 1952; secondary 1967; secondary 1978–1979; secondary 1985 | 1: Official list 1990: Dates computed from the statutes in force on each… |
 | DE | normative | yes | bundeseinheitlich | 2000–2040 | 2017–2017 (Reformationstag 2017) | vacanza 2020–2026 | — | — | 18: Einigungsvertrag vom 31. August 1990, Art. 2 Abs. 2 (Tag der Deutsche… |
 | DK | normative | — | — | — | — | — | — | — | — |
 | DM | normative | yes | — | — | — | — | — | — | — |

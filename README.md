@@ -410,6 +410,10 @@ What changed in 0.62.0 (#166, small European states, part 3):
 
 - **XK, MD, AL, VA, IM** answer from rule calendars: XK from 2009, MD from 2004, AL from 2019, VA from 2000, IM from 2013. XK and AL weekend rules chain to the next working days; Bajram dates from the yearly lists, tabular estimates elsewhere (`:provisional`). MD, VA and IM are `:secondary` (transfers not collected, no official list, the Act unread). BA stays on the corpus (entity model, #199).
 
+What changed in 0.72.0 (#166, former states, part 1):
+
+- **CSHH, DDDE** answer under their ISO 3166-3 codes (registry only, as USSR; `DD` is an alias of DDDE, `CS` is none). CSHH 1947-1992: the 248/1946 and 93/1951 days of rest with their eras and 186 decree rows 1962-1990 (bridge days, moved days, working Saturdays); Sunday-only week to 1968-09-28. DDDE 1952-1990: the 1952 VO, 1967 VO and AGB lists, alternate free Saturdays 1966-1967 and the Easter / Whit working Saturdays 1968-1977 as statute rules, 8 May 1985; gold 1990. Outside coverage: `calendar-out-of-range`. No lookup chains to CZ, SK or DE. docs/AUTHORITIES.md, "Former states".
+
 What changed in 0.71.0 (#166, states with no corpus, part 3):
 
 - **MV, BT** answer from data calendars (no statute found): MV 2016-2026 from the Maldives Monetary Authority lists (Friday-Saturday weekend from MMA's own pages), BT 2016-2017 and 2025-2026 from the Home Ministry lists (2025 and 2026 transcribed from the scans). Years without a list signal `calendar-out-of-range`. QA, PS, TM, MN are not built (issues #258-#261).

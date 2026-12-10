@@ -141,13 +141,25 @@ The XNYS gold is in the exchanges table (EXCHANGE-GOLD)."
       (and (string= code "CN") #'cal::cn-notice-confidence)
       (and (mena-code-p code) (lambda (y) (cal::mena-confidence code y)))))
 
+(defun confidence-years (code)
+  "*YEARS*, reaching back to the first covered year of a calendar whose
+coverage starts before it, and ending with a coverage that ends before 2000
+(the former states, #166)."
+  (let* ((calendar (ignore-errors (cal:find-calendar code :errorp nil)))
+         (span (and calendar (cal::coverage-span (cal:calendar-coverage calendar))))
+         (from (and (consp span) (car span)))
+         (to (and (consp span) (cdr span))))
+    (cons (if (and from (< from (car *years*))) from (car *years*))
+          (if (and to (< to (car *years*))) to (cdr *years*)))))
+
 (defun confidence-runs (code)
   "\"secondary 2000–2006; provisional 2028–2040\" for the years whose
 confidence is not :PRIMARY, or NIL."
   (let ((fn (confidence-function code))
+        (years (confidence-years code))
         (runs '()))
     (when fn
-      (loop for y from (car *years*) to (cdr *years*)
+      (loop for y from (car years) to (cdr years)
             for value = (ignore-errors (funcall fn y))
             do (if (and runs (eq (first (first runs)) value) (= (third (first runs)) (1- y)))
                    (setf (third (first runs)) y)
@@ -305,7 +317,7 @@ fixtures in `data/tests/`. Do not edit it by hand: run~%~%```~%cl-repo run -- ro
 other secondary sources. \"Provisional from\" is the first year with no published list or decree: ~
 from then on the calendar applies the statute and estimates the rest. \"Confidence\" lists the ~
 years whose `…-confidence` function does not answer `:primary`.~%~%")
-    (format stream "| Code | Provenance | Corpus defers | Scope | Gold primary | Gold secondary | Other checks | Provisional from | Confidence (not primary), ~d–~d | Gold sources |~%"
+    (format stream "| Code | Provenance | Corpus defers | Scope | Gold primary | Gold secondary | Other checks | Provisional from | Confidence (not primary), ~d–~d or the covered years | Gold sources |~%"
             (car *years*) (cdr *years*))
     (format stream "|---|---|---|---|---|---|---|---|---|---|~%")
     (dolist (code codes)

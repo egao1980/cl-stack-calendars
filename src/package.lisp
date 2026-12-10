@@ -594,6 +594,9 @@
    #:palau-holidays-calendar #:pw-confidence #:pw-provisional-year-p
    #:maldives-holidays-calendar #:mv-confidence #:mv-provisional-year-p
    #:bhutan-holidays-calendar #:bt-confidence #:bt-provisional-year-p
+   #:czechoslovakia-holidays-calendar #:cshh-confidence #:cshh-provisional-year-p
+   #:german-democratic-republic-holidays-calendar #:ddde-confidence #:ddde-provisional-year-p
+   #:gdr-statute-working-saturdays
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p
