@@ -2,9 +2,10 @@
 
 ;;;; Per-year materialisation with a cache, and the protocol-shaped queries.
 ;;;;
-;;;; One shared rules-only program per module set; each (calendar, year)
-;;;; reads it with its year window's base facts as an :ASSUME overlay. The
-;;;; answer is read once into hash tables; HOLIDAY-P, BUSINESS-DAY-P and
+;;;; One shared rules-only program per module set (rules checked and compiled
+;;;; once); each (calendar, year) is a COPY-PROGRAM of it with the year
+;;;; window's base facts. The DAY-STATUS facts are read once into hash tables
+;;;; and the copy is dropped (kept only for explanations); HOLIDAY-P, BUSINESS-DAY-P and
 ;;;; WEEKEND-DAY-P of RULE-CALENDAR (CL-STACK-CALENDARS:*CALENDAR-ENGINE*
 ;;;; :LOGIC) are then hash lookups.
 
@@ -28,9 +29,9 @@
 
 (defvar *rule-programs* (stack-atomic:make-atomic-reference :value '())
   "Alist: list of module names → a program holding only those modules' rules,
-stratified once. Year facts are never written into it: each year reads it
-with :ASSUME (an overlay), so one program serves every calendar and year
-that loads the same modules, from any thread.")
+stratified once. Year facts are never written into it: each year copies it
+(COPY-PROGRAM, a read), so one program serves every calendar and year that
+loads the same modules, from any thread.")
 
 (defun clear-logic-cache (&optional calendar)
   "Drop the parsed rules, and CALENDAR's year models when given. SETF of a
@@ -52,13 +53,15 @@ calendar slot drops its year models by itself."
 sorts them by TERM<, which costs more than the read)."
   (lp:backend-facts (lp:program-backend program) (lp:program-state program) relation))
 
-(defun %read-model (program year)
-  "The YEAR-MODEL of PROGRAM's DAY-STATUS facts (kept in the model for EXPLAIN)."
-  (let ((model (%model-from-answers
-                (mapcar (lambda (f) (list (cons '?d (second f)) (cons '?n (third f))))
-                        (%model-facts program 'day-status))
-                year)))
-    (setf (year-model-program model) program)
+(defun %solve-year (rule-program facts year &key keep-program)
+  "The YEAR-MODEL of RULE-PROGRAM (rules only, shared) with FACTS: a copy of
+it with the facts, read once. The copy is kept in the model with
+KEEP-PROGRAM, for EXPLAIN. Measured faster than QUERY … :ASSUME, which also
+sorts its answers into binding lists (docs/LOGIC-MIGRATION.md §5)."
+  (let* ((program (lp:copy-program rule-program :facts facts))
+         (model (%model-from-day-status (%model-facts program 'day-status) year)))
+    (when keep-program
+      (setf (year-model-program model) program))
     model))
 
 (defun %rule-program (modules)
@@ -68,14 +71,14 @@ sorts them by TERM<, which costs more than the read)."
          *rule-programs* (lambda (old) (acons modules program old)))
         program)))
 
-(defun %model-from-answers (answers year)
-  "A YEAR-MODEL from the bindings of (DAY-STATUS ?D ?N): a holiday name, 0
-for a business day, :REST for a weekend day no decree made a working day."
+(defun %model-from-day-status (facts year)
+  "A YEAR-MODEL from (DAY-STATUS RD N) facts: N is a holiday name, 0 for a
+business day, :REST for a weekend day no decree made a working day."
   (let ((model (%make-year-model :year year))
         (lo (dt:date-rd (dt:make-date year 1 1)))
         (hi (dt:date-rd (dt:make-date year 12 31))))
-    (dolist (a answers)
-      (let ((rd (cdr (first a))) (n (cdr (second a))))
+    (dolist (f facts)
+      (let ((rd (second f)) (n (third f)))
         (when (<= lo rd hi)
           (cond ((eql n 0) (setf (gethash rd (year-model-business model)) t))
                 ((eq n :rest) (setf (gethash rd (year-model-rest model)) t))
@@ -90,17 +93,12 @@ for a business day, :REST for a weekend day no decree made a working day."
     model))
 
 (defun build-year-model (calendar year &key keep-program)
-  "A fresh YEAR-MODEL for CALENDAR (a RULE-CALENDAR) and YEAR. Without
-KEEP-PROGRAM the year's facts are an :ASSUME overlay on the shared rule
-program (nothing is written). With KEEP-PROGRAM a program of its own is built
-and kept in the model, for EXPLAIN."
+  "A fresh YEAR-MODEL for CALENDAR (a RULE-CALENDAR) and YEAR, from a copy
+of the shared rule program for its modules. With KEEP-PROGRAM the copy (with
+the :BUSINESS-DAY module too) is kept in the model, for EXPLAIN."
   (multiple-value-bind (facts modules) (calendar-year-facts calendar year)
-    (if keep-program
-        (%read-model (lp:make-program :rules (%rules-for (append modules '(:business-day))) :facts facts)
-                     year)
-        (%model-from-answers
-         (lp:query (%rule-program modules) '(day-status ?d ?n) :assume facts)
-         year))))
+    (%solve-year (%rule-program (if keep-program (append modules '(:business-day)) modules))
+                 facts year :keep-program keep-program)))
 
 (defun %year-models (calendar)
   "CALENDAR's ATOMIC-REFERENCE to YEAR → YEAR-MODEL, in its engine cache."
@@ -145,7 +143,7 @@ decree working day overrides (REST-DOW), from the logic model."
 
 (defun logic-holidays-between (calendar start end)
   "As CL-STACK-CALENDARS:HOLIDAYS-BETWEEN: HOLIDAY-OBSERVANCEs in [START, END],
-by date, one year model at a time."
+by date, one year model at a time (names as LOGIC-HOLIDAY-P gives them)."
   (let ((lo (dt:date-rd start)) (hi (dt:date-rd end)) (out '()))
     (loop for y from (dt:date-year start) to (dt:date-year end)
           do (let ((table (year-model-holidays (calendar-year-model calendar y))))
@@ -154,7 +152,9 @@ by date, one year model at a time."
                             (push (cons rd names) out)))
                         table)))
     (loop for (rd . names) in (sort out #'< :key #'car)
-          collect (cal:make-holiday-observance (dt:date-from-rd rd) (%names-value names)))))
+          collect (cal:make-holiday-observance
+                   (dt:date-from-rd rd)
+                   (let ((v (%names-value names))) (if (equal v "") nil v))))))
 
 ;;; --- explanations ---------------------------------------------------------
 
@@ -228,12 +228,10 @@ the constituents' holiday tables (RD → (NAME)), in constituent order."
                           (push (list 'member-business i rd) facts))
                         b)))
     (values
-     (%model-from-answers
-      (lp:query (%rule-program (list (ecase mode
-                                       (:union :composite-union)
-                                       (:intersection :composite-intersection))))
-                '(day-status ?d ?n) :assume facts)
-      year)
+     (%solve-year (%rule-program (list (ecase mode
+                                         (:union :composite-union)
+                                         (:intersection :composite-intersection))))
+                  facts year)
      (nreverse tables))))
 
 (defun composite-year-model (calendars mode year)

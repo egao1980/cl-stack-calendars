@@ -346,7 +346,7 @@ A CME Globex holiday is a full closure (New Year's Day, Good Friday in most year
 
 ## Logic engine
 
-Since 0.54.0 `rule-calendar` and `composite-calendar` (and everything built on them: exchange rule sets, `versioned-calendar`, the per-year constructors) answer `holiday-p`, `business-day-p`, `weekend-day-p` and with them `holidays-between`, holiday names and types from a year model of Datalog rule modules (logic-protocol + logic-backend-datalog 0.7). Each module is one statute's observance rule and cites it. Lisp computes the nominal dates and the decree rows; the rules decide which day wins. Plan, results and timings: [docs/LOGIC-MIGRATION.md](docs/LOGIC-MIGRATION.md) (#150).
+Since 0.54.0 `rule-calendar` and `composite-calendar` (and everything built on them: exchange rule sets, `versioned-calendar`, the per-year constructors) answer `holiday-p`, `business-day-p`, `weekend-day-p` and with them `holidays-between`, holiday names and types from a year model of Datalog rule modules (logic-protocol + logic-backend-datalog 0.8). Each module is one statute's observance rule and cites it. Lisp computes the nominal dates and the decree rows; the rules decide which day wins. Plan, results and timings: [docs/LOGIC-MIGRATION.md](docs/LOGIC-MIGRATION.md) (#150).
 
 What changed for users in 0.54.0:
 
@@ -361,6 +361,10 @@ What changed for users in 0.54.0:
 - **Two corrected days**: MY-KUL / `kuala-lumpur-holidays-calendar :year 2007` 2007-01-02 is a holiday (Act 369 s. 3: Hari Raya Haji on Sunday 31 Dec 2006, 1 Jan already a holiday; Bursa Malaysia's 2006/2007 list; #159). A `:us-federal-in-lieu` Saturday holiday whose Friday is already a holiday stays on that Friday with both names (5 U.S.C. § 6103(b)(1); #160; no registered calendar has such a collision).
 - **Names**: coinciding holidays keep every name also across New Year (AE, DZ, IQ, JO, KW, NG, SD, TR 2007-01-01) and on days with two rows of an official list (BD, IN); the TH / TH-BANK New Year substitute is named for both days ("Substitute for New Year's Eve (…) and New Year's Day (…)"); JP 1992-05-04 and 1998-05-04 are 振替休日 (祝日法 第3条第3項 as enacted in 1985). The full list: `tests/logic/adjudicated-name-differences.sexp`.
 - **Speed**: the first query of a year costs about 1–2 ms (a few times the old engine); repeated queries are faster than before.
+
+What changed in 0.54.1:
+
+- **Faster cold years**: on logic-protocol / logic-backend-datalog 0.8.0. Each year is a `copy-program` of one shared, compiled rule set; a year model costs about 0.3–0.6 ms. `holidays-between` on a rule calendar reads the year models' holiday tables instead of calling `holiday-p` per day. Cold `holidays-between` 2000–2040 is now 1.0–2.6× the legacy engine (was 1.7–8.2×); `cl-repo test` takes 34.5 s (54.2 s on 0.54.0, 37.7 s on 0.53.0). No change in answers.
 
 ```sh
 cl-repo test                                             # primary suite (logic engine)
