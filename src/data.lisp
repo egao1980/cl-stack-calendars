@@ -119,7 +119,7 @@
 
 (defun clear-data-caches ()
   "Drop every cache that was loaded from *DATA-ROOT*, and bump
-*DATA-GENERATION* so rule calendars rebuild their year maps on next use.
+*DATA-GENERATION* so rule calendars rebuild their year models on next use.
 
 The caches are process-wide: SET-DATA-ROOT and WITH-DATA-ROOT clear them for
 every thread. They are not meant to run while other threads query calendars

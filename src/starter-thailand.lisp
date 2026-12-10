@@ -275,75 +275,8 @@ each weekend holiday gives the next working day; :ONE-PER-WEEKEND — the
 holidays of one weekend give one day. :ISSUED is the resolution date,
 :PUBLISHED the สลค. circular date, :IN-FORCE the stated start.")
 
-(defun %th-substitute-rule-at (date)
-  (let ((rd (date-rd date)))
-    (loop with rule = nil
-          for era in *th-substitute-eras*
-          when (cl:>= rd (date-rd (apply #'make-date (getf era :from))))
-            do (setf rule (getf era :rule))
-          finally (return rule))))
-
-(defparameter *th-songkran-name* "Songkran (วันสงกรานต์)"
-  "Rule name of the three Songkran days (BOT counts them apart, %TH-SUBSTITUTE-PASS).")
-
 (defparameter *th-mid-year-name* "Mid-year closing day (วันหยุดภาคครึ่งปี)"
   "Rule name of the BOT mid-year closing day, which has no substitute.")
-
-(defun %th-substitute-pass (calendar year pairs bank)
-  "Add the วันหยุดชดเชย of the weekend holidays of YEAR in PAIRS: per
-*TH-SUBSTITUTE-ERAS*, one day per holiday (:EACH) or per weekend
-(:ONE-PER-WEEKEND), each on the first Monday–Friday after that weekend that
-is no holiday, rule or data day, of YEAR or YEAR+1. BANK: the mid-year
-closing day gives none (BOT 2555 note 3/), and Songkran's weekend days give
-one less (one when two of them fall on the weekend: every BOT list
-2000–2027)."
-  (let ((taken (make-hash-table))
-        (groups (make-hash-table))
-        (extra '()))
-    (flet ((take (date) (setf (gethash (date-rd date) taken) t)))
-      (dolist (pair pairs) (take (car pair)))
-      (dolist (pair (%observe-rule-entries calendar (1+ year))) (take (car pair)))
-      (dolist (tr (calendar-transfers calendar)) (take (calendar-transfer-to tr))))
-    (dolist (pair pairs)
-      (let* ((d (car pair))
-             (dow (date-day-of-week d)))
-        (when (and (cl:>= dow 6)
-                   (stringp (cdr pair))
-                   (not (and bank (string= (cdr pair) *th-mid-year-name*)))
-                   (%th-substitute-rule-at d))
-          (push pair (gethash (cl:- (date-rd d) (cl:- dow 6)) groups)))))
-    (dolist (saturday (sort (loop for k being the hash-keys of groups collect k) #'cl:<))
-      (let* ((hols (sort (copy-list (gethash saturday groups))
-                         (lambda (a b)
-                           (or (cl:< (date-rd (car a)) (date-rd (car b)))
-                               (and (cl:= (date-rd (car a)) (date-rd (car b)))
-                                    (string< (cdr a) (cdr b)))))))
-             (songkran (remove-duplicates
-                        (loop for (d . n) in hols when (string= n *th-songkran-name*) collect (date-rd d))))
-             (others (remove-duplicates
-                      (loop for (d . n) in hols unless (string= n *th-songkran-name*) collect (date-rd d))))
-             (count (cl:+ (length others)
-                          (if bank (cl:max 0 (1- (length songkran))) (length songkran))))
-             (names (remove-duplicates (mapcar #'cdr hols) :test #'string= :from-end t))
-             (name (format nil "Substitute for ~{~a~^ and ~}" names))
-             (cursor (cl:+ saturday 2)))
-        (when (eq (%th-substitute-rule-at (date-from-rd (1+ saturday))) :one-per-weekend)
-          (setf count (cl:min count 1)))
-        (loop repeat count
-              do (loop while (or (cl:>= (date-day-of-week (date-from-rd cursor)) 6)
-                                 (gethash cursor taken))
-                       do (incf cursor))
-                 (setf (gethash cursor taken) t)
-                 (push (cons (date-from-rd cursor) name) extra))))
-    (append pairs (nreverse extra))))
-
-(defun th-government-substitute-pass (calendar year pairs)
-  "วันหยุดชดเชย of government offices (%TH-SUBSTITUTE-PASS)."
-  (%th-substitute-pass calendar year pairs nil))
-
-(defun th-bank-substitute-pass (calendar year pairs)
-  "วันหยุดชดเชย of financial institutions (%TH-SUBSTITUTE-PASS)."
-  (%th-substitute-pass calendar year pairs t))
 
 ;;; --- the calendars -------------------------------------------------------------
 

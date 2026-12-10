@@ -1,12 +1,12 @@
 # Holiday rules on the logic family: migration design
 
-**Status:** phase 4 of 6 done (#150), 2026-12-10, cl-stack-calendars 0.55.0 on logic-protocol / logic-backend-datalog 0.8.0. The logic engine is part of the primary system and answers by default (`*calendar-engine*` `:logic`) for every calendar kind since 0.55.0: rule, composite, corpus (`country-calendar`), data and exchange calendars (§2.8); the old year maps and lookups stay one release behind `:legacy`. The sweep of every registered calendar against exact adjudicated day and name lists is a standing CI gate (phase 3). `cl-stack-calendars/logic` is an alias system. First written as draft PR #57 on 0.4.1 (2026-11-27); phase 1 was 0.52.0, phase 2 0.53.0.
+**Status:** phase 5 of 6 done (#150), 2026-12-10, cl-stack-calendars 0.56.0 on logic-protocol / logic-backend-datalog 0.8.0. The logic engine is the only engine: every calendar kind answers from it (rule, composite, corpus `country-calendar`, data and exchange calendars, §2.8). The old year maps were deleted in 0.56.0; their answers are frozen in `tests/logic/legacy-oracle.sexp` (§4.3), and `*calendar-engine* :legacy` signals `calendar-engine-removed`. The sweep of every registered calendar against the frozen answers and exact adjudicated day and name lists is a standing CI gate. `cl-stack-calendars/logic` is an alias system. First written as draft PR #57 on 0.4.1 (2026-11-27); phase 1 was 0.52.0, phase 2 0.53.0.
 
 **Why:** the workspace rule *rules and logic go through the logic family* ([logic.md](https://github.com/egao1980/cl-stack/blob/main/docs/capabilities/logic.md), Track L). The engine review (#27, #28, #29, #31, #33, #34, #36) found that most of the engine's correctness bugs came from hand-rolled precedence. Many of those were fixed in place since (0.5.0–0.51.2), but the engine still decides observance with an `ecase` policy table (`observance-moves`), a `claimed` set threaded through a placement loop, and seven whole-year pass functions written in Lisp. Moving them to rule modules makes each decision cite its statute and makes explanations free.
 
 ---
 
-## 1. Today's precedence semantics (0.51.2)
+## 1. The old engine's precedence semantics (0.51.2–0.55.x, deleted in 0.56.0)
 
 Function names refer to `src/rules.lisp`, `src/rule-calendar.lisp`, `src/composite-calendar.lisp` and `src/versioned-calendar.lisp`. Re-read for 0.51.2; §1.4 was not re-checked.
 
@@ -215,12 +215,14 @@ src/logic/facts.lisp     ; calendar-year-facts, module selection, provenance, un
 src/logic/engine.lisp    ; shared rule programs, per-year copy-program, cache, logic-holiday-p /
                          ; -business-day-p / -weekend-day-p, composite models (cached, stamped)
 src/logic/explain.lisp   ; explain-holiday, holiday-explanation
-tests/logic/             ; cl-stack-calendars/logic/tests: engine comparison (protocol side under
-                         ; :legacy), adjudicated-differences.sexp, adjudicated-name-differences.sexp
-tests/engine-switch-test.lisp  ; *calendar-engine*, explain-holiday, concurrent readers
+src/logic/lists.lisp     ; date-list kinds (§2.8): listed-day facts, exchange model, their explanations
+tests/logic/             ; cl-stack-calendars/logic/tests: against legacy-oracle.sexp (§4.3),
+                         ; adjudicated-differences.sexp, adjudicated-name-differences.sexp
+tests/engine-switch-test.lisp  ; *calendar-engine* :legacy signals, explain-holiday, concurrent readers
+tests/list-kinds-test.lisp     ; date-list kinds against their old lookups (kept in the test)
 ```
 
-`cl-repo test cl-stack-calendars/logic` runs in about 10 s (CI job `test-logic`). `CAL_LOGIC_SWEEP=1` adds the sweep of §4.2, the window-edge property over every calendar (§8) and the timings of §5 (about 60 s more). Since phase 3 the sweep is a standing gate: workflow `sweep-logic.yml` runs weekly and on pull requests that touch `src/logic/`, `src/rules.lisp`, `src/rule-calendar.lisp`, `src/starter-*.lisp`, `data/` or the adjudicated lists.
+`cl-repo test cl-stack-calendars/logic` runs in about 10 s (CI job `test-logic`). `CAL_LOGIC_SWEEP=1` adds the sweep of §4.2, the window-edge property over every calendar (§8) and the timings of §5 (about 60 s more). Since phase 3 the sweep is a standing gate: workflow `sweep-logic.yml` runs weekly and on pull requests that touch `src/logic/`, `src/rules.lisp`, the calendar kinds, `src/starter-*.lisp`, `data/` or `tests/logic/*.sexp`; since 0.56.0 it also runs the primary suite with `CAL_LOGIC_SWEEP=1` for the date-list sweep.
 
 A rule the shadow cannot express signals `unsupported-observance` (a `calendar-error`) with restarts `continue` and `skip-rule`. Since phase 2 no registered calendar signals it; the sweep asserts that.
 
@@ -265,6 +267,16 @@ One difference found on the way was the shadow's: TW 2020-04-02 and 2037-04-02. 
 The shadow keeps several names on 485 days in 110 calendars (the engine joins them with "; " too). Names are compared for the four calendars of §4.1 only.
 
 ---
+
+### 4.3 The frozen oracle (phase 5, 0.56.0)
+
+Before the old engine was deleted, `scripts/freeze-legacy-oracle.lisp` (run on 0.55.0, `*calendar-engine* :legacy`) wrote its answers to `tests/logic/legacy-oracle.sexp`: 268 entries (the 160 registered rule calendars, the 46 exchange rule sets, the 59 per-year constructors on each year, the 3 composites), 1990–2050, day status and names. Per entry a name vector and per year the holidays (day of year, name index) and the days whose business status is not "neither a holiday nor a weekend day" (decreed working weekend days); an entry equal to an earlier one is stored as `:same-as`. 1.1 MB.
+
+Proof, one recorded run on the commit before the deletion: `CAL_ORACLE_VERIFY=1` rebuilt the answers from the live old engine and compared them with the file (268 entries, 0 differ, 9 s); in the same `CAL_LOGIC_SWEEP=1` run the live sweep (logic vs old engine) and `sweep-against-frozen-oracle` (logic vs file) both matched the two adjudicated lists (2 day rows, 70 name rows; composites agree).
+
+Since 0.56.0 the oracle is that file. `sweep-against-frozen-oracle` (opt-in, about 20 s) compares every entry's logic year models with it and fails on a new or a vanished difference, as the live sweep did; `frozen-answers-2000-2040` checks USFED, GBLO, JP, RU and the RU per-year decrees on every run, `phase-2-modules-2015-2030` one calendar per module. The script needs a 0.55.x checkout to run again; a calendar added after 0.55.0 has no frozen answers and is checked by its own gold tests (docs/NEW-COUNTRY.md).
+
+The date-list kinds have no frozen file: their old lookups are a few lines (read the corpus or data table; the exchange precedence), so `tests/list-kinds-test.lisp` keeps them as the oracle (`sweep-list-kinds-1990-2050`, opt-in).
 
 ## 5. Performance
 
@@ -352,7 +364,7 @@ Proofs: a substitute's proof is now one aggregate step (height 10 for RU 1994-05
 
 New:
 
-- `*calendar-engine*`: `:logic` (default) or `:legacy` (the old year maps, for one release; removed in phase 5). A special variable, bound per call tree; other threads see the global value. Legacy year maps sit under integer keys, logic models under `:logic-year-models` / `:logic-nominals`, a composite's models in its own slot, so the engines never serve each other's entries. An unknown value is a `type-error`.
+- `*calendar-engine*`: `:logic` (default) or `:legacy` (the old year maps, for one release). Since 0.56.0 only `:logic`: `:legacy` signals `calendar-engine-removed` (a `calendar-error`; `continue` answers with the logic engine), naming 0.55.x as the last release with it; the variable goes in 0.57.0. Logic models sit under `:logic-year-models` / `:logic-nominals`, a composite's models in its own slot. An unknown value is a `type-error`.
 - `explain-holiday calendar date &key depth` → a list of `holiday-explanation` (`holiday-explanation-status`, `-name`, `-authorities`, `-modules`, `-proof`). Status `:holiday` (the rule's own date), `:substitute` (a day a statute derives: substitute, in lieu, 振替休日, 国民の休日), `:decree`, `:listed` (a row of a date list: corpus, data file, exchange notice; since 0.55.0), `:working-day`, `:weekend`, `:suppressed` or `:business-day`. Authorities: the statutes of the rule modules the proof used (not the engine's own contract modules), then the data rows at its leaves (a rule's `:authority`, a decree row's). A plain business day gives `("no rule applies")`. For a rule calendar it always uses the logic engine, whatever `*calendar-engine*` is; composite, versioned and exchange calendars explain through their parts; since 0.55.0 corpus and data calendars explain their rows (§2.8).
 
 Visible changes at the switch: the two corrected days (#159, #160) and the 70 name differences of `tests/logic/adjudicated-name-differences.sexp` (§4.2). Not done: `explain-business-day` as a separate function (the `:business-day` / `:weekend` / `:working-day` statuses of `explain-holiday` carry the proof).
@@ -366,7 +378,7 @@ Visible changes at the switch: the two corrected days (#159, #160) and the 70 na
 3. **`compare-engines` in CI** over 1990–2050 for every calendar and per-year decree constructor, against exact adjudicated day and name lists — **done**: workflow `sweep-logic.yml` (weekly + path-filtered pull requests), name comparison everywhere, the window-edge property, MY-KUL 2007-01-02 settled on Bursa Malaysia's 2006/2007 list.
 4. **Switch** — **done in 0.54.0**: `rule-calendar` / `composite-calendar` read the logic year model; the old map stays one release behind `*calendar-engine* :legacy`. The existing primary suite passes under `:logic` with one test changed (the #160 collision, now engine-aware) and under `:legacy` (`cl-stack-calendars/legacy-tests`, a CI job); `explain-holiday` for RU 1994-05-03 names ТК РФ ст. 112 and ПП № 351.
 4b. **Every kind on the engine** — **done in 0.55.0** (#166): corpus, data and exchange calendars as listed-day facts (§2.8), `explain-holiday` `:listed`, the proclaimed-days loader for new countries (docs/NEW-COUNTRY.md), aliases for renamed states.
-5. **Delete** `observance-moves`, `place-substitute`, `%observe-rule-entries`, the sandwich / furikae functions and the pass functions.
+5. **Delete** — **done in 0.56.0**: the old engine's answers frozen first (§4.3); then `observance-moves`, `canonicalize-observed`, `place-substitute`, `observe-dates`, `apply-bridge-days`, `%observe-rule-entries`, `%rule-calendar-year-map`, the sandwich / furikae functions, the seven whole-year pass functions (HK, KR, MY, TH, TH-BANK, TW, VN; `:observance-pass` now names their rule modules), `*observed-policies*`, the corpus / data / exchange lookups, `cl-stack-calendars/legacy-tests` and the `test-legacy` CI job. About 970 lines of `src/`.
 6. **Corpus inference** on sat-protocol with the coverage gate (#33).
 
 ---
@@ -401,7 +413,7 @@ Aggregates fit as documented: `:count 0` for "none", empty `:min` derives nothin
 5. **Phase 2** — this PR, 0.53.0: every policy and pass, sweep against the adjudicated file.
 6. Phase 3: standing `compare-engines` gate with name comparison (`sweep-logic.yml`) — #163.
 7. Phase 4: switch-over with `explain-holiday` — 0.54.0.
-8. Phase 5: legacy removal.
+8. Phase 5: legacy removal — 0.56.0.
 9. Phase 6: corpus inference on sat-protocol (#33).
 
 ---

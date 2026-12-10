@@ -372,8 +372,7 @@ by the caller)."
                  :proof (if (and proof depth) (lp:truncate-proof proof depth) proof)))
 
 (defun %list-explain (calendar date depth)
-  (let ((cal:*calendar-engine* :logic))
-    (cal:holiday-p calendar date))      ; the coverage check
+  (cal:holiday-p calendar date)        ; the coverage check
   (let* ((year (dt:date-year date)) (rd (dt:date-rd date))
          (model (%build-list-model calendar year :keep-program t))
          (program (year-model-program model))
@@ -434,8 +433,7 @@ the starter and the other rows as corpus rows."
 exchange's rules close, through its rule set; a base's holiday, through the
 base calendar plus the base row's :AUTHORITY; a notice that opens a weekend
 day or a holiday, :WORKING-DAY citing the notice."
-  (let ((cal:*calendar-engine* :logic))
-    (cal:holiday-p calendar date))      ; the coverage check
+  (cal:holiday-p calendar date)        ; the coverage check
   (let* ((rd (dt:date-rd date)))
     (multiple-value-bind (model facts)
         (%build-exchange-model calendar (dt:date-year date) :keep-program t)

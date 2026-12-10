@@ -450,6 +450,8 @@
    #:calendar-weekend-eras
    #:weekend-days-at
    #:clear-calendar-cache
+   #:calendar-engine-removed
+   #:calendar-engine-removed-engine
    #:calendar-out-of-range
    #:calendar-out-of-range-calendar
    #:calendar-out-of-range-date

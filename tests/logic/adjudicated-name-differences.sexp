@@ -1,9 +1,10 @@
-;;;; Adjudicated name differences between the engine and the logic engine
-;;;; (#150 phase 3): days both call a holiday, under different names, 1990-2050,
-;;;; every registered rule calendar and exchange rule set, every per-year
-;;;; constructor on its own year. The sweep (CAL_LOGIC_SWEEP=1, test
-;;;; sweep-all-registered-1990-2050) fails on a name difference not listed
-;;;; here and on a listed one that went away.
+;;;; Adjudicated name differences between the old engine (to 0.55.x; its
+;;;; answers frozen in legacy-oracle.sexp) and the logic engine (#150 phase 3):
+;;;; days both call a holiday, under different names, 1990-2050, every
+;;;; registered rule calendar and exchange rule set, every per-year constructor
+;;;; on its own year. The sweep (CAL_LOGIC_SWEEP=1, test
+;;;; sweep-against-frozen-oracle) fails on a name difference not listed here
+;;;; and on a listed one that went away.
 ;;;;
 ;;;; :engine / :shadow   the name each side gives (HOLIDAY-P's second value)
 ;;;; :class              why they differ; the logic engine is right in every class:

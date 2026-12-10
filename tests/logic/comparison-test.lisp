@@ -1,54 +1,19 @@
 (in-package #:cl-stack-calendars/logic/tests)
 
-;;; Since 0.54.0 the protocol functions (CAL:HOLIDAY-P, …) read the logic
-;;; engine. This suite compares the logic year models (LOGIC-HOLIDAY-P, …)
-;;; with the old engine, so the protocol side runs under :LEGACY here.
-(defvar *saved-engine* nil)
-(setup (setf *saved-engine* cal:*calendar-engine* cal:*calendar-engine* :legacy))
-(teardown (setf cal:*calendar-engine* *saved-engine*))
-
-;;;; The shadow engine against the current engine, 2000-2040, for USFED (in
-;;;; lieu), GBLO (exclusive substitutes), JP (振替休日 + 国民の休日) and RU
-;;;; (ТК РФ ст. 112: registered with every decree, statute only, and each
-;;;; year's decree alone), plus RU against the production calendar.
+;;;; The logic engine against the old engine's frozen answers
+;;;; (tests/logic/legacy-oracle.sexp, written from 0.55.0 before 0.56.0 removed
+;;;; the old engine), RU against the production calendar, statute probes,
+;;;; proofs, the window edge.
 ;;;;
-;;;; Every difference is adjudicated below with its source. The test fails on
-;;;; any difference that is not in the list, and on any listed one that went
-;;;; away, so the list is the exact record of where the engines disagree.
+;;;; Every difference from the frozen answers is adjudicated with its source
+;;;; (adjudicated-differences.sexp, adjudicated-name-differences.sexp). The
+;;;; sweep fails on any difference that is not listed and on any listed one
+;;;; that went away.
 
 ;;; --- harness ---------------------------------------------------------------
 
 (defun iso (date)
   (format nil "~4,'0d-~2,'0d-~2,'0d" (dt:date-year date) (dt:date-month date) (dt:date-day date)))
-
-(defun day-diffs (calendar y0 y1)
-  "Days in Y0..Y1 where HOLIDAY-P or BUSINESS-DAY-P differ between the engine
-and the shadow: (ISO OLD-HOLIDAY-NAME NEW-HOLIDAY-NAME OLD-BUSINESS NEW-BUSINESS)."
-  (loop for rd from (dt:date-rd (dt:make-date y0 1 1)) to (dt:date-rd (dt:make-date y1 12 31))
-        for d = (dt:date-from-rd rd)
-        for (oh on) = (multiple-value-list (cal:holiday-p calendar d))
-        for (nh nn) = (multiple-value-list (logic-holiday-p calendar d))
-        for ob = (and (cal:business-day-p calendar d) t)
-        for nb = (and (logic-business-day-p calendar d) t)
-        unless (and (eq (not oh) (not nh)) (eq ob nb))
-          collect (list (iso d) (and oh (or on t)) (and nh (or nn t)) ob nb)))
-
-(defun name-diffs (calendar y0 y1)
-  "Holidays on the same date whose names differ: (ISO OLD NEW)."
-  (let ((new (make-hash-table)))
-    (dolist (o (logic-holidays-between calendar (dt:make-date y0 1 1) (dt:make-date y1 12 31)))
-      (setf (gethash (dt:date-rd (cal:holiday-observance-date o)) new)
-            (cal:holiday-observance-name o)))
-    (loop for o in (cal:holidays-between calendar (dt:make-date y0 1 1) (dt:make-date y1 12 31))
-          for rd = (dt:date-rd (cal:holiday-observance-date o))
-          for n = (gethash rd new)
-          when (and n (not (equal n (cal:holiday-observance-name o))))
-            collect (list (iso (cal:holiday-observance-date o)) (cal:holiday-observance-name o) n))))
-
-(defun ru-decree-diffs (y0 y1)
-  "DAY-DIFFS of (RUSSIAN-HOLIDAYS-CALENDAR :YEAR Y) over Y alone, per year."
-  (loop for y from y0 to y1
-        append (day-diffs (cal:russian-holidays-calendar :year y) y y)))
 
 (defun ru-statute ()
   "RU with no decree at all: ТК РФ ст. 112 alone."
@@ -60,42 +25,17 @@ and the shadow: (ISO OLD-HOLIDAY-NAME NEW-HOLIDAY-NAME OLD-BUSINESS NEW-BUSINESS
     (format t "~&;; ~a: ~d differences~%~{;;   ~s~%~}" label (length got) got))
   (ok (equal got expected) label))
 
-;;; --- adjudicated differences, 2000-2040 ------------------------------------
+;;; --- a few calendars against the frozen answers (always run) ---------------
 
-(defparameter *expected-day-diffs*
-  '(("USFED" ())
-    ("GBLO" ())
-    ("JP" ())
-    ("RU" ())
-    ("RU statute" ())
-    ("RU decree" ()))
-  "Label → the exact DAY-DIFFS list.")
+(defparameter *oracle-subset*
+  '("USFED" "GBLO" "JP" "RU" "russian-holidays-calendar :year")
+  "Entries checked on every run, 2000-2040: no difference is adjudicated for them.")
 
-(defparameter *expected-name-diffs*
-  '(("USFED" ())
-    ("GBLO" ())
-    ("JP" ()))
-  "Code → the exact NAME-DIFFS list.")
-
-(defun expected (label table)
-  (second (assoc label table :test #'string=)))
-
-(deftest registered-calendars-2000-2040
-  (dolist (code '("USFED" "GBLO" "JP" "RU"))
-    (report code (day-diffs (cal:find-calendar code) 2000 2040)
-            (expected code *expected-day-diffs*))))
-
-(deftest ru-statute-2000-2040
-  (report "RU statute" (day-diffs (ru-statute) 2000 2040)
-          (expected "RU statute" *expected-day-diffs*)))
-
-(deftest ru-decree-calendars-2000-2040
-  (report "RU decree" (ru-decree-diffs 2000 2040) (expected "RU decree" *expected-day-diffs*)))
-
-(deftest names-2000-2040
-  (dolist (code '("USFED" "GBLO" "JP"))
-    (report (format nil "~a names" code) (name-diffs (cal:find-calendar code) 2000 2040)
-            (expected code *expected-name-diffs*))))
+(deftest frozen-answers-2000-2040
+  (dolist (label *oracle-subset*)
+    (multiple-value-bind (days names) (oracle-subset-diffs (list label) 2000 2040)
+      (report label days '())
+      (report (format nil "~a names" label) names '()))))
 
 ;;; --- RU against the production calendar (2000-2027) -------------------------
 
@@ -195,10 +135,9 @@ and the shadow: (ISO OLD-HOLIDAY-NAME NEW-HOLIDAY-NAME OLD-BUSINESS NEW-BUSINESS
     (ok (lp:holds-p p (list 'cl-stack-calendars/logic::in-lieu-collision
                             (dt:date-rd (dt:make-date 2021 12 24)) "Xmas" "Eve"))
         "the collision is reported as a fact"))
-  ;; The engine moves Xmas on to Thursday 23rd (no registered calendar has
-  ;; such a collision in 1990-2050); it is the wrong side (#160).
-  (format t "~&;; engine, probe-nearest 2021-12-23: ~s~%"
-          (multiple-value-list (cal:holiday-p (make-instance 'probe-nearest) (dt:make-date 2021 12 23)))))
+  ;; The old engine (to 0.55.x) moved Xmas on to Thursday 23rd, the wrong
+  ;; side (#160); no registered calendar has such a collision in 1990-2050.
+  )
 
 (deftest substitutes-cross-new-year
   (ok (equal (listing (make-instance 'probe-ny) 2022 12 28 2023 1 6)
@@ -213,15 +152,13 @@ and the shadow: (ISO OLD-HOLIDAY-NAME NEW-HOLIDAY-NAME OLD-BUSINESS NEW-BUSINESS
   "One calendar per statute module, pass and exchange atom of phase 2.")
 
 (deftest phase-2-modules-2015-2030
-  ;; Each new module against the engine over 16 years (the full 1990-2050
+  ;; Each module against the frozen answers over 16 years (the full 1990-2050
   ;; sweep is opt-in). No calendar may signal UNSUPPORTED-OBSERVANCE.
-  (let ((entries (registered-rule-calendars)))
-    (dolist (code *phase-2-codes*)
-      (let ((c (funcall (cdr (assoc code entries :test #'string=)) 2015)))
-        (report code
-                (handler-case (fast-day-diffs c 2015 2030)
-                  (unsupported-observance (e) (list :unsupported (unsupported-observance-policy e))))
-                '())))))
+  (dolist (code *phase-2-codes*)
+    (report code
+            (handler-case (oracle-subset-diffs (list code) 2015 2030 :unsupported :signal)
+              (unsupported-observance (e) (list :unsupported (unsupported-observance-policy e))))
+            '())))
 
 (deftest statute-probes
   (flet ((h (code y m d) (logic-holiday-p (cal:find-calendar code) (dt:make-date y m d))))
@@ -250,8 +187,7 @@ and the shadow: (ISO OLD-HOLIDAY-NAME NEW-HOLIDAY-NAME OLD-BUSINESS NEW-BUSINESS
     (ok (equal (listing c 2023 4 28 2023 5 5) '(("2023-05-01" "B") ("2023-05-02" "B")))
         "Tue 2 May 2023 bridges Mon 1 May")
     (ok (equal (listing c 2024 4 28 2024 5 5) '(("2024-05-02" "B") ("2024-05-03" "B")))
-        "Thu 2 May 2024 bridges Fri 3 May")
-    (ok (null (fast-day-diffs c 2015 2030)) "engine agrees")))
+        "Thu 2 May 2024 bridges Fri 3 May")))
 
 ;;; --- #93: knowledge time on data facts -----------------------------------
 
@@ -324,77 +260,7 @@ and the shadow: (ISO OLD-HOLIDAY-NAME NEW-HOLIDAY-NAME OLD-BUSINESS NEW-BUSINESS
         (format t "~&;; ~a: 41 year models + listing in ~,1f ms~%" code (* 1000 s))
         (ok (< s 10.0) code)))))
 
-;;; --- full sweep (opt-in) --------------------------------------------------
-
-(defun old-year-holidays (calendar year)
-  "RD → name as the engine's HOLIDAY-P sees YEAR (the year maps of YEAR-1,
-YEAR and YEAR+1, suppressed dates removed), built 3 times instead of 3 × 365."
-  (let ((h (make-hash-table))
-        (lo (dt:date-rd (dt:make-date year 1 1)))
-        (hi (dt:date-rd (dt:make-date year 12 31))))
-    (dolist (y (list (1+ year) year (1- year)) h)
-      (maphash (lambda (rd name)
-                 (when (and (<= lo rd hi)
-                            (not (cal::%suppressed-date-p calendar (dt:date-from-rd rd))))
-                   (setf (gethash rd h) name)))
-               (cal::%rule-calendar-year-map calendar y)))))
-
-(defun fast-day-diffs (calendar y0 y1)
-  "DAY-DIFFS through OLD-YEAR-HOLIDAYS and the year models directly."
-  (loop for y from y0 to y1
-        for old = (old-year-holidays calendar y)
-        for m = (calendar-year-model calendar y)
-        append (loop for rd from (dt:date-rd (dt:make-date y 1 1)) to (dt:date-rd (dt:make-date y 12 31))
-                     for d = (dt:date-from-rd rd)
-                     for on = (gethash rd old)
-                     for nn = (gethash rd (year-model-holidays m))
-                     for ob = (and (not on) (not (cal:weekend-day-p calendar d)))
-                     for nb = (and (gethash rd (year-model-business m)) t)
-                     unless (and (eq (not on) (not nn)) (eq ob nb))
-                       collect (list (iso d) on nn ob nb))))
-
-(defun old-name (name)
-  "The engine's year-map value as HOLIDAY-P names it: NIL for T."
-  (if (eq name t) nil name))
-
-(defun fast-name-diffs (calendar y0 y1)
-  "Days in Y0..Y1 that both engines call a holiday under different names:
-(ISO OLD NEW), NEW as LOGIC-HOLIDAY-P names it."
-  (loop for y from y0 to y1
-        for old = (old-year-holidays calendar y)
-        append (loop for rd from (dt:date-rd (dt:make-date y 1 1)) to (dt:date-rd (dt:make-date y 12 31))
-                     for d = (dt:date-from-rd rd)
-                     for on = (gethash rd old)
-                     when on
-                       append (multiple-value-bind (nh nn) (logic-holiday-p calendar d)
-                                (when (and nh (not (equal (old-name on) nn)))
-                                  (list (list (iso d) (old-name on) nn)))))))
-
-(defun calendar-features (calendar y0 y1)
-  "What CALENDAR uses over Y0..Y1, for the phase 2 inventory: statute
-OBSERVED keywords, :BRIDGE modes, the whole-year pass, 第3条 flags, decree
-data, and :LIST-NOMINALS when a rule has several nominal dates in a year."
-  (let ((out '()))
-    (dolist (r (cal:calendar-rules calendar))
-      (let ((o (cal::rule-observed r)) (b (cal::rule-bridge r)))
-        (when o (pushnew o out))
-        (when b (pushnew (list :bridge b) out :test #'equal))
-        (when (loop for y from y0 to y1 thereis (cdr (cal::rule-nominal-dates r y)))
-          (pushnew :list-nominals out))))
-    (let ((pass (cal:calendar-observance-pass calendar)))
-      (when pass (push (list :pass pass) out)))
-    (when (cal::calendar-sandwich-holidays-p calendar) (push :sandwich out))
-    (when (cal::calendar-furikae-chain-p calendar) (push :furikae-chain out))
-    (when (cal:calendar-transfers calendar) (push :transfers out))
-    (when (cal:calendar-working-days calendar) (push :working-days out))
-    (when (cal:calendar-suppressed-dates calendar) (push :suppressed out))
-    (when (cal::calendar-weekend-eras calendar) (push :weekend-eras out))
-    (nreverse out)))
-
-(defun print-features (entries y0 y1 &key (stream *standard-output*))
-  (dolist (e entries)
-    (format stream "~&;; features ~a | ~s~%" (car e)
-            (calendar-features (funcall (cdr e) y1) y0 y1))))
+;;; --- the frozen oracle (#150 phase 5) --------------------------------------
 
 ;;; Sweep entries: (LABEL . CALENDAR-FOR-YEAR), a function of the year.
 
@@ -442,81 +308,6 @@ inside registered exchange calendars (\"XNYS rules\"), by label."
           collect (let ((f f)) (cons (format nil "~a :year" name)
                                      (lambda (y) (funcall f :year y))))))
 
-(defun sweep (entries y0 y1 &key (stream *standard-output*))
-  "FAST-DAY-DIFFS over Y0..Y1 for each entry (LABEL . CALENDAR-FOR-YEAR). A
-per-year entry is compared on its own year only. Every UNSUPPORTED-OBSERVANCE
-is recorded and answered with CONTINUE. Prints one line per entry with a
-difference or an unsupported feature, then a summary. Returns two values:
-((LABEL ISO OLD NEW OLD-BUSINESS NEW-BUSINESS) …) for every differing day,
-and ((LABEL . POLICIES) …) for the entries that signalled."
-  (let ((multi 0) (multi-cals 0) (t-old 0.0) (t-new 0.0) (rows '()) (unsupported-rows '())
-        (name-rows '()))
-    (dolist (entry entries)
-      (destructuring-bind (label . cal-for) entry
-        (let* ((unsupported '())
-               (here 0)
-               (diffs
-                 (handler-bind ((unsupported-observance
-                                  (lambda (e)
-                                    (pushnew (unsupported-observance-policy e) unsupported
-                                             :test #'equal)
-                                    (continue))))
-                   (loop for y from y0 to y1
-                         for c = (funcall cal-for y)
-                         do (clear-logic-cache c)
-                            (incf t-new (seconds (lambda () (calendar-year-model c y))))
-                            (incf t-old (seconds (lambda () (old-year-holidays c y))))
-                            (maphash (lambda (rd names)
-                                       (declare (ignore rd))
-                                       (when (cdr names) (incf here)))
-                                     (year-model-holidays (calendar-year-model c y)))
-                         append (fast-day-diffs c y y)
-                         do (dolist (n (fast-name-diffs c y y))
-                              (push (cons label n) name-rows))))))
-          (when (plusp here) (incf multi-cals) (incf multi here))
-          (when (or diffs unsupported)
-            (format stream "~&;; ~a | ~d | ~s~%~{;;    ~s~%~}" label (length diffs) unsupported diffs))
-          (when unsupported (push (cons label unsupported) unsupported-rows))
-          (dolist (d diffs) (push (cons label d) rows)))))
-    (format stream "~&;; sweep ~d-~d: ~d calendars, ~d differ (~d days); ~d days keep several names in ~d calendars; ~
-year models ~,1f s (logic) vs ~,1f s (engine, 3 maps per year)~%"
-            y0 y1 (length entries)
-            (length (remove-duplicates (mapcar #'first rows) :test #'string=))
-            (length rows) multi multi-cals t-new t-old)
-    (let ((*print-right-margin* most-positive-fixnum))
-      (format stream "~&;; names: ~d days in ~d calendars~%~{;;    ~s~%~}"
-              (length name-rows) (length (remove-duplicates (mapcar #'first name-rows) :test #'string=))
-              (reverse name-rows)))
-    (values (nreverse rows) (nreverse unsupported-rows) (nreverse name-rows))))
-
-(defun composite-diffs (composite y0 y1)
-  "Days in Y0..Y1 where the registered COMPOSITE and COMPOSITE-YEAR-MODEL
-differ on holiday or business status: (ISO OLD-H NEW-H OLD-B NEW-B)."
-  (loop for y from y0 to y1
-        for m = (composite-year-model (cal::composite-calendar-calendars composite)
-                                      (cal::composite-calendar-mode composite) y)
-        append (loop for rd from (dt:date-rd (dt:make-date y 1 1)) to (dt:date-rd (dt:make-date y 12 31))
-                     for d = (dt:date-from-rd rd)
-                     for oh = (and (cal:holiday-p composite d) t)
-                     for nh = (and (gethash rd (year-model-holidays m)) t)
-                     for ob = (and (cal:business-day-p composite d) t)
-                     for nb = (and (gethash rd (year-model-business m)) t)
-                     unless (and (eq oh nh) (eq ob nb))
-                       collect (list (iso d) oh nh ob nb))))
-
-(defun sweep-composites (y0 y1 &key (stream *standard-output*))
-  "COMPOSITE-DIFFS for every registered COMPOSITE-CALENDAR: ((CODE COUNT) …)."
-  (with-unsupported-as-nominal
-    (loop for code in (sort (cal:list-registered-calendars) #'string<)
-          for c = (cal:find-calendar code :errorp nil)
-          when (typep c 'cal::composite-calendar)
-            collect (let ((diffs (composite-diffs c y0 y1)))
-                      (format stream "~&;; composite ~a (~(~a~), ~d constituents) | ~d | ~s~%"
-                              code (cal::composite-calendar-mode c)
-                              (length (cal::composite-calendar-calendars c))
-                              (length diffs) (subseq diffs 0 (min 2 (length diffs))))
-                      (list code (length diffs))))))
-
 (defparameter *adjudicated-file*
   (asdf:system-relative-pathname "cl-stack-calendars" "tests/logic/adjudicated-differences.sexp"))
 
@@ -535,30 +326,6 @@ differ on holiday or business status: (ISO OLD-H NEW-H OLD-B NEW-B)."
         (lambda (a b) (or (string< (first a) (first b))
                           (and (string= (first a) (first b)) (string< (second a) (second b)))))))
 
-(deftest sweep-all-registered-1990-2050
-  ;; Every registered RULE-CALENDAR (and exchange rule set), 1990-2050, then
-  ;; every per-year constructor on each year, then the composites. The day
-  ;; differences must be exactly the adjudicated list (a new or a vanished
-  ;; difference fails), and no calendar may signal UNSUPPORTED-OBSERVANCE.
-  ;; Opt-in: about 40 s.
-  (if (uiop:getenv "CAL_LOGIC_SWEEP")
-      (multiple-value-bind (rows unsupported names)
-          (progn (print-features (registered-rule-calendars) 1990 2050)
-                 (sweep (registered-rule-calendars) 1990 2050))
-        (multiple-value-bind (per-year per-year-unsupported per-year-names)
-            (sweep (per-year-entries) 1990 2050)
-          (let ((got (sweep-days (append rows per-year)))
-                (want (sweep-days (adjudicated-days))))
-            (report "day differences = adjudicated list" got want))
-          (report "name differences = adjudicated list"
-                  (sweep-days (append names per-year-names))
-                  (sweep-days (adjudicated-days *adjudicated-names-file*)))
-          (report "registered: unsupported-observance" unsupported '())
-          (report "per-year: unsupported-observance" per-year-unsupported '())
-          (report "composites" (remove 0 (sweep-composites 1990 2050) :key #'second) '())))
-      (skip "set CAL_LOGIC_SWEEP=1 for the 1990-2050 sweep of every registered calendar")))
-
-;;; --- the frozen oracle (#150 phase 5) --------------------------------------
 ;;;
 ;;; tests/logic/legacy-oracle.sexp: the old engine's answers for every sweep
 ;;; entry and composite, 1990-2050, written by scripts/freeze-legacy-oracle.lisp
@@ -568,6 +335,11 @@ differ on holiday or business status: (ISO OLD-H NEW-H OLD-B NEW-B)."
 
 (defparameter *oracle-file*
   (asdf:system-relative-pathname "cl-stack-calendars" "tests/logic/legacy-oracle.sexp"))
+
+(defvar *oracle* nil "READ-ORACLE, read once.")
+
+(defun oracle ()
+  (or *oracle* (setf *oracle* (read-oracle))))
 
 (defun read-oracle (&optional (file *oracle-file*))
   "((LABEL :NAMES … :YEARS …) …), :SAME-AS expanded."
@@ -612,6 +384,10 @@ differ on holiday or business status: (ISO OLD-H NEW-H OLD-B NEW-B)."
                             (cal::composite-calendar-mode calendar) year)
       (calendar-year-model calendar year)))
 
+(defun old-name (name)
+  "A holiday name as HOLIDAY-P gives it: NIL for T (unnamed)."
+  (if (eq name t) nil name))
+
 (defun oracle-diffs (label names years)
   "Day and name differences of LABEL's logic year models against the frozen
 answers: two values, ((LABEL ISO OLD NEW OLD-B NEW-B) …) and ((LABEL ISO OLD NEW) …)."
@@ -639,19 +415,37 @@ answers: two values, ((LABEL ISO OLD NEW OLD-B NEW-B) …) and ((LABEL ISO OLD N
                           (push (list label (iso d) (old-name on) (old-name nn)) renamed)))))))
     (values (nreverse days) (nreverse renamed))))
 
+(defun oracle-subset-diffs (labels y0 y1 &key unsupported)
+  "ORACLE-DIFFS of the entries LABELS over Y0..Y1: day rows, then name rows.
+UNSUPPORTED :SIGNAL lets UNSUPPORTED-OBSERVANCE through."
+  (flet ((run ()
+           (let ((days '()) (renamed '()))
+             (dolist (label labels)
+               (let ((e (find label (oracle) :key #'first :test #'string=)))
+                 (assert e () "no oracle entry ~s" label)
+                 (multiple-value-bind (d n)
+                     (oracle-diffs label (getf (rest e) :names)
+                                   (remove-if-not (lambda (row) (<= y0 (first row) y1))
+                                                  (getf (rest e) :years)))
+                   (setf days (append days d) renamed (append renamed n)))))
+             (values days renamed))))
+    (if (eq unsupported :signal)
+        (run)
+        (with-unsupported-as-nominal (run)))))
+
 (defun sweep-against-oracle (&key (stream *standard-output*))
   "ORACLE-DIFFS for every entry of the frozen oracle: two values, the day rows
 and the name rows. Prints one line per entry with a day difference."
   (let ((days '()) (renamed '()))
     (with-unsupported-as-nominal
-      (dolist (e (read-oracle))
+      (dolist (e (oracle))
         (destructuring-bind (label &key names years &allow-other-keys) e
           (multiple-value-bind (d n) (oracle-diffs label names years)
             (when d
               (format stream "~&;; oracle ~a | ~d~%~{;;    ~s~%~}" label (length d) d))
             (setf days (append days d) renamed (append renamed n))))))
     (format stream "~&;; oracle sweep: ~d entries, ~d day and ~d name differences~%"
-            (length (read-oracle)) (length days) (length renamed))
+            (length (oracle)) (length days) (length renamed))
     (values days renamed)))
 
 (deftest sweep-against-frozen-oracle
@@ -713,21 +507,20 @@ differs from the default one."
               (window-edge-failures entries 1990 2050 6)
               '()))))
 
-;;; Cold and warm timings of both engines through the protocol (phase 4
-;;; report, docs/LOGIC-MIGRATION.md §5). Printed, not asserted.
+;;; Cold and warm timings through the protocol (docs/LOGIC-MIGRATION.md §5).
+;;; Printed, not asserted.
 
 (defun clear-engine-caches (calendar)
-  "Drop CALENDAR's year maps and year models (an exchange's rule set's too)."
+  "Drop CALENDAR's year models (an exchange's rule set's too)."
   (cal:clear-calendar-cache calendar)
   (when (typep calendar 'cal::exchange-holiday-calendar)
     (let ((r (cal::exchange-calendar-rules calendar)))
       (when r (cal:clear-calendar-cache r)))))
 
-(defun engine-timings (calendar engine)
+(defun engine-timings (calendar)
   "(COLD WARM): seconds for HOLIDAYS-BETWEEN 2000-2040 from empty caches, and
-for 14,975 BUSINESS-DAY-P calls after it, under ENGINE."
-  (let ((cal:*calendar-engine* engine)
-        (a (dt:make-date 2000 1 1)) (b (dt:make-date 2040 12 31)))
+for 14,975 BUSINESS-DAY-P calls after it."
+  (let ((a (dt:make-date 2000 1 1)) (b (dt:make-date 2040 12 31)))
     (cal:holiday-p calendar (dt:make-date 2005 6 1)) ; shared rule program built
     (clear-engine-caches calendar)
     (list (seconds (lambda () (cal:holidays-between calendar a b)))
@@ -737,99 +530,11 @@ for 14,975 BUSINESS-DAY-P calls after it, under ENGINE."
 
 (deftest performance-numbers
   (if (uiop:getenv "CAL_LOGIC_SWEEP")
-      (dolist (code '("KR" "CN" "JP" "RU" "TH" "USFED" "NYSE"))
-        (let* ((c (cal:find-calendar code))
-               (old (engine-timings c :legacy))
-               (new (engine-timings c :logic)))
-          (format t "~&;; perf ~a: holidays-between 2000-2040 cold legacy ~,3f s, logic ~,3f s (~,1fx); ~
-14975 business-day-p warm legacy ~,1f ms, logic ~,1f ms~%"
-                  code (first old) (first new) (/ (first new) (max (first old) 1e-6))
-                  (* 1000 (second old)) (* 1000 (second new)))
-          (ok t code)))
-      (skip "set CAL_LOGIC_SWEEP=1")))
-
-;;; --- date-list kinds (0.55.0): corpus, normative :TYPES, exchanges ----------
-;;;
-;;; Every corpus code over its coverage and two years on each side, every
-;;; normative code with :TYPES (:BANK) (corpus rows on the starter's weekend),
-;;; and every exchange calendar, 1990-2050: the logic year model against the
-;;; old Lisp lookup. Exchanges compare with the old lookup run over the same
-;;; logic answers of their rule sets and bases, so only the joining is
-;;; tested (the rule calendars have their own sweep above). Zero differences.
-
-(defun list-answers (calendar date)
-  (flet ((try (thunk) (handler-case (funcall thunk) (cal:calendar-out-of-range () :oor))))
-    (list (try (lambda () (multiple-value-list (cal:holiday-p calendar date))))
-          (try (lambda () (and (cal:business-day-p calendar date) t)))
-          (and (cal:weekend-day-p calendar date) t)
-          (try (lambda () (mapcar (lambda (o) (list (cal:holiday-observance-name o)
-                                                    (cal:holiday-observance-type o)))
-                                  (cal:holiday-info calendar date)))))))
-
-(defun list-kind-diffs (calendar y0 y1)
-  (loop for rd from (dt:date-rd (dt:make-date y0 1 1)) to (dt:date-rd (dt:make-date y1 12 31))
-        for d = (dt:date-from-rd rd)
-        for new = (let ((cal:*calendar-engine* :logic)) (list-answers calendar d))
-        for old = (let ((cal:*calendar-engine* :legacy)) (list-answers calendar d))
-        unless (equal new old) collect (list (iso d) old new)))
-
-(defun old-exchange-answers (c d)
-  (let ((cal:*calendar-engine* :logic))
-    (flet ((try (thunk) (handler-case (funcall thunk) (cal:calendar-out-of-range () :oor))))
-      (let* ((hol (try (lambda ()
-                         (multiple-value-list
-                          (cal::call-with-coverage
-                           c d (cal:calendar-strict-p c)
-                           (lambda () (cal::%legacy-exchange-holiday-p c d)))))))
-             (weekend (and (not (cal:exchange-calendar-opened-p c d))
-                           (member (dt:date-day-of-week d) (cal:weekend-days-on c d)) t)))
-        (list hol (cond (weekend nil) ((eq hol :oor) :oor) (t (not (first hol)))) weekend)))))
-
-(defun new-exchange-answers (c d)
-  (let ((cal:*calendar-engine* :logic))
-    (flet ((try (thunk) (handler-case (funcall thunk) (cal:calendar-out-of-range () :oor))))
-      (list (try (lambda () (multiple-value-list (cal:holiday-p c d))))
-            (try (lambda () (and (cal:business-day-p c d) t)))
-            (and (cal:weekend-day-p c d) t)))))
-
-(defun sweep-list-kinds ()
-  "(LABEL DIFFERENCE-COUNT FIRST) for every list-kind calendar that differs."
-  (let ((out '()))
-    (flet ((note (label diffs) (when diffs (push (list label (length diffs) (first diffs)) out))))
-      (dolist (code (cal:country-calendar-codes))
-        (let* ((c (cal:country-calendar code))
-               (cov (cal:calendar-coverage c))
-               (y0 (if (consp cov) (- (car cov) 2) 2018))
-               (y1 (if (consp cov) (+ (cdr cov) 2) 2022)))
-          (if (typep c 'cal::normative-country-calendar)
-              (note (format nil "~a :bank" code)
-                    (list-kind-diffs (cal:country-calendar code :types '(:bank)) 1998 2042))
-              (note code (list-kind-diffs c y0 y1)))))
-      (dolist (name (cal:exchange-calendar-names))
-        (let ((c (cal:find-calendar name)))
-          (note name (loop for rd from (dt:date-rd (dt:make-date 1990 1 1))
-                             to (dt:date-rd (dt:make-date 2050 12 31))
-                           for d = (dt:date-from-rd rd)
-                           for old = (old-exchange-answers c d)
-                           for new = (new-exchange-answers c d)
-                           unless (equal old new) collect (list (iso d) old new))))))
-    (nreverse out)))
-
-(deftest sweep-list-kinds-1990-2050
-  (if (uiop:getenv "CAL_LOGIC_SWEEP")
-      (report "date-list kinds: logic model vs the old lookup" (sweep-list-kinds) '())
-      (skip "set CAL_LOGIC_SWEEP=1 for every corpus code and exchange")))
-
-(deftest performance-numbers-list-kinds
-  (if (uiop:getenv "CAL_LOGIC_SWEEP")
-      (dolist (c (list (cal:country-calendar "GT") (cal:country-calendar "AO")
-                       (cal:country-calendar "DE" :types '(:public :bank))
-                       (cal:find-calendar "XPAR")))
-        (let ((old (engine-timings c :legacy))
-              (new (engine-timings c :logic)))
-          (format t "~&;; perf ~a: holidays-between 2000-2040 cold legacy ~,3f s, logic ~,3f s (~,1fx); ~
-14975 business-day-p warm legacy ~,1f ms, logic ~,1f ms~%"
-                  (cal:calendar-name c) (first old) (first new) (/ (first new) (max (first old) 1e-6))
-                  (* 1000 (second old)) (* 1000 (second new)))
+      (dolist (c (append (mapcar #'cal:find-calendar '("KR" "CN" "JP" "RU" "TH" "USFED" "NYSE" "XPAR"))
+                         (list (cal:country-calendar "GT")
+                               (cal:country-calendar "DE" :types '(:public :bank)))))
+        (let ((times (engine-timings c)))
+          (format t "~&;; perf ~a: holidays-between 2000-2040 cold ~,3f s; 14975 business-day-p warm ~,1f ms~%"
+                  (cal:calendar-name c) (first times) (* 1000 (second times)))
           (ok t (cal:calendar-name c))))
       (skip "set CAL_LOGIC_SWEEP=1")))

@@ -76,35 +76,15 @@ and weekends combine."
              t))))
 
 (defmethod business-day-p ((calendar composite-calendar) date)
-  (when (and (%logic-engine-p) (not (%composite-weekend-override calendar)))
-    (return-from business-day-p
-      (cl-stack-calendars/logic:logic-composite-calendar-business-day-p calendar date)))
+  "The composite year model's business days; with a :WEEKEND-DAYS override,
+neither a weekend day of the override nor a holiday."
+  (%check-engine)
   (if (%composite-weekend-override calendar)
       (call-next-method)
-      ;; :UNION — open only when every constituent is open;
-      ;; :INTERSECTION — open when any constituent is.
-      (and (funcall (ecase (composite-calendar-mode calendar)
-                      (:union #'every)
-                      (:intersection #'some))
-                    (lambda (c) (business-day-p c date))
-                    (composite-calendar-calendars calendar))
-           t)))
+      (cl-stack-calendars/logic:logic-composite-calendar-business-day-p calendar date)))
 
 (defmethod holiday-p ((calendar composite-calendar) date)
   "Name: the distinct names of the constituents that have a holiday on DATE,
 joined with \"; \" (:UNION) or \"+\" (:INTERSECTION), in constituent order."
-  (when (%logic-engine-p)
-    (return-from holiday-p
-      (cl-stack-calendars/logic:logic-composite-calendar-holiday-p calendar date)))
-  (let ((names '())
-        (flags '()))
-    (dolist (c (composite-calendar-calendars calendar))
-      (multiple-value-bind (hp name) (holiday-p c date)
-        (push (and hp t) flags)
-        (when hp (push (or name (calendar-name c)) names))))
-    (if (funcall (%composite-quantifier calendar) #'identity flags)
-        (values t (format nil (ecase (composite-calendar-mode calendar)
-                                (:union "~{~a~^; ~}")
-                                (:intersection "~{~a~^+~}"))
-                          (remove-duplicates (reverse names) :test #'equal :from-end t)))
-        (values nil nil))))
+  (%check-engine)
+  (cl-stack-calendars/logic:logic-composite-calendar-holiday-p calendar date))

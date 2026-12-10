@@ -41,25 +41,20 @@ listed date is a (LISTED …) base fact of the logic year model
   (clear-calendar-cache calendar))
 
 (defmethod holiday-p ((calendar data-calendar) date)
-  (if (%logic-engine-p)
-      (cl-stack-calendars/logic:list-holiday-p calendar date)
-      (let ((v (gethash (date-rd date) (calendar-holidays-table calendar))))
-        (if v (values t (unless (eq v t) v)) (values nil nil)))))
+  (%check-engine)
+  (cl-stack-calendars/logic:list-holiday-p calendar date))
 
 (defmethod weekend-day-p ((calendar data-calendar) date)
-  (if (%logic-engine-p)
-      (cl-stack-calendars/logic:list-weekend-day-p calendar date)
-      (call-next-method)))
+  (%check-engine)
+  (cl-stack-calendars/logic:list-weekend-day-p calendar date))
 
 (defmethod business-day-p ((calendar data-calendar) date)
-  (if (%logic-engine-p)
-      (cl-stack-calendars/logic:list-business-day-p calendar date)
-      (call-next-method)))
+  (%check-engine)
+  (cl-stack-calendars/logic:list-business-day-p calendar date))
 
 (defmethod holidays-between ((calendar data-calendar) start end)
-  (if (%logic-engine-p)
-      (cl-stack-calendars/logic:list-holidays-between calendar start end)
-      (call-next-method)))
+  (%check-engine)
+  (cl-stack-calendars/logic:list-holidays-between calendar start end))
 
 (defun load-data-calendar (path &key name (weekend-days '(6 7)))
   "Load a sexp file ((year month day [name]) ...) into a DATA-CALENDAR."

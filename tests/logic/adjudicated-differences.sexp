@@ -1,9 +1,10 @@
-;;;; Adjudicated day differences between the engine and the logic shadow
-;;;; engine (cl-stack-calendars/logic, #150), 1990-2050, every registered
-;;;; rule calendar and exchange rule set, every per-year constructor on its
-;;;; own year. The sweep (CAL_LOGIC_SWEEP=1, test sweep-all-registered-1990-2050)
-;;;; fails on any difference not listed here and on any listed one that went
-;;;; away.
+;;;; Adjudicated day differences between the old engine (to 0.55.x; its
+;;;; answers frozen in legacy-oracle.sexp) and the logic engine (#150),
+;;;; 1990-2050, every registered rule calendar and exchange rule set, every
+;;;; per-year constructor on its own year. "engine" below is the old engine,
+;;;; "shadow" the logic engine. The sweep (CAL_LOGIC_SWEEP=1, test
+;;;; sweep-against-frozen-oracle) fails on any difference not listed here and
+;;;; on any listed one that went away.
 ;;;;
 ;;;; :calendar   the sweep label
 ;;;; :date       ISO date
