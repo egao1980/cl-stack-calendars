@@ -1,5 +1,5 @@
 (defsystem "cl-stack-calendars"
-  :version "0.52.0"
+  :version "0.53.0"
   :description "Holiday and trading calendars for cl-stack (business days, sessions, versioned as-of)"
   :author "Nikolai Matiushev"
   :license "MIT"
@@ -98,8 +98,8 @@
   :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ("cl-stack-calendars"
-               (:version "logic-protocol" "0.6.0")
-               (:version "logic-backend-datalog" "0.6.0")
+               (:version "logic-protocol" "0.7.0")
+               (:version "logic-backend-datalog" "0.7.0")
                (:version "atomic-protocol" "0.1.1"))
   :pathname "src/logic"
   :serial t

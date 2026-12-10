@@ -1,27 +1,38 @@
 (in-package #:cl-stack-calendars/logic)
 
-;;;; Observance policies as named rule modules (stratified Datalog).
+;;;; Observance policies as named rule modules (stratified Datalog with
+;;;; aggregates, logic-protocol 0.7).
 ;;;;
 ;;;; Every module keeps the statute it implements in :AUTHORITY; each rule it
 ;;;; contributes carries (:module NAME :authority …) in its RULE-PROPERTIES,
 ;;;; so a proof of (holiday D NAME) cites the statutes it used.
 ;;;;
 ;;;; Base facts (FACTS.LISP builds them per calendar and year window; dates
-;;;; are Rata Die integers, so <, <=, >= compare dates):
+;;;; are Rata Die integers, so <, <=, >= compare dates). Only the relations
+;;;; the calendar's modules list in :NEEDS are built.
 ;;;;
-;;;;   (day D) (next-day D E) (weekday D W) (ymd D Y M DOM) (window-start D)
+;;;;   (day D) (window-start D)         always
 ;;;;   (weekend-dow D)                  D's weekday is a weekend day on D (eras, #31)
+;;;;   (weekday D W)                    when a module needs them, and only for
+;;;;                                    the weekdays W it names: (weekday 6 7)
+;;;;   (next-day D E)                   days within two days of a nominal date
+;;;;                                    or decree day (every rule that steps a
+;;;;                                    day steps from one of those)
+;;;;   (ymd D Y M DOM)                  nominal dates only
+;;;;   (month-start D)                  the first day of each month
 ;;;;   (working-override D)             decree working day (CALENDAR-WORKING-DAYS)
 ;;;;   (suppressed D)                   proclamation removed D (SUPPRESSED-DATES)
 ;;;;   (transfer-to D NAME)             decree extra day off (CALENDAR-TRANSFERS)
 ;;;;   (transfer-from D)                a rest day the decree itself moves
+;;;;   (known KIND D ISSUED PUBLISHED)  when a data row says when it was issued
+;;;;                                    and published (#93; not read by rules yet)
 ;;;;   (sub-label NAME LABEL)           LABEL names a substitute day of NAME
-;;;;                                    (CALENDAR-SUBSTITUTE-NAME, or NAME)
+;;;;   (label KIND NAME LABEL)          a pass's day name built from NAME
 ;;;;   (nominal D NAME POLICY)          a rule's nominal date, POLICY a statute
 ;;;;                                    keyword or :NONE (validity window and
 ;;;;                                    :OBSERVED-FROM already applied)
-;;;;   (era KEY D)                      calendar-level eras (JP sandwich/furikae)
-;;;;   (succ N N+1)                     small counters for the substitute queue
+;;;;   (bridged NAME)                   NAME's rule has :BRIDGE :ADJACENT
+;;;;   (era KEY D)                      dates where a statute version starts
 ;;;;
 ;;;; NEXT is reserved by logic-protocol (Dedalus time-step heads), hence
 ;;;; NEXT-DAY. Nominal date arithmetic (Easter, nth weekday, equinoxes, lunar
@@ -32,17 +43,57 @@
   (name nil :type keyword)
   (authority nil)
   (uri nil)
+  (needs '() :type list)
   (forms '() :type list))
 
 (defvar *rule-modules* (make-hash-table :test 'eq)
   "NAME → RULE-MODULE.")
 
-(defmacro define-rule-module (name (&key authority uri) &body forms)
+(eval-when (:compile-toplevel :load-toplevel :execute)
+(defun queue-forms (arrive free sub)
+  "Rules of one first-in-first-out substitute queue. ARRIVE (Q H K) says an
+arrival on day H with key K needs a day of queue Q; FREE (Q D) says D may
+take one. SUB (Q H K T): arrivals in (H, K) order, each takes the first free
+day after itself and after the previous arrival's day (logic-protocol 0.7
+README). The aggregates read only ARRIVE and FREE, so it stratifies."
+  (flet ((s (suffix) (intern (format nil "~a-~a" (symbol-name sub) suffix)
+                             '#:cl-stack-calendars/logic)))
+    (let ((day (s "DAY")) (prev (s "PREV")) (before (s "BEFORE")) (last (s "LAST"))
+          (has-prev (s "HAS-PREV")) (used (s "USED")))
+      `((rule (,used ?q) :- (,arrive ?q ?h ?k))
+        (rule (,day ?q ?h) :- (,arrive ?q ?h ?k))
+        (rule (,prev ?q ?h ?k ?h ?j) :-
+              (,arrive ?q ?h ?k) (aggregate :max ?j ?k1 (,arrive ?q ?h ?k1) (< ?k1 ?k)))
+        (rule (,before ?q ?h ?p) :-
+              (,day ?q ?h) (aggregate :max ?p ?h1 (,day ?q ?h1) (< ?h1 ?h)))
+        (rule (,last ?q ?h ?j) :- (,day ?q ?h) (aggregate :max ?j ?k2 (,arrive ?q ?h ?k2)))
+        (rule (,prev ?q ?h ?k ?p ?j) :-
+              (,arrive ?q ?h ?k) (aggregate :count 0 (,arrive ?q ?h ?k3) (< ?k3 ?k))
+              (,before ?q ?h ?p) (,last ?q ?p ?j))
+        (rule (,has-prev ?q ?h ?k) :- (,prev ?q ?h ?k ?p ?j))
+        (rule (,sub ?q ?h ?k ?t) :-
+              (,arrive ?q ?h ?k) (not (,has-prev ?q ?h ?k))
+              (aggregate :min ?t ?d (,free ?q ?d) (> ?d ?h)))
+        (rule (,sub ?q ?h ?k ?t) :-
+              (,prev ?q ?h ?k ?p ?j) (,sub ?q ?p ?j ?u)
+              (aggregate :min ?t ?d2 (,free ?q ?d2) (> ?d2 ?h) (> ?d2 ?u)))))))
+
+(defun %expand-module-forms (forms)
+  (loop for f in forms
+        if (and (consp f) (eq (first f) :queue))
+          append (apply #'queue-forms (rest f))
+        else collect f)))
+
+(defmacro define-rule-module (name (&key authority uri needs) &body forms)
   "Register rule module NAME: FORMS are logic-protocol surface rules
-(rule HEAD :- LIT…), read in this package. AUTHORITY cites the statute."
+(rule HEAD :- LIT…), read in this package; (:QUEUE ARRIVE FREE SUB) adds the
+rules of one substitute queue (QUEUE-FORMS). AUTHORITY cites the statute;
+NEEDS lists the optional base relations it reads: (WEEKDAY W…), NEXT-DAY,
+YMD, MONTH-START."
   `(setf (gethash ,name *rule-modules*)
          (%make-rule-module :name ,name :authority ',authority :uri ',uri
-                            :forms ',forms)))
+                            :needs ',needs
+                            :forms ',(%expand-module-forms forms))))
 
 (defun find-rule-module (name)
   (or (gethash name *rule-modules*)
@@ -61,7 +112,8 @@
           collect (lp:parse-rule form
                                  :name (format nil "~(~a~)/~d" (rule-module-name m) i)
                                  :properties (list :module (rule-module-name m)
-                                                   :authority (rule-module-authority m))))))
+                                                   :authority (rule-module-authority m)
+                                                   :uri (rule-module-uri m))))))
 
 ;;; --- precedence (every rule calendar) -----------------------------------
 ;;;
@@ -69,6 +121,9 @@
 ;;;   suppressed  >  holiday  >  working-day override  >  weekend.
 ;;; A day that any live nominal or decree transfer names is OCCUPIED, and no
 ;;; substitute may land on an occupied day, whichever rule is listed first.
+;;; OBSERVED is what the statute modules give; PRE-HOLIDAY is that without
+;;; suppressed days (the rule days a whole-year pass looks at); PASS-OBSERVED
+;;; is what a pass adds.
 
 (define-rule-module :core-precedence
     (:authority "cl-stack-calendars engine contract: a suppressed date is never a holiday; a holiday is never a business day; a decree working day is not a weekend day")
@@ -76,25 +131,36 @@
   (rule (occupied ?d) :- (nominal-live ?d ?n ?p))
   (rule (occupied ?d) :- (transfer-to ?d ?n) (not (suppressed ?d)))
   (rule (rest-dow ?d) :- (weekend-dow ?d) (not (working-override ?d)))
-  (rule (holiday ?d ?n) :- (observed ?d ?n) (not (suppressed ?d)))
+  (rule (pre-holiday ?d ?n) :- (observed ?d ?n) (not (suppressed ?d)))
+  (rule (holiday ?d ?n) :- (pre-holiday ?d ?n))
+  (rule (holiday ?d ?n) :- (pass-observed ?d ?n) (not (suppressed ?d)))
+  ;; A decree day off names the day only when no rule does (the engine's
+  ;; year map); it is a holiday either way.
+  (rule (rule-named ?d) :- (pre-holiday ?d ?n))
+  (rule (rule-named ?d) :- (pass-observed ?d ?n) (not (suppressed ?d)))
+  (rule (holiday ?d ?n) :- (transfer-to ?d ?n) (not (suppressed ?d)) (not (rule-named ?d)))
   (rule (holiday-day ?d) :- (holiday ?d ?n))
-  (rule (business-day ?d) :- (day ?d) (not (rest-dow ?d)) (not (holiday-day ?d))))
+  ;; DAY-STATUS is what a year model reads back in one query: each holiday
+  ;; name, or 0 for a business day (BUSINESS-DAY, module :BUSINESS-DAY).
+  (rule (day-status ?d ?n) :- (holiday ?d ?n))
+  (rule (day-status ?d 0) :- (day ?d) (not (rest-dow ?d)) (not (holiday-day ?d))))
+
+(define-rule-module :business-day
+    (:authority "cl-stack-calendars engine contract: a business day is no rest day and no holiday (loaded where a program is kept for EXPLAIN)")
+  (rule (business-day ?d) :- (day-status ?d 0)))
 
 (define-rule-module :nominal-observance
     (:authority "The rule's own :AUTHORITY: a holiday with no observance policy is observed on its nominal date")
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :none)))
 
-(define-rule-module :decree-transfers
-    (:authority "Government decree weekend transfers (e.g. Постановление Правительства РФ; cuti bersama; proclamations): the TO date is a day off")
-  (rule (observed ?d ?n) :- (transfer-to ?d ?n)))
-
 ;;; --- US: 5 U.S.C. § 6103(b) + EO 11582 § 3(a) ------------------------------
 
 (define-rule-module :us-federal-in-lieu
-    (:authority ("5 U.S.C. § 6103(b) (Saturday → preceding Friday)"
-                 "Exec. Order No. 11582 § 3(a) (Sunday → following Monday)")
-     :uri ("https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title5-section6103"
-           "https://www.federalregister.gov/executive-order/11582"))
+    (:authority ("5 U.S.C. § 6103(b)(1): instead of a holiday that occurs on a Saturday, the Friday immediately before is a legal public holiday (employees whose basic workweek is Monday through Friday); the text names no other day, also when that Friday is already a holiday"
+                 "Exec. Order No. 11582 § 3(a) (Sunday → the next workday)")
+     :uri ("https://www.govinfo.gov/content/pkg/USCODE-2023-title5/html/USCODE-2023-title5-partIII-subpartE-chap61-subchapI-sec6103.htm"
+           "https://www.archives.gov/federal-register/codification/executive-order/11582.html")
+     :needs ((weekday 6 7) next-day))
   (rule (in-lieu ?d ?n ?d) :- (nominal-live ?d ?n :us-federal-in-lieu) (not (weekend-dow ?d)))
   (rule (in-lieu ?f ?n ?d) :- (nominal-live ?d ?n :us-federal-in-lieu) (weekday ?d 6) (next-day ?f ?d))
   (rule (in-lieu ?m ?n ?d) :- (nominal-live ?d ?n :us-federal-in-lieu) (weekday ?d 7) (next-day ?d ?m))
@@ -104,32 +170,31 @@
   ;; is already one. Nothing vanishes; the coincidence is a fact to report.
   (rule (in-lieu-collision ?t ?n ?m) :- (in-lieu ?t ?n ?d) (nominal-live ?t ?m ?p) (/= ?n ?m)))
 
-;;; --- exclusive substitutes: one FIFO queue per policy -------------------
+;;; --- exclusive substitutes: first in, first out ---------------------------
 ;;;
-;;; A policy module says which nominal days ARRIVE (need a substitute) and
-;;; which days are FREE (may take one). The queue walks the window day by
-;;; day: the k-th arrival takes the k-th free day after it. Exclusivity and
-;;; date order come from the walk, not from the order rules are listed in.
+;;; A statute module says which nominal days ARRIVE (need a substitute day)
+;;; and on which queue. Queues differ by what a free day is:
+;;;   :WEEKDAY  no weekend day and not occupied (the weekend in force, #31);
+;;;   :WORKDAY  a working day ("рабочий день", "работен ден", "darbdiena"):
+;;;             a decree working Saturday counts, and not occupied.
+;;; Arrival keys are holiday names, so two holidays on one day take two days
+;;; in name order. Date order and exclusivity come from QUEUE-FORMS.
 
 (define-rule-module :substitute-queue
-    (:authority "Exclusive substitute days, assigned in date order (BFDA 1971 proclamations: Christmas and Boxing Day substitutes are distinct days; ТК РФ ст. 112 ч. 2)")
-  (rule (queue ?p) :- (arrive ?p ?d ?n))
-  (rule (arrive-day ?p ?d) :- (arrive ?p ?d ?n))
-  (rule (q-in ?p ?d 0 0) :- (queue ?p) (window-start ?d))
-  (rule (q-out ?p ?d ?a1 ?s) :- (q-in ?p ?d ?a ?s) (arrive-day ?p ?d) (succ ?a ?a1))
-  (rule (q-arrival ?p ?d ?a1) :- (q-in ?p ?d ?a ?s) (arrive-day ?p ?d) (succ ?a ?a1))
-  (rule (q-out ?p ?d ?a ?s1) :- (q-in ?p ?d ?a ?s) (not (arrive-day ?p ?d)) (free ?p ?d)
-        (< ?s ?a) (succ ?s ?s1))
-  (rule (q-served ?p ?d ?s1) :- (q-in ?p ?d ?a ?s) (not (arrive-day ?p ?d)) (free ?p ?d)
-        (< ?s ?a) (succ ?s ?s1))
-  (rule (q-out ?p ?d ?a ?s) :- (q-in ?p ?d ?a ?s) (not (arrive-day ?p ?d)) (not (free ?p ?d)))
-  (rule (q-out ?p ?d ?a ?s) :- (q-in ?p ?d ?a ?s) (not (arrive-day ?p ?d)) (free ?p ?d) (= ?s ?a))
-  (rule (q-in ?p ?e ?a ?s) :- (q-out ?p ?d ?a ?s) (next-day ?d ?e))
-  (rule (substitute ?p ?t ?h) :- (q-served ?p ?t ?k) (q-arrival ?p ?h ?k))
+    (:authority "Exclusive substitute days, assigned in date order: each holiday that needs a substitute takes the first free day after itself and after the previous one's (BFDA 1971 proclamations: Christmas and Boxing Day substitutes are distinct days; ТК РФ ст. 112 ч. 2; КТ чл. 154 ал. 2 'първият или първите два работни дни')")
+  (:queue arrive free sub)
+  (rule (free :weekday ?d) :- (sub-used :weekday) (day ?d) (not (weekend-dow ?d)) (not (occupied ?d)))
+  (rule (free :workday ?d) :- (sub-used :workday) (day ?d) (not (rest-dow ?d)) (not (occupied ?d)))
+  (rule (substitute ?q ?t ?h ?n) :- (sub ?q ?h ?n ?t))
   ;; A policy may cancel a placed substitute (SUB-CANCELLED); the day stays
   ;; taken, so no later substitute moves onto it.
-  (rule (observed ?t ?l) :- (substitute ?p ?t ?h) (arrive ?p ?h ?n) (sub-label ?n ?l)
-        (not (sub-cancelled ?p ?t ?h))))
+  (rule (observed ?t ?l) :- (sub ?q ?h ?n ?t) (sub-label ?n ?l) (not (sub-cancelled ?q ?t ?h))))
+
+(define-rule-module :backward-substitute
+    (:authority "A Saturday holiday observed on the nearest earlier weekday that is no weekend day and not occupied (the rule's own :AUTHORITY: exchange holiday rules, NYSE Rule 7.2)")
+  (rule (observed ?t ?l) :- (back-arrive ?h ?n)
+        (aggregate :max ?t ?d (back-free ?d) (< ?d ?h)) (sub-label ?n ?l))
+  (rule (back-free ?d) :- (day ?d) (not (weekend-dow ?d)) (not (occupied ?d))))
 
 (define-rule-module :uk-proclamation-substitute
     (:authority ("Banking and Financial Dealings Act 1971 s.1 & Sch.1; Royal Proclamations (substitute weekday when a bank holiday falls on a weekend — normally the following Monday; exclusive across Christmas/Boxing)")
@@ -137,31 +202,201 @@
   ;; The bank holiday is the substitute weekday; the weekend date itself is
   ;; not listed (gov.uk lists only the substitute).
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :uk-proclamation-substitute) (not (weekend-dow ?d)))
-  (rule (arrive :uk-proclamation-substitute ?d ?n) :-
-        (nominal-live ?d ?n :uk-proclamation-substitute) (weekend-dow ?d))
-  (rule (free :uk-proclamation-substitute ?d) :- (day ?d) (not (weekend-dow ?d)) (not (occupied ?d))))
+  (rule (arrive :weekday ?d ?n) :-
+        (nominal-live ?d ?n :uk-proclamation-substitute) (weekend-dow ?d)))
 
 (define-rule-module :ru-tk-112-transfer
     (:authority ("Трудовой кодекс РФ ст. 112 ч. 2 — при совпадении выходного и нерабочего праздничного дня выходной переносится на следующий после праздничного рабочий день; с 2013 г. (ФЗ от 23.04.2012 № 35-ФЗ) — за исключением выходных, совпадающих с праздниками 1–8 января"
                  "Трудовой кодекс РФ ст. 112 ч. 5 — Правительство РФ переносит выходные дни нормативным актом; перенесённый постановлением выходной не переносится повторно по ч. 2")
-     :uri ("https://www.consultant.ru/document/cons_doc_LAW_34683/"))
+     :uri ("https://www.consultant.ru/document/cons_doc_LAW_34683/")
+     :needs (ymd))
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :ru-tk-112-transfer))
   ;; ФЗ № 35-ФЗ (in force 2012-04-24, first applied to 2013): 1–8 January
   ;; holidays on a weekend move only by decree. Before 2013 they moved by ч. 2
   ;; like any other (КЗоТ ст. 65, ТК ст. 112 in its 2001 wording).
-  (rule (ru-new-year-block ?d) :- (ymd ?d ?y 1 ?dom) (<= ?dom 8) (>= ?y 2013))
-  (rule (arrive :ru-tk-112-transfer ?d ?n) :-
+  (rule (ru-new-year-block ?d) :- (nominal-live ?d ?n :ru-tk-112-transfer)
+        (ymd ?d ?y 1 ?dom) (<= ?dom 8) (>= ?y 2013))
+  ;; "следующий рабочий день": a decree working Saturday is a working day.
+  (rule (arrive :workday ?d ?n) :-
         (nominal-live ?d ?n :ru-tk-112-transfer) (weekend-dow ?d)
         (not (ru-new-year-block ?d)))
-  ;; "следующий рабочий день": a decree working Saturday is a working day.
-  (rule (free :ru-tk-112-transfer ?d) :- (day ?d) (not (rest-dow ?d)) (not (occupied ?d)))
   ;; ч. 5: a decree whose FROM is the holiday itself or its ч. 2 substitute day
   ;; moved that rest day elsewhere, so the substitute is no day off (2013-02-25,
   ;; 2014-02-24, 2019-02-25, 2025-02-24, 2025-03-10). The day stays taken.
-  (rule (sub-cancelled :ru-tk-112-transfer ?t ?h) :-
-        (substitute :ru-tk-112-transfer ?t ?h) (transfer-from ?h))
-  (rule (sub-cancelled :ru-tk-112-transfer ?t ?h) :-
-        (substitute :ru-tk-112-transfer ?t ?h) (transfer-from ?t)))
+  (rule (sub-cancelled :workday ?t ?h) :-
+        (sub :workday ?h ?n ?t) (nominal-live ?h ?n :ru-tk-112-transfer) (transfer-from ?h))
+  (rule (sub-cancelled :workday ?t ?h) :-
+        (sub :workday ?h ?n ?t) (nominal-live ?h ?n :ru-tk-112-transfer) (transfer-from ?t)))
+
+;;; Keep the holiday, add the next free day when it falls on a weekend.
+
+(define-rule-module :au-substitute-day
+    (:authority ("Fair Work Act 2009 (Cth) s. 115(2)-(3) — a day a State or Territory law substitutes for a listed holiday is the public holiday"
+                 "State and Territory public holiday acts — New Year's Day and Australia Day on a Saturday or Sunday add the following Monday; Christmas Day and Boxing Day on a weekend add the next free weekdays")
+     :uri ("https://www.legislation.gov.au/C2009A00028/latest/text"
+           "https://data.gov.au/data/dataset/australian-holidays-machine-readable-dataset"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :au-substitute-day))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :au-substitute-day) (weekend-dow ?d)))
+
+(define-rule-module :kz-holidays-law-art-5
+    (:authority ("Закон РК от 13 декабря 2001 года № 267 «О праздниках в Республике Казахстан», ст. 5 — при совпадении выходного и праздничного дней выходным днем является следующий после праздничного рабочий день")
+     :uri ("https://adilet.zan.kz/rus/docs/Z010000267_"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :kz-holidays-law-art-5))
+  ;; "следующий после праздничного рабочий день": the next working day.
+  (rule (arrive :workday ?d ?n) :- (nominal-live ?d ?n :kz-holidays-law-art-5) (weekend-dow ?d)))
+
+(define-rule-module :bg-kt-154-2
+    (:authority ("Кодекс на труда чл. 154, ал. 2 (ДВ бр. 105 от 30.12.2016, в сила от 01.01.2017) — когато официалните празници, с изключение на Великденските празници, съвпадат със събота и/или неделя, първият или първите два работни дни след тях са неприсъствени")
+     :uri ("https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=110584"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :bg-kt-154-2))
+  ;; "първият или първите два работни дни след тях": working days, one each.
+  (rule (arrive :workday ?d ?n) :- (nominal-live ?d ?n :bg-kt-154-2) (weekend-dow ?d)))
+
+(define-rule-module :lv-holidays-law-art-1
+    (:authority ("Likums \"Par svētku, atceres un atzīmējamām dienām\" 1. panta trešā daļa — ja svētku dienas 4. maijs un 18. novembris iekrīt sestdienā vai svētdienā, nākamo darbdienu nosaka par brīvdienu")
+     :uri ("https://likumi.lv/ta/id/72608"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :lv-holidays-law-art-1))
+  ;; "nākamo darbdienu": the next working day.
+  (rule (arrive :workday ?d ?n) :- (nominal-live ?d ?n :lv-holidays-law-art-1) (weekend-dow ?d)))
+
+(define-rule-module :substitute-next
+    (:authority "Mechanical atom :SUBSTITUTE-NEXT (exchange rule sets; the rule's own :AUTHORITY cites the exchange notice): the holiday stays, a weekend one adds the next free weekday")
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :substitute-next))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :substitute-next) (weekend-dow ?d)))
+
+;;; Keep the holiday, add the next free day when it falls on a Sunday.
+
+(define-rule-module :sn-loi-74-52-art-2
+    (:authority ("Loi n° 74-52 du 4 novembre 1974 relative à la fête nationale et aux fêtes légales, art. 2 — quand la Korité et la Tabaski tombent un dimanche, le lundi suivant est férié")
+     :uri ("https://web.archive.org/web/20250608105243/https://www.dri.gouv.sn/sites/default/files/an-documents/LOI%20N1974%2052%20DU%204%20NOVEMBRE%201974.pdf")
+     :needs ((weekday 6 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :sn-loi-74-52-art-2))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :sn-loi-74-52-art-2) (weekday ?d 7)))
+
+(define-rule-module :zw-cap-10-21-s-2-1
+    (:authority ("Public Holidays and Prohibition of Business Act [Chapter 10:21] s. 2(1) — (i) a public holiday on a Sunday makes the following Monday one; (ii) when 26 December is a Monday, the Tuesday following is one too")
+     :uri ("https://web.archive.org/web/20260417054800id_/https://zimlii.org/akn/zw/act/1969/19/eng@2016-12-31")
+     :needs ((weekday 6 7)))
+  ;; (i) and (ii) together: a Sunday holiday adds the next weekday that is not
+  ;; already a holiday (Christmas on a Sunday: Boxing Day Monday, Tuesday).
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :zw-cap-10-21-s-2-1))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :zw-cap-10-21-s-2-1) (weekday ?d 7)))
+
+(define-rule-module :zm-cap-272-s-2-2
+    (:authority ("Public Holidays Act (Cap. 272) s. 2(2) — when a public holiday falls on a Sunday, the following day is a public holiday")
+     :uri ("https://www.parliament.gov.zm/sites/default/files/documents/acts/Public%20Holidays%20Act.pdf")
+     :needs ((weekday 6 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :zm-cap-272-s-2-2))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :zm-cap-272-s-2-2) (weekday ?d 7)))
+
+(define-rule-module :sg-holidays-act-s-4-2
+    (:authority ("Holidays Act 1998 (Singapore) s. 4(2) — if any day specified in the Schedule falls on a Sunday, the day next following not being itself a public holiday is declared a public holiday; the Sunday stays one (s. 4(1))")
+     :uri ("https://sso.agc.gov.sg/Act/HA1998")
+     :needs ((weekday 6 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :sg-holidays-act-s-4-2))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :sg-holidays-act-s-4-2) (weekday ?d 7)))
+
+(define-rule-module :sunday-next
+    (:authority "Mechanical atom :SUNDAY-NEXT: a Sunday holiday stays and adds the next free weekday"
+     :needs ((weekday 6 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :sunday-next))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :sunday-next) (weekday ?d 7)))
+
+;;; Keep the holiday; a Sunday one adds the Monday only when it is free.
+
+(define-rule-module :za-public-holidays-act-s-2-1
+    (:authority ("Public Holidays Act 36 of 1994 s. 2(1) — whenever any public holiday falls on a Sunday, the following Monday shall be a public holiday; no further day when that Monday is already one (Home Affairs, 13 Oct 2005)")
+     :uri ("https://www.gov.za/sites/default/files/gcis_document/201409/act36of1994.pdf")
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :za-public-holidays-act-s-2-1))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :za-public-holidays-act-s-2-1) (weekday ?d 7)
+        (next-day ?d ?m) (not (weekend-dow ?m)) (not (occupied ?m)) (sub-label ?n ?l)))
+
+(define-rule-module :sunday-monday
+    (:authority "Mechanical atom :SUNDAY-MONDAY: a Sunday holiday stays and adds the Monday when that Monday is free"
+     :needs ((weekday 6 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :sunday-monday))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :sunday-monday) (weekday ?d 7)
+        (next-day ?d ?m) (not (weekend-dow ?m)) (not (occupied ?m)) (sub-label ?n ?l)))
+
+;;; The holiday moves: a Sunday one to the next free day.
+
+(define-rule-module :ke-cap-110-s-4
+    (:authority ("Public Holidays Act (Cap. 110) s. 4 (Act 2 of 1984) — where a day in Part I of the Schedule falls on a Sunday, the first succeeding day, not being a public holiday, shall be a public holiday and the first-mentioned day shall cease to be a public holiday")
+     :uri ("https://web.archive.org/web/20250118013422/https://new.kenyalaw.org/akn/ke/act/1912/21/eng@2024-04-26")
+     :needs ((weekday 6 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :ke-cap-110-s-4) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :ke-cap-110-s-4) (weekday ?d 7)))
+
+(define-rule-module :sunday-to-monday
+    (:authority "Mechanical atom :SUNDAY-TO-MONDAY (exchange rule sets): a Sunday holiday moves to the next free weekday; a Saturday one is not moved"
+     :needs ((weekday 6 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :sunday-to-monday) (not (weekday ?d 7)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :sunday-to-monday) (weekday ?d 7)))
+
+;;; The holiday moves: a weekend one to the next free day.
+
+(define-rule-module :mw-cap-18-05-s-4
+    (:authority ("Public Holidays Act (Cap. 18:05) s. 4 — a public holiday on a Saturday or Sunday ceases to be one and the next day that is not a Sunday or a public holiday is a public holiday")
+     :uri ("https://web.archive.org/web/20211202034241id_/https://malawilii.org/akn/mw/act/1967/11/eng@2014-12-31"))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :mw-cap-18-05-s-4) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :mw-cap-18-05-s-4) (weekend-dow ?d)))
+
+(define-rule-module :next-weekday
+    (:authority "Mechanical atoms :NEXT-WEEKDAY / :MONDAY: a weekend holiday moves to the next free weekday")
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n ?p) (next-weekday-policy ?p) (not (weekend-dow ?d)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n ?p) (next-weekday-policy ?p) (weekend-dow ?d))
+  (rule (next-weekday-policy :next-weekday))
+  (rule (next-weekday-policy :monday)))
+
+(define-rule-module :previous-weekday
+    (:authority "Mechanical atom :PREVIOUS-WEEKDAY: a weekend holiday moves to the nearest earlier free weekday")
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :previous-weekday) (not (weekend-dow ?d)))
+  (rule (back-arrive ?d ?n) :- (nominal-live ?d ?n :previous-weekday) (weekend-dow ?d)))
+
+;;; Saturday back, Sunday forward.
+
+(define-rule-module :nearest-weekday
+    (:authority "Mechanical atom :NEAREST-WEEKDAY (exchange rule sets; the rule's own :AUTHORITY cites the exchange): a weekend holiday moves to the nearest earlier free weekday, or, when the day before is a weekend day too, to the next free weekday")
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :nearest-weekday) (not (weekend-dow ?d)))
+  (rule (nw-day-before ?d ?e) :- (nominal-live ?d ?n :nearest-weekday) (weekend-dow ?d)
+        (aggregate :max ?e ?x (day ?x) (< ?x ?d)))
+  (rule (back-arrive ?d ?n) :- (nominal-live ?d ?n :nearest-weekday) (nw-day-before ?d ?e)
+        (not (weekend-dow ?e)))
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :nearest-weekday) (nw-day-before ?d ?e)
+        (weekend-dow ?e)))
+
+(define-rule-module :nyse-rule-7-2
+    (:authority ("NYSE Rule 7.2 (Holidays) — Saturday holiday → preceding Friday closed, Sunday holiday → following Monday closed, unless unusual business conditions exist such as the ending of a monthly or yearly accounting period (a Saturday New Year's Day leaves Friday Dec 31 open)")
+     :uri ("https://www.nyse.com/markets/hours-calendars")
+     :needs (month-start))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :nyse-rule-7-2) (not (weekend-dow ?d)))
+  (rule (nyse-day-before ?d ?e) :- (nominal-live ?d ?n :nyse-rule-7-2) (weekend-dow ?d)
+        (aggregate :max ?e ?x (day ?x) (< ?x ?d)))
+  ;; Sunday (the day before is a weekend day): the next free weekday.
+  (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :nyse-rule-7-2) (nyse-day-before ?d ?e)
+        (weekend-dow ?e))
+  ;; Saturday: the Friday, unless the Friday is the last weekday of its
+  ;; month (it ends an accounting period); then the Saturday stays as is.
+  (rule (nyse-friday ?d ?n ?f) :- (nominal-live ?d ?n :nyse-rule-7-2) (nyse-day-before ?d ?f)
+        (not (weekend-dow ?f)))
+  (rule (nyse-weekday ?x) :- (day ?x) (not (weekend-dow ?x)))
+  (rule (nyse-month-end ?f) :- (nyse-friday ?d ?n ?f) (aggregate :min ?g ?x (nyse-weekday ?x) (> ?x ?f))
+        (aggregate :min ?m ?y (month-start ?y) (> ?y ?f)) (<= ?m ?g))
+  (rule (observed ?d ?n) :- (nyse-friday ?d ?n ?f) (nyse-month-end ?f))
+  (rule (back-arrive ?d ?n) :- (nyse-friday ?d ?n ?f) (not (nyse-month-end ?f))))
+
+;;; --- :BRIDGE :ADJACENT ----------------------------------------------------
+
+(define-rule-module :bridge-adjacent
+    (:authority "A :BRIDGE :ADJACENT rule (only with an :AUTHORITY that cites a normative bridge): the Monday before a Tuesday holiday and the Friday after a Thursday holiday are days off too. No registered calendar uses it"
+     :needs ((weekday 2 4) next-day))
+  (rule (observed ?m ?n) :- (pre-bridge ?d ?n) (weekday ?d 2) (next-day ?m ?d))
+  (rule (observed ?f ?n) :- (pre-bridge ?d ?n) (weekday ?d 4) (next-day ?d ?f))
+  (rule (pre-bridge ?d ?n) :- (nominal-live ?d ?n ?p) (bridged ?n) (not (weekend-dow ?d))
+        (not (moved-away ?d ?n)))
+  (rule (moved-away ?d ?n) :- (arrive ?q ?d ?n))
+  (rule (moved-away ?d ?n) :- (back-arrive ?d ?n)))
 
 ;;; --- Japan: 祝日法 第3条 ---------------------------------------------------
 
@@ -171,7 +406,8 @@
 
 (define-rule-module :jp-kokumin-no-kyujitsu
     (:authority ("国民の祝日に関する法律第3条第3項 — その前日及び翌日が国民の祝日である日（国民の祝日でない日に限る。）は休日とする（昭和60年法律第103号）")
-     :uri ("https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"))
+     :uri ("https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html")
+     :needs ((weekday 6 7) next-day))
   ;; Sunday is excluded as the engine does (it is a rest day already, and a
   ;; 国民の休日 is not a 祝日, so it would never trigger 振替).
   (rule (observed ?m "国民の休日") :-
@@ -181,7 +417,8 @@
 (define-rule-module :jp-furikae
     (:authority ("国民の祝日に関する法律第3条第2項 — 祝日が日曜日に当たるとき、その日後においてその日に最も近い国民の祝日でない日を休日とする（平成19年法律第5号）"
                  "昭和48年法律第10号 (1973-04-12): 日曜日の祝日の翌日を休日とする")
-     :uri ("https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"))
+     :uri ("https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html")
+     :needs ((weekday 6 7) next-day))
   (rule (furikae-sunday ?d) :- (shukujitsu ?d) (weekday ?d 7) (era :furikae-from ?f) (>= ?d ?f))
   ;; 1973-04-12 .. 2006-12-31: the next day only, and only if it is not a 祝日.
   (rule (observed ?m "振替休日") :-
@@ -193,6 +430,228 @@
   (rule (furikae-walk ?d ?e2) :- (furikae-walk ?d ?e) (shukujitsu ?e) (next-day ?e ?e2))
   (rule (observed ?e "振替休日") :- (furikae-walk ?d ?e) (not (shukujitsu ?e))))
 
+;;; --- whole-year passes ----------------------------------------------------
+;;;
+;;; A pass reads the year's rule days (PRE-HOLIDAY) and decree days
+;;; (TRANSFER-TO) and adds PASS-OBSERVED days. Its exclusive days go through
+;;; a second queue (P-ARRIVE / P-FREE / P-SUB), a stratum above the first.
+
+(define-rule-module :pass-queue
+    (:authority "Exclusive substitute days of a whole-year pass, assigned in date order (each statute module below says which days arrive and which are free)")
+  (:queue p-arrive p-free p-sub))
+
+;;; Hong Kong: General Holidays Ordinance (Cap. 149).
+
+(define-rule-module :hk-cap149
+    (:authority ("General Holidays Ordinance (Cap. 149) Schedule items (b), (f), (j)-(n), (p): when the day falls on a Sunday, the day following it is a general holiday"
+                 "General Holidays Ordinance (Cap. 149) s. 6(2): when two general holidays fall on the same day, the next day that is not a Sunday or a general holiday is an additional general holiday")
+     :uri ("https://www.elegislation.gov.hk/hk/cap149")
+     :needs ((weekday 6 7) next-day))
+  (rule (hk-sunday-item "The first day of January"))
+  (rule (hk-sunday-item "Ching Ming Festival"))
+  (rule (hk-sunday-item "Labour Day"))
+  (rule (hk-sunday-item "The Birthday of the Buddha"))
+  (rule (hk-sunday-item "Tuen Ng Festival"))
+  (rule (hk-sunday-item "Hong Kong Special Administrative Region Establishment Day"))
+  (rule (hk-sunday-item "National Day"))
+  (rule (hk-sunday-item "Chung Yeung Festival"))
+  (rule (hk-following ?m ?l) :- (pre-holiday ?d ?n) (weekday ?d 7) (hk-sunday-item ?n)
+        (next-day ?d ?m) (label :hk ?n ?l))
+  (rule (pass-observed ?m ?l) :- (hk-following ?m ?l))
+  ;; s. 6(2): the general holidays of a day are its rule days and Schedule
+  ;; days (a "day following" counts). Each one after the first in name
+  ;; order needs an additional day.
+  (rule (hk-gh ?d ?n) :- (pre-holiday ?d ?n))
+  (rule (hk-gh ?d ?n) :- (hk-following ?d ?n))
+  (rule (hk-gh-day ?d) :- (hk-gh ?d ?n))
+  (rule (hk-first ?d ?f) :- (hk-gh-day ?d) (aggregate :min ?f ?n1 (hk-gh ?d ?n1)))
+  (rule (p-arrive :hk ?d ?n) :- (hk-gh ?d ?n) (hk-first ?d ?f) (> ?n ?f))
+  (rule (p-free :hk ?d) :- (p-sub-used :hk) (day ?d) (not (weekday ?d 7)) (not (hk-gh-day ?d)))
+  (rule (pass-observed ?t "Additional general holiday (Cap. 149 s. 6(2))") :- (p-sub :hk ?h ?n ?t)))
+
+;;; Korea: 관공서의 공휴일에 관한 규정 제3조 (대체공휴일), #84.
+
+(define-rule-module :kr-daeche-gonghyuil
+    (:authority ("관공서의 공휴일에 관한 규정 제3조 (대통령령 제24828호, 2013. 11. 5.): 설날·추석 연휴가 다른 공휴일과 겹치는 경우(일요일 포함), 어린이날이 토요일 또는 다른 공휴일과 겹치는 경우 그 날 다음의 첫 번째 비공휴일을 공휴일로 한다"
+                 "관공서의 공휴일에 관한 규정 제3조 (대통령령 제31930호, 2021. 8. 4.): 국경일·어린이날이 토요일이나 일요일과 겹치는 경우, 설날·추석 연휴가 일요일과 겹치는 경우, 그 공휴일이 다른 공휴일과 겹치는 경우 그 날 다음의 첫 번째 비공휴일; 제3조 ③ 대체공휴일이 토요일인 경우 그 다음 비공휴일"
+                 "대통령령 제33448호 (2023. 5. 4.): 부처님오신날·기독탄신일 추가; 대통령령 제36290호 (2026. 5. 1.): 노동절 추가"
+                 "관공서의 공휴일에 관한 규정 제2조 (공휴일의 종류: 제2호 국경일, 제4호 설날, 제5호 부처님오신날, 제6호 노동절, 제7호 어린이날, 제9호 추석, 제10호 기독탄신일)")
+     :uri ("https://www.law.go.kr/법령/관공서의공휴일에관한규정")
+     :needs ((weekday 6 7)))
+  ;; 제2조: which item each holiday name stands for.
+  (rule (kr-kind "3·1절" :national))
+  (rule (kr-kind "광복절" :national))
+  (rule (kr-kind "개천절" :national))
+  (rule (kr-kind "한글날" :national))
+  (rule (kr-kind "제헌절" :national))
+  (rule (kr-kind "설날 전날" :seol))
+  (rule (kr-kind "설날" :seol))
+  (rule (kr-kind "설날 다음 날" :seol))
+  (rule (kr-kind "추석 전날" :chuseok))
+  (rule (kr-kind "추석" :chuseok))
+  (rule (kr-kind "추석 다음 날" :chuseok))
+  (rule (kr-kind "석가탄신일" :buddha))
+  (rule (kr-kind "부처님오신날" :buddha))
+  (rule (kr-kind "노동절" :labor))
+  (rule (kr-kind "어린이날" :children))
+  (rule (kr-kind "기독탄신일" :xmas))
+  ;; Which version of 제3조 is in force on a holiday.
+  (rule (kr-era ?d :e2013) :- (pre-holiday ?d ?n) (era :kr-2013 ?a) (era :kr-2021 ?b) (>= ?d ?a) (< ?d ?b))
+  (rule (kr-era ?d :e2021) :- (pre-holiday ?d ?n) (era :kr-2021 ?b) (>= ?d ?b))
+  ;; 제24828호: 설날·추석 on a Sunday or another 공휴일; 어린이날 also on a Saturday.
+  (rule (kr-covered ?d ?n :sat) :- (kr-era ?d :e2013) (pre-holiday ?d ?n) (kr-kind ?n :children))
+  (rule (kr-covered ?d ?n :sun) :- (kr-era ?d :e2013) (pre-holiday ?d ?n) (kr-kind ?n ?k) (kr-2013-kind ?k))
+  (rule (kr-2013-kind :seol))
+  (rule (kr-2013-kind :chuseok))
+  (rule (kr-2013-kind :children))
+  ;; 제31930호, 제33448호, 제36290호: kinds covered on a Saturday or Sunday.
+  (rule (kr-weekend-kind ?d ?n) :- (kr-era ?d :e2021) (pre-holiday ?d ?n) (kr-kind ?n :national))
+  (rule (kr-weekend-kind ?d ?n) :- (kr-era ?d :e2021) (pre-holiday ?d ?n) (kr-kind ?n :children))
+  (rule (kr-weekend-kind ?d ?n) :- (kr-era ?d :e2021) (pre-holiday ?d ?n) (kr-kind ?n :buddha)
+        (era :kr-2023 ?c) (>= ?d ?c))
+  (rule (kr-weekend-kind ?d ?n) :- (kr-era ?d :e2021) (pre-holiday ?d ?n) (kr-kind ?n :xmas)
+        (era :kr-2023 ?c) (>= ?d ?c))
+  (rule (kr-weekend-kind ?d ?n) :- (kr-era ?d :e2021) (pre-holiday ?d ?n) (kr-kind ?n :labor)
+        (era :kr-2026 ?c) (>= ?d ?c))
+  (rule (kr-covered ?d ?n :sat) :- (kr-weekend-kind ?d ?n))
+  (rule (kr-covered ?d ?n :sun) :- (kr-weekend-kind ?d ?n))
+  (rule (kr-covered ?d ?n :sun) :- (kr-era ?d :e2021) (pre-holiday ?d ?n) (kr-kind ?n :seol))
+  (rule (kr-covered ?d ?n :sun) :- (kr-era ?d :e2021) (pre-holiday ?d ?n) (kr-kind ?n :chuseok))
+  ;; "다른 공휴일과 겹치는 경우": on a weekday, the Sunday kinds coinciding
+  ;; with another 공휴일 give one day for each holiday after the first.
+  (rule (kr-overlap ?d) :- (kr-covered ?d ?n :sun) (not (weekday ?d 6)) (not (weekday ?d 7)))
+  (rule (kr-first ?d ?f) :- (kr-overlap ?d) (aggregate :min ?f ?n1 (pre-holiday ?d ?n1)))
+  ;; Before 2021-08-04 a 대체공휴일 may be a Saturday; from then not (제3조 ③).
+  (rule (kr-queue ?d :kr-2013) :- (kr-era ?d :e2013))
+  (rule (kr-queue ?d :kr-2021) :- (kr-era ?d :e2021))
+  (rule (p-arrive ?q ?d ?n) :- (kr-covered ?d ?n :sat) (weekday ?d 6) (kr-queue ?d ?q))
+  (rule (p-arrive ?q ?d ?n) :- (kr-covered ?d ?n :sun) (weekday ?d 7) (kr-queue ?d ?q))
+  (rule (p-arrive ?q ?d ?n) :- (kr-overlap ?d) (kr-first ?d ?f) (pre-holiday ?d ?n) (> ?n ?f)
+        (kr-queue ?d ?q))
+  ;; 비공휴일: no Sunday, no 공휴일 of 제2조 (a rule day or a 임시공휴일).
+  (rule (kr-taken ?d) :- (pre-holiday ?d ?n))
+  (rule (kr-taken ?d) :- (transfer-to ?d ?n))
+  (rule (p-free :kr-2013 ?d) :- (p-sub-used :kr-2013) (day ?d) (not (weekday ?d 7)) (not (kr-taken ?d)))
+  (rule (p-free :kr-2021 ?d) :- (p-sub-used :kr-2021) (day ?d) (not (weekday ?d 7)) (not (weekday ?d 6))
+        (not (kr-taken ?d)))
+  (rule (pass-observed ?t "대체공휴일") :- (p-sub ?q ?h ?n ?t) (kr-queue ?h ?q)))
+
+;;; Malaysia: Holidays Act 1951 (Act 369) s. 3.
+
+(define-rule-module :my-cuti-ganti
+    (:authority ("Holidays Act 1951 (Act 369) s. 3 — where a public holiday falls on a Sunday (the weekly holiday in the Saturday/Sunday states), the day following shall be a public holiday, and where that day is itself a public holiday, the day after it; two holidays on one weekday give no extra day (JPM, 31 July 2024)")
+     :uri ("https://lom.agc.gov.my/act-detail.php?act=369")
+     :needs ((weekday 6 7)))
+  (rule (my-day ?d) :- (pre-holiday ?d ?n))
+  (rule (my-day ?d) :- (transfer-to ?d ?n))
+  ;; One per Sunday, however many holidays it has.
+  (rule (p-arrive :my ?d 0) :- (my-day ?d) (weekday ?d 7))
+  (rule (p-free :my ?d) :- (p-sub-used :my) (day ?d) (not (my-day ?d)))
+  (rule (pass-observed ?t "Cuti (Akta 369 s. 3)") :- (p-sub :my ?h ?k ?t)))
+
+;;; Thailand: วันหยุดชดเชย (Cabinet resolutions; BOT notices).
+
+(define-rule-module :th-substitute
+    (:authority ("มติ ครม. 26 ธ.ค. 2538 (สลค. ที่ นร 0205/ว 274 ลว. 27 ธ.ค. 2538): วันหยุดราชการประจำปีที่ตรงกับวันหยุดราชการประจำสัปดาห์ ให้เลื่อนไปหยุดในวันทำงานถัดไป (each holiday)"
+                 "มติ ครม. 1 พ.ค. 2544 (สลค. ด่วนที่สุด ที่ นร 0205/ว 83 ลว. 11 พ.ค. 2544), from 1 Jul 2001: ให้หยุดชดเชยได้ไม่เกิน ๑ วัน (one day per weekend); confirmed by มติ ครม. 3 ก.พ. 2547 (ว 38)")
+     :uri ("https://www.soc.go.th/wp-content/uploads//slkupload/44v83.pdf"
+           "https://www.soc.go.th/wp-content/uploads/slkupload/47v38.pdf")
+     :needs ((weekday 6 7) next-day))
+  (rule (th-songkran-name "Songkran (วันสงกรานต์)"))
+  ;; The rule in force on a day.
+  (rule (th-rule ?d :each) :- (th-weekend-day ?d) (era :th-each ?a) (era :th-one ?b) (>= ?d ?a) (< ?d ?b))
+  (rule (th-rule ?d :one) :- (th-weekend-day ?d) (era :th-one ?b) (>= ?d ?b))
+  (rule (th-weekend-day ?d) :- (day ?d) (weekday ?d 6))
+  (rule (th-weekend-day ?d) :- (day ?d) (weekday ?d 7))
+  ;; A weekend holiday, grouped by the Sunday of its weekend.
+  (rule (th-hol ?d ?n) :- (pre-holiday ?d ?n) (th-rule ?d ?r) (not (th-no-substitute ?n)))
+  (rule (th-sunday ?d ?s) :- (th-hol ?d ?n) (weekday ?d 6) (next-day ?d ?s))
+  (rule (th-sunday ?d ?d) :- (th-hol ?d ?n) (weekday ?d 7))
+  ;; Units: each day with a holiday that is not Songkran; each Songkran day
+  ;; (government) or each after the first of the weekend (TH-BANK module).
+  (rule (th-unit ?s ?d) :- (th-hol ?d ?n) (not (th-songkran-name ?n)) (th-sunday ?d ?s))
+  (rule (th-songkran ?s ?d) :- (th-hol ?d ?n) (th-songkran-name ?n) (th-sunday ?d ?s))
+  (rule (th-first-unit ?s ?f) :- (th-group ?s) (aggregate :min ?f ?u (th-unit ?s ?u)))
+  (rule (th-group ?s) :- (th-unit ?s ?d))
+  (rule (p-arrive :th ?s ?d) :- (th-unit ?s ?d) (th-rule ?s :each))
+  (rule (p-arrive :th ?s ?d) :- (th-first-unit ?s ?d) (th-rule ?s :one))
+  ;; A working day: Monday-Friday, no holiday, rule or data day.
+  (rule (th-taken ?d) :- (pre-holiday ?d ?n))
+  (rule (th-taken ?d) :- (transfer-to ?d ?n))
+  (rule (p-free :th ?d) :- (p-sub-used :th) (day ?d) (not (weekday ?d 6)) (not (weekday ?d 7))
+        (not (th-taken ?d)))
+  (rule (pass-observed ?t ?l) :- (p-sub :th ?s ?d ?t) (label :th ?s ?l)))
+
+(define-rule-module :th-government-units
+    (:authority "วันหยุดชดเชยของทางราชการ: each Songkran day on a weekend counts")
+  (rule (th-unit ?s ?d) :- (th-songkran ?s ?d)))
+
+(define-rule-module :th-bank-units
+    (:authority ("ประกาศ ธปท. เรื่อง วันหยุดทำการของธนาคารพาณิชย์ (2555) หมายเหตุ 1/ (the 2547 Cabinet rule), 3/ (the mid-year closing day has no substitute); every BOT list 2000–2027: Songkran's weekend days give one day less")
+     :uri ("https://www.bot.or.th/th/financial-institutions/holidays.html"))
+  (rule (th-no-substitute "Mid-year closing day (วันหยุดภาคครึ่งปี)"))
+  (rule (th-songkran-first ?s ?f) :- (th-songkran ?s ?d) (aggregate :min ?f ?x (th-songkran ?s ?x)))
+  (rule (th-unit ?s ?d) :- (th-songkran ?s ?d) (th-songkran-first ?s ?f) (> ?d ?f)))
+
+;;; Taiwan: 補假.
+
+(define-rule-module :tw-bujia
+    (:authority ("公務人員週休二日實施辦法 第3條 (2002-08-30 修正, from 2003): 除夕、春節 on a Saturday or Sunday get 補假 on the following workdays"
+                 "紀念日及節日實施辦法 第5條之1 (from 2015) / 紀念日及節日實施條例 第8條: a day off on a Saturday gives the workday before, on a Sunday the workday after"
+                 "紀念日及節日實施辦法 第5條 (from 2013): 兒童節 on the same day as 民族掃墓節 is moved to the day before, or the day after when it is a Thursday")
+     :uri ("https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0020095"
+           "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=S0020021")
+     :needs ((weekday 4 6 7) next-day))
+  (rule (tw-spring-name "小年夜"))
+  (rule (tw-spring-name "農曆除夕"))
+  (rule (tw-spring-name "春節"))
+  (rule (tw-weekend ?d) :- (day ?d) (weekday ?d 6))
+  (rule (tw-weekend ?d) :- (day ?d) (weekday ?d 7))
+  (rule (tw-taken ?d) :- (pre-holiday ?d ?n))
+  (rule (tw-taken ?d) :- (transfer-to ?d ?n))
+  (rule (p-free :tw ?d) :- (day ?d) (not (tw-weekend ?d)) (not (tw-taken ?d)))
+  ;; 第5條: 兒童節 on 民族掃墓節.
+  (rule (tw-children-clash ?d) :- (pre-holiday ?d "兒童節") (pre-holiday ?d "民族掃墓節")
+        (era :tw-children-from ?c) (>= ?d ?c))
+  (rule (tw-children-day ?e) :- (tw-children-clash ?d) (not (weekday ?d 4)) (next-day ?e ?d))
+  (rule (tw-children-day ?e) :- (tw-children-clash ?d) (weekday ?d 4) (next-day ?d ?e))
+  (rule (pass-observed ?e "兒童節 (與民族掃墓節同日)") :- (tw-children-moved-to ?e))
+  (rule (tw-children-moved-to ?e) :- (tw-children-day ?e) (not (tw-weekend ?e)))
+  ;; The moved 兒童節 is taken before any 補假 is placed (2020: 兒童節 Fri 3
+  ;; April, 民族掃墓節 Sat 4 April → 補假 Thu 2 April).
+  (rule (tw-taken ?e) :- (tw-children-moved-to ?e))
+  ;; 第5條之1: a weekend day off (not 春節, and 兒童節 at its moved day).
+  (rule (tw-day-off ?d ?n) :- (pre-holiday ?d ?n) (not (tw-spring-name ?n)) (not (tw-children-moved ?d ?n)))
+  (rule (tw-day-off ?e "兒童節") :- (tw-children-day ?e))
+  (rule (tw-children-moved ?d "兒童節") :- (tw-children-clash ?d))
+  (rule (tw-weekend-off ?d ?n) :- (tw-day-off ?d ?n) (tw-weekend ?d) (era :tw-weekend-from ?w) (>= ?d ?w))
+  (rule (p-arrive :tw ?d ?n) :- (tw-weekend-off ?d ?n) (weekday ?d 7))
+  (rule (pass-observed ?t ?l) :- (tw-weekend-off ?d ?n) (weekday ?d 6)
+        (aggregate :max ?t ?x (p-free :tw ?x) (< ?x ?d)) (label :tw ?n ?l))
+  (rule (pass-observed ?t ?l) :- (p-sub :tw ?h ?n ?t) (label :tw ?n ?l))
+  ;; 第3條: weekend 春節 days, one 補假 each after the last 春節 day.
+  (rule (tw-spring ?d) :- (pre-holiday ?d ?n) (tw-spring-name ?n) (era :tw-spring-from ?s) (>= ?d ?s))
+  (rule (tw-spring-end ?e) :- (tw-spring ?e) (next-day ?e ?f) (not (tw-spring ?f)))
+  (rule (tw-spring-arrival ?h ?d) :- (tw-spring ?d) (tw-weekend ?d)
+        (aggregate :min ?h ?y (tw-spring-end ?y) (>= ?y ?d)))
+  (rule (p-arrive :tw ?h ?d) :- (tw-spring-arrival ?h ?d))
+  (rule (pass-observed ?t "補假 (春節)") :- (p-sub :tw ?h ?d ?t) (tw-spring-arrival ?h ?d)))
+
+;;; Vietnam: nghỉ bù.
+
+(define-rule-module :vn-nghi-bu
+    (:authority ("Bộ luật Lao động 1994 Điều 73; Bộ luật Lao động 2012 Điều 115(3); Bộ luật Lao động 2019 Điều 111(3): nếu ngày nghỉ lễ, tết trùng vào ngày nghỉ hằng tuần thì người lao động được nghỉ bù vào ngày làm việc kế tiếp"
+                 "QĐ 188/1999/QĐ-TTg: cán bộ, công chức nghỉ thứ Bảy và Chủ nhật từ 02/10/1999 (Chủ nhật trước đó)")
+     :uri ("https://thuvienphapluat.vn/van-ban/Lao-dong-Tien-luong/Bo-Luat-lao-dong-2019-333670.aspx")
+     :needs ((weekday 6 7)))
+  (rule (vn-rest ?d) :- (day ?d) (weekday ?d 7))
+  (rule (vn-rest ?d) :- (day ?d) (weekday ?d 6) (era :vn-two-day-rest ?e) (>= ?d ?e))
+  (rule (vn-taken ?d) :- (pre-holiday ?d ?n))
+  (rule (vn-taken ?d) :- (transfer-to ?d ?n))
+  (rule (p-arrive :vn ?d ?n) :- (pre-holiday ?d ?n) (vn-rest ?d))
+  (rule (p-free :vn ?d) :- (p-sub-used :vn) (day ?d) (not (vn-rest ?d)) (not (vn-taken ?d)))
+  (rule (pass-observed ?t ?l) :- (p-sub :vn ?h ?n ?t) (label :vn ?n ?l)))
+
 ;;; --- composite calendars (#29) ------------------------------------------
 ;;;
 ;;; Facts: (constituent C), (day D), (member-holiday C D NAME),
@@ -203,7 +662,9 @@
   (rule (holiday ?d ?n) :- (member-holiday ?c ?d ?n))
   (rule (holiday-day ?d) :- (holiday ?d ?n))
   (rule (blocked ?d) :- (constituent ?c) (day ?d) (not (member-business ?c ?d)))
-  (rule (business-day ?d) :- (day ?d) (not (blocked ?d))))
+  (rule (business-day ?d) :- (day ?d) (not (blocked ?d)))
+  (rule (day-status ?d ?n) :- (holiday ?d ?n))
+  (rule (day-status ?d 0) :- (business-day ?d)))
 
 (define-rule-module :composite-intersection
     (:authority "A day is a holiday only when every constituent has one (no constituents: no holidays), and a business day when any constituent works (cl-stack-calendars#29)")
@@ -212,4 +673,6 @@
   (rule (member-holiday-day ?c ?d) :- (member-holiday ?c ?d ?n))
   (rule (holiday-day ?d) :- (day ?d) (has-constituent :yes) (not (missing ?d)))
   (rule (holiday ?d ?n) :- (holiday-day ?d) (member-holiday ?c ?d ?n))
-  (rule (business-day ?d) :- (member-business ?c ?d)))
+  (rule (business-day ?d) :- (member-business ?c ?d))
+  (rule (day-status ?d ?n) :- (holiday ?d ?n))
+  (rule (day-status ?d 0) :- (business-day ?d)))

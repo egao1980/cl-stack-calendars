@@ -176,18 +176,83 @@ and the shadow: (ISO OLD-HOLIDAY-NAME NEW-HOLIDAY-NAME OLD-BUSINESS NEW-BUSINESS
     (ok (equal ab '(("2022-05-01" "A") ("2022-05-02" "B") ("2022-05-03" "A"))))))
 
 (deftest in-lieu-never-vanishes
-  ;; § 6103(b) reads unconditionally: the in-lieu Friday is the holiday even
-  ;; when another holiday is on it. Both names stay.
+  ;; Decided in phase 2 (docs/LOGIC-MIGRATION.md §4.1): 5 U.S.C. § 6103(b)(1)
+  ;; names "the Friday immediately before" and no other day; EO 11582 § 3
+  ;; covers Sundays only. So the in-lieu Friday is the holiday even when
+  ;; another holiday is on it, and both names stay.
   (ok (equal (listing (make-instance 'probe-nearest) 2021 12 20 2021 12 31)
              '(("2021-12-24" "Eve; Xmas"))))
-  ;; Kept difference: the engine places the in-lieu day on the first free
-  ;; weekday before the Saturday, so Xmas moves on to Thursday 23rd.
+  (ok (not (logic-holiday-p (make-instance 'probe-nearest) (dt:make-date 2021 12 23)))
+      "Thursday 23rd is no holiday")
+  (let ((p (year-model-program (build-year-model (make-instance 'probe-nearest) 2021 :keep-program t))))
+    (ok (lp:holds-p p (list 'cl-stack-calendars/logic::in-lieu-collision
+                            (dt:date-rd (dt:make-date 2021 12 24)) "Xmas" "Eve"))
+        "the collision is reported as a fact"))
+  ;; The engine moves Xmas on to Thursday 23rd (no registered calendar has
+  ;; such a collision in 1990-2050); it is the wrong side (#160).
   (format t "~&;; engine, probe-nearest 2021-12-23: ~s~%"
           (multiple-value-list (cal:holiday-p (make-instance 'probe-nearest) (dt:make-date 2021 12 23)))))
 
 (deftest substitutes-cross-new-year
   (ok (equal (listing (make-instance 'probe-ny) 2022 12 28 2023 1 6)
              '(("2023-01-02" "NYE") ("2023-01-03" "NY")))))
+
+;;; --- phase 2: every policy and pass ---------------------------------------
+
+(defparameter *phase-2-codes*
+  '("AU" "KZ" "BG" "LV" "SN" "ZA" "KE" "ZW" "ZM" "SG" "MW" "HK" "KR" "MY" "MY-KUL"
+    "TH" "TH-BANK" "TW" "VN" "NYSE rules" "CME rules" "CME-GRAINS rules" "IFEU rules"
+    "XSES rules" "XDUB rules" "XTSE rules")
+  "One calendar per statute module, pass and exchange atom of phase 2.")
+
+(deftest phase-2-modules-2015-2030
+  ;; Each new module against the engine over 16 years (the full 1990-2050
+  ;; sweep is opt-in). No calendar may signal UNSUPPORTED-OBSERVANCE.
+  (let ((entries (registered-rule-calendars)))
+    (dolist (code *phase-2-codes*)
+      (let ((c (funcall (cdr (assoc code entries :test #'string=)) 2015)))
+        (report code
+                (handler-case (fast-day-diffs c 2015 2030)
+                  (unsupported-observance (e) (list :unsupported (unsupported-observance-policy e))))
+                '())))))
+
+(deftest statute-probes
+  (flet ((h (code y m d) (logic-holiday-p (cal:find-calendar code) (dt:make-date y m d))))
+    ;; 규정 제3조 (제33448호): 어린이날 and 부처님오신날 on Mon 5 May 2025 → one day, 6 May.
+    (ok (equal (multiple-value-list (h "KR" 2025 5 6)) '(t "대체공휴일")) "KR 2025-05-06")
+    (ok (not (h "KR" 2025 5 7)) "KR 2025-05-07: one day for the second holiday only")
+    ;; 紀念日及節日實施辦法 第5條: 兒童節 Fri 3 April 2020, 民族掃墓節 Sat 4 April → 補假 Thu 2 April.
+    (ok (h "TW" 2020 4 3) "TW 2020-04-03 兒童節")
+    (ok (equal (nth-value 1 (h "TW" 2020 4 2)) "補假 (民族掃墓節)") "TW 2020-04-02 補假")
+    ;; Act 369 s. 3: Sunday 31 Dec 2006 → 1 Jan is New Year's Day → 2 Jan 2007 (#159).
+    (ok (h "MY-KUL" 2007 1 2) "MY-KUL 2007-01-02 (adjudicated, engine wrong)"))
+  ;; NYSE Rule 7.2: Saturday 1 Jan 2022 leaves Friday 31 Dec 2021 open.
+  (let ((nyse (cal::exchange-calendar-rules (cal:find-calendar "NYSE"))))
+    (ok (not (logic-holiday-p nyse (dt:make-date 2021 12 31))) "NYSE 2021-12-31 open")
+    (ok (logic-holiday-p nyse (dt:make-date 2021 12 24)) "NYSE 2021-12-24 closed (Christmas Sat)")))
+
+(cal:define-calendar probe-bridge ()
+  (:fixed "B" 5 2 :bridge :adjacent :authority "x"))
+
+(deftest bridge-adjacent
+  ;; No registered calendar has a bridge; the module keeps parity anyway.
+  (let ((c (make-instance 'probe-bridge)))
+    (ok (equal (listing c 2023 4 28 2023 5 5) '(("2023-05-01" "B") ("2023-05-02" "B")))
+        "Tue 2 May 2023 bridges Mon 1 May")
+    (ok (equal (listing c 2024 4 28 2024 5 5) '(("2024-05-02" "B") ("2024-05-03" "B")))
+        "Thu 2 May 2024 bridges Fri 3 May")
+    (ok (null (fast-day-diffs c 2015 2030)) "engine agrees")))
+
+;;; --- #93: knowledge time on data facts -----------------------------------
+
+(deftest decree-facts-carry-issued-and-published
+  ;; data/th rows carry :issued and :published; the year facts keep them as
+  ;; (KNOWN KIND RD ISSUED PUBLISHED) for a later :as-known-on (#93).
+  (let* ((facts (calendar-year-facts (cal:find-calendar "TH") 2024))
+         (known (remove 'cl-stack-calendars/logic::known facts :key #'first :test-not #'eq)))
+    (ok (find :transfer-to known :key #'second) "TH 2024: a decree day off with its dates")
+    (ok (every (lambda (k) (or (integerp (fourth k)) (eq (fourth k) :unknown))) known))
+    (ok (find :era known :key #'second) "the substitute-rule eras with the resolutions' dates")))
 
 ;;; --- #29: composite precedence --------------------------------------------
 
@@ -351,12 +416,13 @@ inside registered exchange calendars (\"XNYS rules\"), by label."
                                      (lambda (y) (funcall f :year y))))))
 
 (defun sweep (entries y0 y1 &key (stream *standard-output*))
-  "FAST-DAY-DIFFS over Y0..Y1 for each entry (LABEL . CALENDAR-FOR-YEAR),
-with unsupported policies observed on their nominal date (CONTINUE). A
-per-year entry is compared on its own year only. Prints one line per entry
-with a difference or an unsupported feature, then a summary; returns
-((LABEL COUNT UNSUPPORTED) …) for the entries that differ."
-  (let ((multi 0) (multi-cals 0) (t-old 0.0) (t-new 0.0) (rows '()))
+  "FAST-DAY-DIFFS over Y0..Y1 for each entry (LABEL . CALENDAR-FOR-YEAR). A
+per-year entry is compared on its own year only. Every UNSUPPORTED-OBSERVANCE
+is recorded and answered with CONTINUE. Prints one line per entry with a
+difference or an unsupported feature, then a summary. Returns two values:
+((LABEL ISO OLD NEW OLD-BUSINESS NEW-BUSINESS) …) for every differing day,
+and ((LABEL . POLICIES) …) for the entries that signalled."
+  (let ((multi 0) (multi-cals 0) (t-old 0.0) (t-new 0.0) (rows '()) (unsupported-rows '()))
     (dolist (entry entries)
       (destructuring-bind (label . cal-for) entry
         (let* ((unsupported '())
@@ -379,14 +445,15 @@ with a difference or an unsupported feature, then a summary; returns
                          append (fast-day-diffs c y y)))))
           (when (plusp here) (incf multi-cals) (incf multi here))
           (when (or diffs unsupported)
-            (format stream "~&;; ~a | ~d | ~s | ~s~%" label (length diffs) unsupported
-                    (subseq diffs 0 (min 2 (length diffs)))))
-          (when diffs (push (list label (length diffs) unsupported) rows)))))
+            (format stream "~&;; ~a | ~d | ~s~%~{;;    ~s~%~}" label (length diffs) unsupported diffs))
+          (when unsupported (push (cons label unsupported) unsupported-rows))
+          (dolist (d diffs) (push (cons label d) rows)))))
     (format stream "~&;; sweep ~d-~d: ~d calendars, ~d differ (~d days); ~d days keep several names in ~d calendars; ~
 year models ~,1f s (logic) vs ~,1f s (engine, 3 maps per year)~%"
-            y0 y1 (length entries) (length rows) (reduce #'+ rows :key #'second)
-            multi multi-cals t-new t-old)
-    (nreverse rows)))
+            y0 y1 (length entries)
+            (length (remove-duplicates (mapcar #'first rows) :test #'string=))
+            (length rows) multi multi-cals t-new t-old)
+    (values (nreverse rows) (nreverse unsupported-rows))))
 
 (defun composite-diffs (composite y0 y1)
   "Days in Y0..Y1 where the registered COMPOSITE and COMPOSITE-YEAR-MODEL
@@ -416,54 +483,64 @@ differ on holiday or business status: (ISO OLD-H NEW-H OLD-B NEW-B)."
                               (length diffs) (subseq diffs 0 (min 2 (length diffs))))
                       (list code (length diffs))))))
 
+(defparameter *adjudicated-file*
+  (asdf:system-relative-pathname "cl-stack-calendars" "tests/logic/adjudicated-differences.sexp"))
+
+(defun adjudicated-days ()
+  "(LABEL ISO) of every entry in tests/logic/adjudicated-differences.sexp."
+  (with-open-file (in *adjudicated-file* :external-format :utf-8)
+    (let ((*read-eval* nil) (*package* (find-package '#:cl-stack-calendars/logic/tests)))
+      (loop for e in (read in)
+            collect (list (getf e :calendar) (getf e :date))))))
+
+(defun sweep-days (rows)
+  (sort (mapcar (lambda (r) (list (first r) (second r))) rows)
+        (lambda (a b) (or (string< (first a) (first b))
+                          (and (string= (first a) (first b)) (string< (second a) (second b)))))))
+
 (deftest sweep-all-registered-1990-2050
   ;; Every registered RULE-CALENDAR (and exchange rule set), 1990-2050, then
-  ;; every per-year constructor on each year. Phase 1 records the counts in
-  ;; docs/LOGIC-MIGRATION.md (Phase 2 inventory); phase 2 turns them into an
-  ;; exact adjudicated list. Opt-in.
+  ;; every per-year constructor on each year, then the composites. The day
+  ;; differences must be exactly the adjudicated list (a new or a vanished
+  ;; difference fails), and no calendar may signal UNSUPPORTED-OBSERVANCE.
+  ;; Opt-in: about 40 s.
   (if (uiop:getenv "CAL_LOGIC_SWEEP")
-      (let ((classes (make-hash-table)))
-        (dolist (code (cal:list-registered-calendars))
-          (let ((c (cal:find-calendar code)))
-            (incf (gethash (if (typep c 'cal::rule-calendar) 'rule-calendar (type-of c)) classes 0))))
-        (format t "~&;; registered calendars by class:~%")
-        (maphash (lambda (k v) (format t ";;   ~a ~d~%" k v)) classes)))
-  (if (uiop:getenv "CAL_LOGIC_SWEEP")
-      (let ((rows (progn (print-features (registered-rule-calendars) 1990 2050)
-                         (sweep (registered-rule-calendars) 1990 2050)))
-            (per-year (sweep (per-year-entries) 1990 2050)))
-        (dolist (code '("USFED" "GBLO" "JP" "RU"))
-          (ok (not (find code rows :key #'first :test #'string=)) code))
-        ;; Phase 1 bound: a calendar differs only through a feature the
-        ;; shadow does not have yet (the Phase 2 inventory).
-        (ok (every #'third rows) "every registered difference has an unsupported feature")
-        (ok (every #'third per-year) "every per-year difference has an unsupported feature")
-        (sweep-composites 1990 2050)
-        (ok (not (find "russian-holidays-calendar :year" per-year :key #'first :test #'string=))
-            "RU :year"))
+      (multiple-value-bind (rows unsupported)
+          (progn (print-features (registered-rule-calendars) 1990 2050)
+                 (sweep (registered-rule-calendars) 1990 2050))
+        (multiple-value-bind (per-year per-year-unsupported) (sweep (per-year-entries) 1990 2050)
+          (let ((got (sweep-days (append rows per-year)))
+                (want (sweep-days (adjudicated-days))))
+            (report "day differences = adjudicated list" got want))
+          (report "registered: unsupported-observance" unsupported '())
+          (report "per-year: unsupported-observance" per-year-unsupported '())
+          (report "composites" (remove 0 (sweep-composites 1990 2050) :key #'second) '())))
       (skip "set CAL_LOGIC_SWEEP=1 for the 1990-2050 sweep of every registered calendar")))
+
+;;; Phase 2 target: cold HOLIDAYS-BETWEEN 2000-2040 within 3x of the engine
+;;; on KR, CN, JP, RU and TH. Printed, not asserted (timings vary by host).
 
 (deftest performance-numbers
   ;; For docs/LOGIC-MIGRATION.md §5: cold HOLIDAYS-BETWEEN 2000-2040 on both
-  ;; engines, then warm BUSINESS-DAY-P. Unsupported policies observe their
-  ;; nominal date, so KR/CN timings cover the shadow's present rule set.
+  ;; engines (the shared rule program warmed by one other year first), then
+  ;; warm BUSINESS-DAY-P.
   (if (uiop:getenv "CAL_LOGIC_SWEEP")
-      (with-unsupported-as-nominal
-        (dolist (code '("KR" "CN" "JP" "RU" "GBLO" "USFED"))
-          (let* ((c (cal:find-calendar code))
-                 (a (dt:make-date 2000 1 1)) (b (dt:make-date 2040 12 31))
-                 (old (progn (cal:clear-calendar-cache c)
-                             (seconds (lambda () (cal:holidays-between c a b)))))
-                 (new (progn (clear-logic-cache c)
-                             (seconds (lambda () (logic-holidays-between c a b)))))
-                 (warm (seconds (lambda ()
-                                  (loop for rd from (dt:date-rd a) to (dt:date-rd b)
-                                        do (logic-business-day-p c (dt:date-from-rd rd))))))
-                 (warm-old (seconds (lambda ()
-                                      (loop for rd from (dt:date-rd a) to (dt:date-rd b)
-                                            do (cal:business-day-p c (dt:date-from-rd rd)))))))
-            (format t "~&;; perf ~a: holidays-between 2000-2040 cold engine ~,3f s, shadow ~,3f s; ~
+      (dolist (code '("KR" "CN" "JP" "RU" "TH" "GBLO" "USFED"))
+        (let* ((c (cal:find-calendar code))
+               (a (dt:make-date 2000 1 1)) (b (dt:make-date 2040 12 31))
+               (old (progn (cal:clear-calendar-cache c)
+                           (seconds (lambda () (cal:holidays-between c a b)))))
+               (new (progn (logic-holiday-p c (dt:make-date 1990 6 1))
+                           (cal:clear-calendar-cache c)
+                           (seconds (lambda () (logic-holidays-between c a b)))))
+               (warm (seconds (lambda ()
+                                (loop for rd from (dt:date-rd a) to (dt:date-rd b)
+                                      do (logic-business-day-p c (dt:date-from-rd rd))))))
+               (warm-old (seconds (lambda ()
+                                    (loop for rd from (dt:date-rd a) to (dt:date-rd b)
+                                          do (cal:business-day-p c (dt:date-from-rd rd)))))))
+          (format t "~&;; perf ~a: holidays-between 2000-2040 cold engine ~,3f s, shadow ~,3f s (~,1fx); ~
 14975 business-day-p warm engine ~,1f ms, shadow ~,1f ms~%"
-                    code old new (* 1000 warm-old) (* 1000 warm))
-            (ok t code))))
+                  code old new (/ new (max old 1e-6)) (* 1000 warm-old) (* 1000 warm))
+          (ok t code)))
       (skip "set CAL_LOGIC_SWEEP=1")))

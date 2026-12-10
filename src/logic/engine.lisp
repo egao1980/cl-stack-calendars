@@ -24,10 +24,17 @@
 (defvar *module-rules* (stack-atomic:make-atomic-reference :value '())
   "Alist: list of module names → parsed RULE objects (parsed once).")
 
+(defvar *rule-programs* (stack-atomic:make-atomic-reference :value '())
+  "Alist: list of module names → a program holding only those modules' rules,
+stratified once. Year facts are never written into it: each year reads it
+with :ASSUME (an overlay), so one program serves every calendar and year
+that loads the same modules, from any thread.")
+
 (defun clear-logic-cache (&optional calendar)
   "Drop the parsed rules, and CALENDAR's year models when given. SETF of a
 calendar slot drops its year models by itself."
   (stack-atomic:atomic-reference-swap *module-rules* '())
+  (stack-atomic:atomic-reference-swap *rule-programs* '())
   (when calendar (cal:clear-calendar-cache calendar))
   nil)
 
@@ -38,36 +45,56 @@ calendar slot drops its year models by itself."
          *module-rules* (lambda (old) (acons modules rules old)))
         rules)))
 
+(defun %model-facts (program relation)
+  "RELATION's facts in PROGRAM's model, unsorted (LOGIC-PROTOCOL:PROGRAM-FACTS
+sorts them by TERM<, which costs more than the read)."
+  (lp:backend-facts (lp:program-backend program) (lp:program-state program) relation))
+
 (defun %read-model (program year)
-  (let ((model (%make-year-model :year year :program program)))
-    (multiple-value-bind (lo hi)
-        (values (dt:date-rd (dt:make-date year 1 1))
-                (dt:date-rd (dt:make-date year 12 31)))
-      (dolist (f (lp:program-facts program :relation 'holiday))
-        (destructuring-bind (rd name) (rest f)
-          (when (<= lo rd hi)
-            (push name (gethash rd (year-model-holidays model))))))
-      (dolist (f (lp:program-facts program :relation 'business-day))
-        (let ((rd (second f)))
-          (when (<= lo rd hi)
-            (setf (gethash rd (year-model-business model)) t)))))
+  "The YEAR-MODEL of PROGRAM's DAY-STATUS facts (kept in the model for EXPLAIN)."
+  (let ((model (%model-from-answers
+                (mapcar (lambda (f) (list (cons '?d (second f)) (cons '?n (third f))))
+                        (%model-facts program 'day-status))
+                year)))
+    (setf (year-model-program model) program)
+    model))
+
+(defun %rule-program (modules)
+  (or (cdr (assoc modules (stack-atomic:atomic-reference-value *rule-programs*) :test #'equal))
+      (let ((program (lp:make-program :rules (%rules-for modules))))
+        (stack-atomic:atomic-reference-update
+         *rule-programs* (lambda (old) (acons modules program old)))
+        program)))
+
+(defun %model-from-answers (answers year)
+  "A YEAR-MODEL from the bindings of (DAY-STATUS ?D ?N): a holiday name, or 0
+for a business day."
+  (let ((model (%make-year-model :year year))
+        (lo (dt:date-rd (dt:make-date year 1 1)))
+        (hi (dt:date-rd (dt:make-date year 12 31))))
+    (dolist (a answers)
+      (let ((rd (cdr (first a))) (n (cdr (second a))))
+        (when (<= lo rd hi)
+          (if (eql n 0)
+              (setf (gethash rd (year-model-business model)) t)
+              (push n (gethash rd (year-model-holidays model)))))))
     (maphash (lambda (rd names)
-               (setf (gethash rd (year-model-holidays model))
-                     (sort (remove-duplicates names :test #'string=) #'string<)))
+               (setf (gethash rd (year-model-holidays model)) (sort names #'string<)))
              (year-model-holidays model))
     model))
 
 (defun build-year-model (calendar year &key keep-program)
-  "A fresh YEAR-MODEL for CALENDAR (a RULE-CALENDAR) and YEAR. The program
-(several MB of indexed facts) is kept only with KEEP-PROGRAM, for EXPLAIN;
-the cache holds the two small tables."
-  (let* ((facts (calendar-year-facts calendar year))
-         (modules (calendar-rule-modules calendar facts))
-         (program (lp:make-program :rules (%rules-for modules) :facts facts))
-         (model (%read-model program year)))
-    (unless keep-program
-      (setf (year-model-program model) nil))
-    model))
+  "A fresh YEAR-MODEL for CALENDAR (a RULE-CALENDAR) and YEAR. Without
+KEEP-PROGRAM the year's facts are an :ASSUME overlay on the shared rule
+program (nothing is written). With KEEP-PROGRAM a program of its own is built
+and kept in the model, for EXPLAIN."
+  (multiple-value-bind (facts modules) (calendar-year-facts calendar year)
+    (if keep-program
+        (%read-model (lp:make-program :rules (%rules-for (append modules '(:business-day))) :facts facts)
+                     year)
+        (%model-from-answers
+         (lp:query (%rule-program modules) '(day-status ?d ?n) :assume facts)
+         year))))
 
 (defun %year-models (calendar)
   "CALENDAR's ATOMIC-REFERENCE to YEAR → YEAR-MODEL, in its engine cache."
