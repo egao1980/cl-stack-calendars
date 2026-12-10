@@ -87,10 +87,19 @@ which modules a calendar loads is a lookup, not a decision chain.")
 eras come from CL-STACK-CALENDARS::*TH-SUBSTITUTE-ERAS*, which carries the
 resolutions' issued and published dates.")
 
+(defvar *window-months* 1
+  "Months of YEAR-1 and of YEAR+1 in YEAR's fact window: 1 gives 1 December
+of YEAR-1 to 31 January of YEAR+1. At most 12. Widening it must not change
+any year model (test WINDOW-EDGE, docs/LOGIC-MIGRATION.md §8).")
+
 (defun year-window (year)
-  "Inclusive RD bounds of YEAR's fact window."
-  (values (dt:date-rd (dt:make-date (1- year) 12 1))
-          (dt:date-rd (dt:make-date (1+ year) 1 31))))
+  "Inclusive RD bounds of YEAR's fact window (*WINDOW-MONTHS*)."
+  (let ((m *window-months*))
+    (check-type m (integer 1 12))
+    (values (dt:date-rd (dt:make-date (1- year) (- 13 m) 1))
+            (1- (if (= m 12)
+                    (dt:date-rd (dt:make-date (+ year 2) 1 1))
+                    (dt:date-rd (dt:make-date (1+ year) (1+ m) 1)))))))
 
 (defun %bound-rd (bound default)
   "A :FROM-style bound (NIL, year integer, DATE or (Y M D)) as an RD integer."
@@ -159,7 +168,8 @@ YEAR, computed once per calendar (the calendar's engine cache, dropped with it).
 ;;; --- calendar-independent day facts, shared across calendars ---------------
 
 (defvar *day-facts* (stack-atomic:make-atomic-reference :value '())
-  "Alist (YEAR . KEY) → the fact list of KEY over YEAR's window: DAY,
+  "Alist (YEAR MONTHS . KEY) → the fact list of KEY over YEAR's window of
+*WINDOW-MONTHS* MONTHS: DAY,
 MONTH-START, or (WEEKDAY . W) for one weekday W. The lists are never
 modified once published.")
 
@@ -175,7 +185,7 @@ modified once published.")
                           (t (list 'weekday rd (cdr key)))))))
 
 (defun %day-facts (year key)
-  (let ((k (cons year key)))
+  (let ((k (list* year *window-months* key)))
     (or (cdr (assoc k (stack-atomic:atomic-reference-value *day-facts*) :test #'equal))
         (let ((facts (%build-day-facts year key)))
           (stack-atomic:atomic-reference-update
@@ -205,7 +215,10 @@ UNSUPPORTED-OBSERVANCE (CONTINUE leaves it out)."
       (pushnew :jp-shukujitsu modules)
       (pushnew :jp-furikae modules))
     (when (cal::calendar-sandwich-holidays-p calendar)
+      ;; :JP-FURIKAE defines FURIKAE-NEXT-DAY, which 第3条第3項 excludes;
+      ;; without the furikae eras it derives nothing.
       (pushnew :jp-shukujitsu modules)
+      (pushnew :jp-furikae modules)
       (pushnew :jp-kokumin-no-kyujitsu modules))
     (dolist (m (%pass-modules calendar))
       (pushnew m modules))

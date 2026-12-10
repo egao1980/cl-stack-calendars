@@ -17,12 +17,4 @@ jobs:
     with:
       system: cl-stack-calendars/logic
 
-  # The 1990-2050 sweep of every calendar against tests/logic/adjudicated-
-  # differences.sexp (about a minute more). Manual: Actions → test → Run workflow.
-  sweep-logic:
-    if: github.event_name == 'workflow_dispatch'
-    uses: egao1980/cl-repository/.github/workflows/test-system.yml@main
-    with:
-      system: cl-stack-calendars/logic
-      os-json: '["ubuntu-latest"]'
-      env: CAL_LOGIC_SWEEP=1
+  # The 1990-2050 sweep of every calendar is its own workflow (sweep-logic.yml).

@@ -179,7 +179,7 @@ src/logic/engine.lisp    ; shared rule programs, per-year :assume overlays, cach
 tests/logic/             ; cl-stack-calendars/logic/tests, adjudicated-differences.sexp
 ```
 
-`cl-repo test cl-stack-calendars/logic` runs in about 10 s (CI job `test-logic`). `CAL_LOGIC_SWEEP=1` adds the sweep of §4.2 and the timings of §5 (about 40 s more; manual CI job `sweep-logic`, Actions → test → Run workflow).
+`cl-repo test cl-stack-calendars/logic` runs in about 10 s (CI job `test-logic`). `CAL_LOGIC_SWEEP=1` adds the sweep of §4.2, the window-edge property over every calendar (§8) and the timings of §5 (about 60 s more). Since phase 3 the sweep is a standing gate: workflow `sweep-logic.yml` runs weekly and on pull requests that touch `src/logic/`, `src/rules.lisp`, `src/rule-calendar.lisp`, `src/starter-*.lisp`, `data/` or the adjudicated lists.
 
 A rule the shadow cannot express signals `unsupported-observance` (a `calendar-error`) with restarts `continue` and `skip-rule`. Since phase 2 no registered calendar signals it; the sweep asserts that.
 
@@ -215,7 +215,9 @@ The test (`sweep-all-registered-1990-2050`) compares the differing days with `te
 
 | Calendar | Day | Engine | Shadow | Right | Source |
 |---|---|---|---|---|---|
-| MY-KUL, `kuala-lumpur-holidays-calendar :year 2007` | 2007-01-02 | working day | Cuti (Akta 369 s. 3) | shadow (#159) | Holidays Act 1951 (Act 369) s. 3 proviso: "if any such public holiday shall fall on a weekly holiday … then the day following shall be a public holiday … if such day is already a public holiday, then the day following shall be a public holiday" ([text](https://lawplayer.com/my/act/act-369); official text at lom.agc.gov.my, not reachable from here). Hari Raya Haji (estimate, no JPM list for 2006/2007 in data/my) is Sunday 31 Dec 2006; 1 Jan 2007 is New Year's Day in the Federal Territory; so 2 Jan. The engine's 2006 pass does not see 2007's New Year. |
+| MY-KUL, `kuala-lumpur-holidays-calendar :year 2007` | 2007-01-02 | working day | Cuti (Akta 369 s. 3) | shadow (#159) | Holidays Act 1951 (Act 369) s. 3 proviso: "if any such public holiday shall fall on a weekly holiday … then the day following shall be a public holiday … if such day is already a public holiday, then the day following shall be a public holiday" ([text](https://lawplayer.com/my/act/act-369), a secondary copy; lom.agc.gov.my refuses the request). Phase 3: Bursa Malaysia's own holiday list, [archived 13 Nov 2006](https://web.archive.org/web/20061113151614/http://www.bursamalaysia.com/website/bm/about_us/our_holidays.html), has "Hari Raya Haji (Eid-ul-Adha) Sun 31* Dec" (2006), "New Year's Day Mon 1* Jan" (2007) and the note "*If a public holiday falls on Sunday, the following day shall be a public holiday, and if this day is already a holiday, then the next day shall be a public holiday" — so 2 Jan. No JPM list, gazette notice or Bank Negara notice for these dates was found. The engine's 2006 pass does not see 2007's New Year. |
+
+**Names (phase 3).** The sweep also compares the name of every day both engines call a holiday, against `tests/logic/adjudicated-name-differences.sexp` (exact, like the day list). 70 entries, in five classes, the logic engine right in each: `:adjacent-year` (13: the engine's `holiday-p` takes the first year map that names the day, so Eid al-Adha day 2–4 of 2006 hides New Year's Day 2007), `:coinciding-rows` (26: two rows of a BD or IN official list on one day; the engine names a decree day after its first row), `:th-weekend-substitute` (28: Sat 31 Dec + Sun 1 Jan get one Monday; BOT names it for both days), `:jp-art-3-3` (2) and `:issue-159` (1). The JP class was a shadow bug too: 祝日法 第3条第3項 as enacted by [昭和60年法律第103号](https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/houritsu/10319851227103.htm) excludes "前項に規定する休日にあたる日" until 2006, so 4 May 1992 and 1998 are 振替休日 only; both engines also called them 国民の休日. Fixed in `:jp-kokumin-no-kyujitsu`.
 
 One difference found on the way was the shadow's: TW 2020-04-02 and 2037-04-02. 兒童節 on 民族掃墓節 (Sat 4 April) moves to Friday 3 April (第5條), and the Saturday 補假 of 民族掃墓節 must then take Thursday 2 April; the first draft let both take Friday. Fixed (the moved 兒童節 is taken first); the DGPA calendar for 2020 ([政府行政機關辦公日曆表, data.gov.tw 14718](https://data.gov.tw/dataset/14718), frozen in `data/tests/tw-holiday-gold.sexp`) has 補假 on Thursday 2 April and 兒童節 on Friday 3 April.
 
@@ -267,7 +269,7 @@ Visible changes expected at the switch: MY-KUL 2007-01-02 becomes a holiday (#15
 
 1. **Shadow system, four calendars** — done in 0.52.0.
 2. **Every policy and pass** — **done in 0.53.0**: logic-protocol / logic-backend-datalog 0.7.0 aggregates; the substitute queue on `min`/`max`; statute modules for AU, KZ, BG, LV, SN, ZW, ZM, SG, ZA, KE, MW and NYSE Rule 7.2; the exchange atoms; the HK, KR (#84), MY, TH, TH-BANK, TW and VN passes; `:bridge :adjacent`; the § 6103(b) decision; `known` facts (#93); shared rule programs with `:assume` overlays.
-3. **`compare-engines` in CI** over 1990–2050 for every calendar and per-year decree constructor, against an exact adjudicated-difference file — the file and the exact check are in since phase 2 (`sweep-logic`, manual); phase 3 makes it a required, scheduled check and adds name comparison for every calendar.
+3. **`compare-engines` in CI** over 1990–2050 for every calendar and per-year decree constructor, against exact adjudicated day and name lists — **done**: workflow `sweep-logic.yml` (weekly + path-filtered pull requests), name comparison everywhere, the window-edge property, MY-KUL 2007-01-02 settled on Bursa Malaysia's 2006/2007 list.
 4. **Switch.** `rule-calendar` / `composite-calendar` read the logic year model; the old map stays one release behind `*calendar-engine* :legacy`. The existing suite passes untouched, plus `explain-holiday` for RU 1994-05-03 naming ТК РФ ст. 112.
 5. **Delete** `observance-moves`, `place-substitute`, `%observe-rule-entries`, the sandwich / furikae functions and the pass functions.
 6. **Corpus inference** on sat-protocol with the coverage gate (#33).
@@ -277,7 +279,7 @@ Visible changes expected at the switch: MY-KUL 2007-01-02 becomes a holiday (#15
 ## 8. Risks
 
 - **Silent behaviour drift.** Mitigated by the exact difference lists: the test fails on a new or vanished difference.
-- **Window edge.** A substitute chain that starts before 1 December of Y−1 is not seen. None is close.
+- **Window edge.** A substitute chain that starts before 1 December of Y−1 is not seen. None is close. Test `window-edge`: a year model is the same with a window of 3 months (13 calendars, 2000–2030) and, in the sweep, 6 months (every registered calendar, 1990–2050) on each side (`*window-months*`).
 - **Backward and forward moves in one calendar** (CME, NYSE, TW): a backward move takes the nearest earlier free day and does not see forward substitutes placed before it; the engine's single claimed set does. No such collision occurs in 1990–2050 (sweep).
 - **Two holidays with the same name on one day** share one arrival key and so one substitute. None in 1990–2050.
 - **Cache and threads.** Year models live in the calendar's engine cache behind an atomic reference to a copy-on-write table; parsed rules and rule programs sit behind atomic references; years read the shared program through `:assume`, which does not write it.
@@ -302,7 +304,7 @@ Aggregates fit as documented: `:count 0` for "none", empty `:min` derives nothin
 3. logic-protocol gaps A–C — shipped (0.4.0, 0.7.0).
 4. Phase 1 — 0.52.0 (#157).
 5. **Phase 2** — this PR, 0.53.0: every policy and pass, sweep against the adjudicated file.
-6. Phase 3: required, scheduled `compare-engines` CI with name comparison.
+6. Phase 3: standing `compare-engines` gate with name comparison (`sweep-logic.yml`).
 7. Phase 4: switch-over with `explain-holiday`.
 8. Phase 5: legacy removal.
 9. Phase 6: corpus inference on sat-protocol (#33).

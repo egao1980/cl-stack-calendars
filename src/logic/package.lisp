@@ -17,7 +17,7 @@
    #:unsupported-observance #:unsupported-observance-policy
    #:unsupported-observance-rule #:skip-rule #:with-unsupported-as-nominal
    ;; facts (facts.lisp)
-   #:calendar-year-facts #:calendar-rule-modules #:year-window
+   #:calendar-year-facts #:calendar-rule-modules #:year-window #:*window-months*
    #:calendar-row-provenance #:module-facts #:queue-forms
    ;; engine (engine.lisp)
    #:year-model #:year-model-year #:year-model-program #:year-model-holidays

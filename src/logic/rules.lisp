@@ -405,14 +405,17 @@ YMD, MONTH-START."
   (rule (shukujitsu ?d) :- (nominal-live ?d ?n ?p)))
 
 (define-rule-module :jp-kokumin-no-kyujitsu
-    (:authority ("国民の祝日に関する法律第3条第3項 — その前日及び翌日が国民の祝日である日（国民の祝日でない日に限る。）は休日とする（昭和60年法律第103号）")
-     :uri ("https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html")
+    (:authority ("国民の祝日に関する法律第3条第3項 — その前日及び翌日が「国民の祝日」である日（日曜日にあたる日及び前項に規定する休日にあたる日を除く。）は、休日とする（昭和60年法律第103号, to 2006-12-31）"
+                 "同項 — （「国民の祝日」でない日に限る。）（平成17年法律第43号, from 2007-01-01）")
+     :uri ("https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/houritsu/10319851227103.htm"
+           "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html")
      :needs ((weekday 6 7) next-day))
   ;; Sunday is excluded as the engine does (it is a rest day already, and a
-  ;; 国民の休日 is not a 祝日, so it would never trigger 振替).
+  ;; 国民の休日 is not a 祝日, so it would never trigger 振替). Before 2007 a
+  ;; 振替休日 (第3条第2項) is no 国民の休日 either: JP 1992-05-04, 1998-05-04.
   (rule (observed ?m "国民の休日") :-
         (era :sandwich-from ?f) (shukujitsu ?a) (next-day ?a ?m) (next-day ?m ?b) (shukujitsu ?b)
-        (not (shukujitsu ?m)) (not (weekday ?m 7)) (>= ?m ?f)))
+        (not (shukujitsu ?m)) (not (weekday ?m 7)) (>= ?m ?f) (not (furikae-next-day ?m))))
 
 (define-rule-module :jp-furikae
     (:authority ("国民の祝日に関する法律第3条第2項 — 祝日が日曜日に当たるとき、その日後においてその日に最も近い国民の祝日でない日を休日とする（平成19年法律第5号）"
@@ -421,9 +424,10 @@ YMD, MONTH-START."
      :needs ((weekday 6 7) next-day))
   (rule (furikae-sunday ?d) :- (shukujitsu ?d) (weekday ?d 7) (era :furikae-from ?f) (>= ?d ?f))
   ;; 1973-04-12 .. 2006-12-31: the next day only, and only if it is not a 祝日.
-  (rule (observed ?m "振替休日") :-
+  (rule (furikae-next-day ?m) :-
         (furikae-sunday ?d) (era :furikae-chain-from ?c) (< ?d ?c) (next-day ?d ?m)
         (not (shukujitsu ?m)))
+  (rule (observed ?m "振替休日") :- (furikae-next-day ?m))
   ;; From 2007-01-01: the nearest following day that is not a 祝日.
   (rule (furikae-walk ?d ?e) :-
         (furikae-sunday ?d) (era :furikae-chain-from ?c) (>= ?d ?c) (next-day ?d ?e))

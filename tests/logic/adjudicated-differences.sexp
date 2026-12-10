@@ -9,18 +9,24 @@
 ;;;; :date       ISO date
 ;;;; :engine / :shadow   what each side says (holiday name or NIL)
 ;;;; :right      :shadow or :engine
-;;;; :source     the primary source the decision rests on, with :uri
+;;;;
+;;;; :source / :uri  the primary source(s) the decision rests on
 ;;;; :issue      the issue filed for the wrong side, if any
+;;;; :checked    what was looked for and not found
 
 ((:calendar "MY-KUL" :date "2007-01-02"
   :engine nil :shadow "Cuti (Akta 369 s. 3)" :right :shadow
-  :why "Hari Raya Haji (estimate: 2007 has no JPM list in data/my) is Sunday 31 Dec 2006; the day following, 1 Jan 2007, is already a public holiday in the Federal Territory, so s. 3 gives the day following that, Tue 2 Jan 2007. The engine's 2006 pass does not see 2007's New Year's Day and puts the substitute on 1 Jan, where it vanishes."
-  :source "Holidays Act 1951 (Act 369) s. 3 proviso: if any such public holiday shall fall on a weekly holiday ... then the day following shall be a public holiday ... if such day is already a public holiday, then the day following shall be a public holiday"
-  :uri "https://lawplayer.com/my/act/act-369"
+  :why "Hari Raya Haji 1427 was Sunday 31 Dec 2006 in the Federal Territory; the day following, 1 Jan 2007, is already a public holiday (New Year's Day), so s. 3 gives the day following that, Tue 2 Jan 2007. The engine's 2006 pass does not see 2007's New Year's Day and puts the substitute on 1 Jan, where it vanishes."
+  :source ("Bursa Malaysia, Holidays 2006 and 2007, archived 13 Nov 2006 (same in the 8 Jan and 12 Feb 2007 snapshots): 'Hari Raya Haji (Eid-ul-Adha) Sun 31* Dec' (2006); 'New Year's Day Mon 1* Jan' (2007); 'Note: *If a public holiday falls on Sunday, the following day shall be a public holiday, and if this day is already a holiday, then the next day shall be a public holiday.'"
+           "Holidays Act 1951 (Act 369) s. 3 proviso: if any such public holiday shall fall on a weekly holiday ... then the day following shall be a public holiday ... if such day is already a public holiday, then the day following shall be a public holiday (secondary copy; lom.agc.gov.my refused the request)")
+  :uri ("https://web.archive.org/web/20061113151614/http://www.bursamalaysia.com/website/bm/about_us/our_holidays.html"
+        "https://web.archive.org/web/20070108025121/http://www.bursamalaysia.com/website/bm/about_us/our_holidays.html"
+        "https://lawplayer.com/my/act/act-369")
+  :checked "No JPM / BKPP 'Hari Kelepasan Am 2006/2007' list, P.U.(B) gazette notice or Bank Negara notice for these dates was found (nothing archived for kabinet.gov.my, jpm.gov.my, pmo.gov.my in 2006-07). Bursa's list is the exchange's own, contemporaneous, and restates s. 3; the KLCI has no session on 1 or 2 Jan 2007 (vendor daily data, not a source)."
   :issue 159)
  (:calendar "kuala-lumpur-holidays-calendar :year" :date "2007-01-02"
   :engine nil :shadow "Cuti (Akta 369 s. 3)" :right :shadow
   :why "As MY-KUL 2007-01-02 (the :year 2007 calendar)."
-  :source "Holidays Act 1951 (Act 369) s. 3 proviso"
-  :uri "https://lawplayer.com/my/act/act-369"
+  :source "As MY-KUL 2007-01-02"
+  :uri "https://web.archive.org/web/20061113151614/http://www.bursamalaysia.com/website/bm/about_us/our_holidays.html"
   :issue 159))
