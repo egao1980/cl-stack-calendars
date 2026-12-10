@@ -308,6 +308,13 @@ goes through HOLIDAY-P, so it still signals outside it)."
       (cl-stack-calendars/logic:logic-business-day-p calendar date)
       (call-next-method)))
 
+(defmethod holidays-between ((calendar rule-calendar) start end)
+  "Under :LOGIC the year models' holiday tables, a year at a time, not a
+HOLIDAY-P call per day (a calendar with coverage still goes day by day)."
+  (if (and (%logic-engine-p) (not (%rule-calendar-coverage calendar)))
+      (cl-stack-calendars/logic:logic-holidays-between calendar start end)
+      (call-next-method)))
+
 (defmethod calendar-coverage ((calendar rule-calendar))
   (%rule-calendar-coverage calendar))
 

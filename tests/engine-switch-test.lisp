@@ -94,6 +94,25 @@
       (when bad (format t "~&;; ~a: ~s~%" code (reverse bad)))
       (ok (null bad) code))))
 
+;;; HOLIDAYS-BETWEEN of a rule calendar reads the year tables (0.54.1); it
+;;; must list what HOLIDAY-P gives day by day, names included.
+(deftest holidays-between-matches-holiday-p
+  (with-engine (:logic)
+    (dolist (code '("USFED" "JP" "RU" "TH" "KR" "MY-KUL"))
+      (let* ((c (find-calendar code))
+             (a (make-date 2006 11 15)) (b (make-date 2008 2 10))
+             (walk (loop for rd from (date-rd a) to (date-rd b)
+                         for d = (date-from-rd rd)
+                         for (hp name) = (multiple-value-list (holiday-p c d))
+                         when hp collect (list rd name))))
+        (ok (equal (mapcar (lambda (o) (list (date-rd (holiday-observance-date o))
+                                             (holiday-observance-name o)))
+                           (holidays-between c a b))
+                   walk)
+            code)))
+    (ok (null (holidays-between (find-calendar "JP") (make-date 2020 5 6) (make-date 2020 5 5)))
+        "start after end")))
+
 (deftest engine-caches-are-separate
   (let ((c (make-instance 'probe-order-nearest)) (d (make-date 2024 7 1)))
     (with-engine (:legacy) (holiday-p c d))

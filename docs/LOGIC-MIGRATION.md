@@ -176,7 +176,7 @@ In the primary system since 0.54.0 (phases 1–3: the shadow system `cl-stack-ca
 src/logic/package.lisp   ; cl-stack-calendars/logic (loaded right after the main package)
 src/logic/rules.lisp     ; define-rule-module, queue-forms, the modules of §2.3–2.4
 src/logic/facts.lisp     ; calendar-year-facts, module selection, provenance, unsupported-observance
-src/logic/engine.lisp    ; shared rule programs, per-year :assume overlays, cache, logic-holiday-p /
+src/logic/engine.lisp    ; shared rule programs, per-year copy-program, cache, logic-holiday-p /
                          ; -business-day-p / -weekend-day-p, composite models (cached, stamped)
 src/logic/explain.lisp   ; explain-holiday, holiday-explanation
 tests/logic/             ; cl-stack-calendars/logic/tests: engine comparison (protocol side under
@@ -272,6 +272,27 @@ Where the time goes now (sb-sprof, 60 × 41 RU year models, cumulative): `lp:que
 
 Primary `cl-repo test` wall time on the same Mac, fasls cached: 37.7 s on 0.53.0, 54.2 s on 0.54.0 (1.4×). Cold year models stay the cost; the backend lane (logic-backend-datalog#20, logic-protocol#21) is expected to recover it.
 
+**0.54.1, logic-protocol / logic-backend-datalog 0.8.0** (same test and Mac; a quiet run, each figure the second of two):
+
+| Calendar | Cold `holidays-between` 2000–2040, legacy | logic 0.54.0 | logic 0.54.1 | ratio 0.54.1 | 14,975 `business-day-p` warm, legacy | logic |
+|---|---|---|---|---|---|---|
+| KR | 0.059 s | 0.180 s | 0.066 s | **1.1×** | 5.7 ms | 3.9 ms |
+| CN | 0.044 s | 0.073 s | 0.042 s | **1.0×** | 5.8 ms | 4.0 ms |
+| JP | 0.014 s | 0.059 s | 0.019 s | **1.3×** | 5.7 ms | 4.1 ms |
+| RU | 0.009 s | 0.061 s | 0.016 s | **1.7×** | 5.7 ms | 4.0 ms |
+| TH | 0.009 s | 0.078 s | 0.024 s | **2.6×** | 5.7 ms | 4.0 ms |
+| USFED | 0.008 s | 0.051 s | 0.013 s | **1.6×** | 5.5 ms | 3.9 ms |
+| NYSE (XNYS) | 0.012 s | 0.073 s | 0.027 s | **2.3×** | 8.2 ms | 6.5 ms |
+
+**Target (within 3× of legacy on KR, CN, JP, RU, TH, USFED, XNYS): met on all seven.** The dependency bump alone gave 1.2–3.1× (TH 3.1×); the rest came from two changes here:
+
+- each year is `(copy-program rules-only :facts year-facts)` and its `day-status` facts are read straight from the backend. Per model, ms: TH 0.51 against 0.57 for `query … :assume` and 0.75 for `make-program`; RU 0.35 / 0.39 / 0.55; KR 0.39 / 0.41 / 0.67. `:assume` sorts its answers into binding lists, which we do not need. So the `:assume` workaround for logic-protocol#21 is gone, and the plain `make-program` path is still the slowest. `explain-holiday` uses the same copy, once per call, for all its proofs;
+- `holidays-between` on a rule calendar reads the year models' holiday tables, one year at a time; it walked every day through `holiday-p` (about 4 ms per 41 years). A calendar with coverage still goes day by day. NYSE goes through the exchange calendar's own `holiday-p`, day by day.
+
+Where the time goes now (sb-sprof, 100 × cold 2000–2040): TH: `copy-program` 87% (backend fresh load 73%), `calendar-year-facts` 7%, reading the model 2%. RU: `copy-program` 82%, `calendar-year-facts` 12%, model 2%. Nothing plainly wasteful is left on this side; the facts are about 0.05 ms per year.
+
+Primary `cl-repo test` wall time, fasls cached: 34.5 s on 0.54.1 (54.2 s on 0.54.0, 37.7 s on 0.53.0).
+
 Proofs: a substitute's proof is now one aggregate step (height 10 for RU 1994-05-03, 4 with `:depth 3`), and still lists every statute used.
 
 ---
@@ -306,8 +327,8 @@ Visible changes at the switch: the two corrected days (#159, #160) and the 70 na
 - **Window edge.** A substitute chain that starts before 1 December of Y−1 is not seen. None is close. Test `window-edge`: a year model is the same with a window of 3 months (13 calendars, 2000–2030) and, in the sweep, 6 months (every registered calendar, 1990–2050) on each side (`*window-months*`).
 - **Backward and forward moves in one calendar** (CME, NYSE, TW): a backward move takes the nearest earlier free day and does not see forward substitutes placed before it; the engine's single claimed set does. No such collision occurs in 1990–2050 (sweep).
 - **Two holidays with the same name on one day** share one arrival key and so one substitute. None in 1990–2050.
-- **Cache and threads.** Year models live in the calendar's engine cache behind an atomic reference to a copy-on-write table; parsed rules and rule programs sit behind atomic references; years read the shared program through `:assume`, which does not write it.
-- **Performance**: see §5; the rest is in the backend (logic-backend-datalog#20).
+- **Cache and threads.** Year models live in the calendar's engine cache behind an atomic reference to a copy-on-write table; parsed rules and rule programs sit behind atomic references; each year is a `copy-program` of the shared program, which only reads it (logic-protocol 0.8.0 contract; test `concurrent-readers-cold-cache`).
+- **Performance**: see §5. Since 0.54.1 every measured calendar is within 3× of the legacy engine; about 85% of a cold year is the backend's `copy-program`.
 
 ## 9. Gaps in the logic libraries
 
@@ -316,8 +337,8 @@ Visible changes at the switch: the two corrected days (#159, #160) and the 70 na
 | A | Stratified aggregates (`min`, `max`, `count`) | closed: logic-protocol 0.7.0 (#7), logic-backend-datalog 0.7.0 | The queue is one aggregate per step |
 | B | Proofs of long recursions as deep as the walk | closed: 0.4.0 `explain :depth`, `proof-rules` | Moot since the walk is gone (height 10) |
 | C | Reserved relation names and their error | closed: 0.4.0 | `next-day` stays |
-| D | `update` sorts the whole delta by `fact<` | open, logic-protocol#21 | Avoided with `:assume` overlays |
-| E | Index table growth dominates small programs | open, logic-backend-datalog#20 | JP, RU, TH miss the 3× target |
+| D | `update` sorts the whole delta by `fact<` | closed: logic-protocol 0.8.0 (#21, lazy sort) | Each year is a `copy-program` (0.54.1) |
+| E | Index table growth dominates small programs | closed: logic-backend-datalog 0.8.0 (#20: lazy indexes, fresh-load path) | Every calendar within 3× of legacy (§5) |
 
 Aggregates fit as documented: `:count 0` for "none", empty `:min` derives nothing, distinct local names in two aggregates of one rule, string `<` for name keys.
 

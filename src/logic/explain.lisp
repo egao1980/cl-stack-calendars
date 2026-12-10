@@ -95,9 +95,9 @@ in MODULES, left out of AUTHORITIES.")
     (cal:holiday-p calendar date))      ; the coverage check
   (let ((rd (dt:date-rd date)) (year (dt:date-year date)))
     (multiple-value-bind (facts modules) (calendar-year-facts calendar year)
-      (let ((program (%rule-program modules))
+      (let ((program (lp:copy-program (%rule-program modules) :facts facts))
             (model (calendar-year-model calendar year)))
-        (flet ((prove (fact) (lp:explain program fact :assume facts))
+        (flet ((prove (fact) (lp:explain program fact))
                (base-p (fact) (member fact facts :test #'equal)))
           (let ((names (gethash rd (year-model-holidays model))))
             (cond
