@@ -558,6 +558,120 @@ differ on holiday or business status: (ISO OLD-H NEW-H OLD-B NEW-B)."
           (report "composites" (remove 0 (sweep-composites 1990 2050) :key #'second) '())))
       (skip "set CAL_LOGIC_SWEEP=1 for the 1990-2050 sweep of every registered calendar")))
 
+;;; --- the frozen oracle (#150 phase 5) --------------------------------------
+;;;
+;;; tests/logic/legacy-oracle.sexp: the old engine's answers for every sweep
+;;; entry and composite, 1990-2050, written by scripts/freeze-legacy-oracle.lisp
+;;; from 0.55.0 (and checked equal to the live old engine there). Since 0.56.0
+;;; the old engine is gone and this file is what the logic engine is compared
+;;; with; the same two adjudicated files apply.
+
+(defparameter *oracle-file*
+  (asdf:system-relative-pathname "cl-stack-calendars" "tests/logic/legacy-oracle.sexp"))
+
+(defun read-oracle (&optional (file *oracle-file*))
+  "((LABEL :NAMES … :YEARS …) …), :SAME-AS expanded."
+  (let ((entries (with-open-file (in file :external-format :utf-8)
+                   (with-standard-io-syntax
+                     (let ((*read-eval* nil)
+                           (*package* (find-package '#:cl-stack-calendars/logic/tests)))
+                       (getf (read in) :entries))))))
+    (mapcar (lambda (e)
+              (let ((same (getf (rest e) :same-as)))
+                (if same
+                    (cons (first e) (rest (find same entries :key #'first :test #'string=)))
+                    e)))
+            entries)))
+
+(defun label-suffix-p (label suffix)
+  (let ((n (length label)) (k (length suffix)))
+    (and (> n k) (string= suffix label :start2 (- n k)))))
+
+(defun oracle-calendar (label year)
+  "The calendar LABEL names (see scripts/freeze-legacy-oracle.lisp) for YEAR."
+  (cond ((label-suffix-p label " :year")
+         (funcall (find-symbol (string-upcase (subseq label 0 (- (length label) 6)))
+                               '#:cl-stack-calendars)
+                  :year year))
+        ((label-suffix-p label " rules")
+         (cal::exchange-calendar-rules (cal:find-calendar (subseq label 0 (- (length label) 6)))))
+        ((and (> (length label) 10) (string= "composite " label :end2 10))
+         (cal:find-calendar (subseq label 10)))
+        (t (cal:find-calendar label))))
+
+(defun spec-weekend-p (calendar date)
+  "DATE is a weekend day under CALENDAR's weekend spec, decrees aside."
+  (let ((days (and (not (typep calendar 'cal::composite-calendar))
+                   (cal:calendar-weekend-days calendar))))
+    (if days (cal::weekendp date days) (cal:weekend-day-p calendar date))))
+
+(defun logic-year (calendar year)
+  "The year model the sweep compares: a composite's, else CALENDAR's."
+  (if (typep calendar 'cal::composite-calendar)
+      (composite-year-model (cal::composite-calendar-calendars calendar)
+                            (cal::composite-calendar-mode calendar) year)
+      (calendar-year-model calendar year)))
+
+(defun oracle-diffs (label names years)
+  "Day and name differences of LABEL's logic year models against the frozen
+answers: two values, ((LABEL ISO OLD NEW OLD-B NEW-B) …) and ((LABEL ISO OLD NEW) …)."
+  (let ((days '()) (renamed '()))
+    (dolist (row years)
+      (destructuring-bind (year holidays odd) row
+        (let* ((c (oracle-calendar label year))
+               (m (logic-year c year))
+               (old (make-hash-table)))
+          (loop for (doy i) on holidays by #'cddr
+                do (setf (gethash doy old) (or (svref names i) t)))
+          (loop for rd from (dt:date-rd (dt:make-date year 1 1)) to (dt:date-rd (dt:make-date year 12 31))
+                for doy from 1
+                for d = (dt:date-from-rd rd)
+                for on = (gethash doy old)
+                for nnames = (gethash rd (year-model-holidays m))
+                for nn = (and nnames (let ((v (cl-stack-calendars/logic::%names-value nnames)))
+                                       (if (equal v "") t v)))
+                for default = (and (not on) (not (spec-weekend-p c d)))
+                for ob = (if (member doy odd) (not default) default)
+                for nb = (and (gethash rd (year-model-business m)) t)
+                do (cond ((not (and (eq (not on) (not nn)) (eq ob nb)))
+                          (push (list label (iso d) on nn ob nb) days))
+                         ((and on (not (equal (old-name on) (old-name nn))))
+                          (push (list label (iso d) (old-name on) (old-name nn)) renamed)))))))
+    (values (nreverse days) (nreverse renamed))))
+
+(defun sweep-against-oracle (&key (stream *standard-output*))
+  "ORACLE-DIFFS for every entry of the frozen oracle: two values, the day rows
+and the name rows. Prints one line per entry with a day difference."
+  (let ((days '()) (renamed '()))
+    (with-unsupported-as-nominal
+      (dolist (e (read-oracle))
+        (destructuring-bind (label &key names years &allow-other-keys) e
+          (multiple-value-bind (d n) (oracle-diffs label names years)
+            (when d
+              (format stream "~&;; oracle ~a | ~d~%~{;;    ~s~%~}" label (length d) d))
+            (setf days (append days d) renamed (append renamed n))))))
+    (format stream "~&;; oracle sweep: ~d entries, ~d day and ~d name differences~%"
+            (length (read-oracle)) (length days) (length renamed))
+    (values days renamed)))
+
+(deftest sweep-against-frozen-oracle
+  ;; The logic engine against the frozen old engine: the day and name
+  ;; differences must be exactly the adjudicated lists, and the composites
+  ;; must agree. Opt-in (CAL_LOGIC_SWEEP=1): about 20 s.
+  (if (uiop:getenv "CAL_LOGIC_SWEEP")
+      (multiple-value-bind (days names) (sweep-against-oracle)
+        (let ((composite (remove-if-not (lambda (r) (string= "composite " (first r) :end2 (min 10 (length (first r)))))
+                                        days)))
+          (report "oracle: composites agree" composite '())
+          (report "oracle: day differences = adjudicated list"
+                  (sweep-days (set-difference days composite))
+                  (sweep-days (adjudicated-days)))
+          (report "oracle: name differences = adjudicated list"
+                  (sweep-days (remove-if (lambda (r) (string= "composite " (first r) :end2 (min 10 (length (first r)))))
+                                         names))
+                  (sweep-days (adjudicated-days *adjudicated-names-file*)))))
+      (skip "set CAL_LOGIC_SWEEP=1 for the sweep against the frozen oracle")))
+
 ;;; --- §8 window edge: widening the fact window changes no year model ----------
 
 (defun model-signature (model)
