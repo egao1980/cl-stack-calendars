@@ -909,6 +909,26 @@ YMD, MONTH-START."
   (rule (observed ?d ?n) :- (in-lieu ?d ?n ?d))
   (rule (observed ?t ?l) :- (in-lieu ?t ?n ?d) (/= ?t ?d) (sub-label ?n ?l)))
 
+;; Africa (#166): Eswatini.
+
+(define-rule-module :sz-pha-1938-s-2-a
+    (:authority ("Public Holidays Act, 1938 (Eswatini, Act 71 of 1938, consolidated 1998) s. 2 proviso (a) — if any such day falls on a Sunday the following Monday shall be observed as a public holiday; unconditional (no 'unless' clause), no Saturday rule")
+     :uri ("http://web.archive.org/web/20250916041649/https://eswatinilii.org/akn/sz/act/1938/71/eng@1998-12-01")
+     :needs ((weekday 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :sz-pha-1938-s-2-a))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :sz-pha-1938-s-2-a) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
+(define-rule-module :sz-pha-1938-s-2-b
+    (:authority ("Public Holidays Act, 1938 (Eswatini) s. 2 provisos (a) and (b) — Boxing Day on a Sunday gives the following Monday; if Boxing Day falls on a Monday the following Tuesday shall be observed as a public holiday")
+     :uri ("http://web.archive.org/web/20250916041649/https://eswatinilii.org/akn/sz/act/1938/71/eng@1998-12-01")
+     :needs ((weekday 1 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :sz-pha-1938-s-2-b))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :sz-pha-1938-s-2-b) (weekday ?d 7)
+        (next-day ?d ?m) (sub-label ?n ?l))
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :sz-pha-1938-s-2-b) (weekday ?d 1)
+        (next-day ?d ?m) (sub-label ?n ?l)))
+
 (define-rule-module :arbeidsregeling-2000-art-23-2
     (:authority ("Landsverordening Arbeidsregeling 2000 (P.B. 2000, no. 67) art. 23(2), continued as Arbeidswet 2000 BES art. 23(2) (from 10 Oct 2010) and in Sint Maarten (art. 23(3a), AB 2012, no. 19, for 1 July) — De Dag van de Arbeid wordt jaarlijks gevierd op 1 mei, tenzij die dag op een zondag valt of op die dag de verjaardag van de Koning(in) officieel wordt gevierd, in welke gevallen de Dag van de Arbeid op de eerst volgende werkdag wordt gevierd; a Saturday stays")
      :uri ("https://lokaleregelgeving.overheid.nl/CVDR10375"

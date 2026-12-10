@@ -195,6 +195,7 @@ LIST_SKIPPED["TO"] = {2018: "the release lists only the moved days (spot tests)"
                       2023: "the release lists only the moved days (spot tests)"}
 
 # GW: the Portuguese Embassy list follows Decreto 1/2023 and prints no Eid dates.
+LIST_SKIPPED["GM"] = {2021: "the advisory lists only the rest of 2021 (from 19 July), dates TBA for two days (spot tests)"}
 LIST_SKIPPED["GW"] = {2025: "embassy list: follows Decreto 1/2023 (the Code is followed), no Eid dates (spot tests)"}
 
 # LI: the LLV calendars list state-staff days off, not the ArG Art. 18 days.

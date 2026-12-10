@@ -223,6 +223,61 @@ def authority_gw(row):
     return "Communiqué do Governo citing Decreto n.º 1/2023 (as reported by ANG / Lusa)"
 
 
+# --- Comoros ---------------------------------------------------------------------
+
+
+def classify_km(row):
+    if row["year"] < 2026:
+        return None  # before Décret 25-147 the corpus answers
+    return (":holidays", "Jour chômé et payé (pont)")
+
+
+def authority_km(row):
+    return "Décret N°25-154/PR du 26 décembre 2025, under Décret 25-147/PR arts 3-4 (munganyo.km, the government decree portal)"
+
+
+# --- Eritrea ---------------------------------------------------------------------
+
+
+def classify_er(row):
+    if row.get("confidence") != "primary":
+        return None  # 2025 Mawlid: dateline and body disagree
+    name = row["name"]
+    for key in ("Eid al-Fitr", "Eid al-Adha", "Mawlid"):
+        if name.startswith(key):
+            return (":appointed", key)
+    return None  # Easter: computed
+
+
+def authority_er(row):
+    return ("Ministry of Information (shabait.com) report of the nationwide celebration on the day; a report, "
+            "not a holiday notice")
+
+
+# --- The Gambia ------------------------------------------------------------------
+
+GM_ISLAMIC = (("Koriteh", "Koriteh"), ("Tobaski", "Tobaski"), ("Yawm", "Yawm al-Ashura"),
+              ("Maulud", "Mawlid al-Nabi (Gamo)"), ("Mawlid", "Mawlid al-Nabi (Gamo)"),
+              ("Maulid", "Mawlid al-Nabi (Gamo)"))
+
+
+def classify_gm(row):
+    name = row["name"]
+    for key, label in GM_ISLAMIC:
+        if name.startswith(key):
+            return (":appointed", label)
+    if row["kind"] == "substitute":
+        return (":holidays", name.replace(" - observed Monday", " (observed Monday)"))
+    if row["kind"] == "one-off":
+        return (":holidays", name)
+    return None  # fixed and Easter days: computed
+
+
+def authority_gm(row):
+    return ("Office of the President press release (op.gov.gm / statehouse.gov.gm), declared under s. 76(1) "
+            "of the 1997 Constitution")
+
+
 ROW_FIX = {
     # Re-checked 2026-12-10: the communiqué text is quoted in full by info241.
     ("GA", "2025-09-27"): {"confidence": "primary", "published": "2025-09-25",
@@ -271,7 +326,15 @@ BLOCK_CONF = {
     ("GW", 2026): "provisional",  # Tabaski communiqué not found
     ("BW", 2024): "secondary",  # Act amendments after 2006 unknown
     ("BW", 2025): "secondary",
+    ("KM", 2026): "provisional",  # Islamic days estimated
 }
+# Eritrea: secondary where all of Eid al-Fitr, Eid al-Adha and Mawlid are
+# reported, else provisional (an estimate stands in).
+for _y in range(2000, 2041):
+    BLOCK_CONF[("ER", _y)] = "secondary" if _y in (2011, 2014, 2024, 2026) else "provisional"
+# The Gambia: 2025 has every declared day; other years lean on estimates.
+for _y in range(2020, 2027):
+    BLOCK_CONF[("GM", _y)] = "primary" if _y == 2025 else "provisional"
 
 NOTES = {
     ("MU", 2026): "GN 611 of 2026 (25 May 2026) replaces GN 1195 of 2025, which had Ganesh Chaturthi on 16 September; Divali Sunday 8 November gives Monday 9 November by s. 3(3) (PMO communiqué of 2 October 2026)",
@@ -308,16 +371,25 @@ HEADERS = {
           ";;;; foreign newspaper not read). docs/NEW-COUNTRY.md, #166.",
     "ST": ";;;; São Tomé and Príncipe: no rows; the 2020-07-13 Monday follows from art. 185.º\n"
           ";;;; n.º 2, tolerâncias de ponto are civil-service days. docs/NEW-COUNTRY.md, #166.",
+    "SZ": ";;;; Eswatini: no yearly notice found (Umhlanga and Incwala days are announced\n"
+          ";;;; each year and are left out). docs/NEW-COUNTRY.md, #166.",
     "BI": ";;;; Burundi: no decree under art. 3 or art. 4 found for 2021 on (the 2022 Monday\n"
           ";;;; cases rest on Wikipedia only). docs/NEW-COUNTRY.md, #166.",
+    "KM": ";;;; Comoros: days declared chômé et payé by decree under Décret 25-147/PR arts 3-4\n"
+          ";;;; (2026 on; earlier years stay on the corpus). docs/NEW-COUNTRY.md, #166.",
+    "ER": ";;;; Eritrea: Islamic holiday dates as the Ministry of Information's on-the-day\n"
+          ";;;; reports give them (:appointed). docs/NEW-COUNTRY.md, egao1980/cl-stack-calendars#166.",
+    "GM": ";;;; The Gambia: Office of the President declarations 2020-2026. Islamic days as\n"
+          ";;;; :appointed (the declared days, also when only a Monday was declared), Monday\n"
+          ";;;; substitutes and one-off days as :holidays. docs/NEW-COUNTRY.md, #166.",
     "BW": ";;;; Botswana: special public holidays declared under the Public Holidays Act s. 3.\n"
           ";;;; docs/NEW-COUNTRY.md, egao1980/cl-stack-calendars#166.",
 }
 
-CLASSIFY = {"MR": classify_mr, "GW": classify_gw,
+CLASSIFY = {"KM": classify_km, "ER": classify_er, "GM": classify_gm, "SZ": lambda row: None, "MR": classify_mr, "GW": classify_gw,
             "GQ": lambda row: None, "ST": lambda row: None, "BI": lambda row: None,
             "MU": classify_mu, "GA": classify_ga, "NA": classify_na, "SH": classify_sh, "BW": classify_bw}
-AUTHORITY = {"MR": authority_mr, "GW": authority_gw,
+AUTHORITY = {"KM": authority_km, "ER": authority_er, "GM": authority_gm, "SZ": str, "MR": authority_mr, "GW": authority_gw,
              "GQ": str, "ST": str, "BI": str,
              "MU": authority_mu, "GA": authority_ga, "NA": authority_na, "SH": authority_sh, "BW": authority_bw}
 

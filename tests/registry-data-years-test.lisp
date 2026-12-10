@@ -124,7 +124,11 @@
     ("GQ" equatorial-guinea-holidays-calendar)
     ("ST" sao-tome-and-principe-holidays-calendar)
     ("BI" burundi-holidays-calendar)
-    ("GW" guinea-bissau-holidays-calendar))
+    ("GW" guinea-bissau-holidays-calendar)
+    ("KM" comoros-holidays-calendar)
+    ("ER" eritrea-holidays-calendar)
+    ("GM" gambia-holidays-calendar)
+    ("SZ" eswatini-holidays-calendar))
   "Registered code → constructor that takes :YEAR. Every registered calendar
 whose constructor takes :YEAR is listed here or in *YEAR-DATA-EXCEPTIONS*.")
 

@@ -116,6 +116,8 @@ observe their nominal date only, and passes and bridges are left out."
     (:aw-av-2013-art-22-2 :substitute-queue :aw-av-2013-art-22-2)
     (:pr-cp-art-387 :pr-cp-art-387)
     (:mu-pha-s-3-3 :mu-pha-s-3-3)
+    (:sz-pha-1938-s-2-a :sz-pha-1938-s-2-a)
+    (:sz-pha-1938-s-2-b :sz-pha-1938-s-2-b)
     (:na-pha-1990-s-1-2 :na-pha-1990-s-1-2)
     (:sh-cap-158-s-2-2 :sh-cap-158-s-2-2)
     (:bw-cap-03-07-s-2-1-i :bw-cap-03-07-s-2-1-i)

@@ -410,6 +410,10 @@ What changed in 0.62.0 (#166, small European states, part 3):
 
 - **XK, MD, AL, VA, IM** answer from rule calendars: XK from 2009, MD from 2004, AL from 2019, VA from 2000, IM from 2013. XK and AL weekend rules chain to the next working days; Bajram dates from the yearly lists, tabular estimates elsewhere (`:provisional`). MD, VA and IM are `:secondary` (transfers not collected, no official list, the Act unread). BA stays on the corpus (entity model, #199).
 
+What changed in 0.68.0 (#166, Africa, part 3):
+
+- **KM, ER, GM, SZ** answer from rule calendars: KM from 2026 (Décret 25-147), ER from 2010 (secondary list from Ministry of Information reports, Ge'ez days fixed), GM 2020-2026 (Office of the President declarations), SZ from 2000 (Act 71 of 1938 with its Sunday and Boxing Day provisos). EH, LR, DJ, CF stay on the corpus (issues filed).
+
 What changed in 0.67.0 (#166, Africa, part 2):
 
 - **MR, GQ, ST, BI, GW** answer from rule calendars: MR from 2000 (provisional: estimated Islamic days), GQ from 2007, ST from 2019, BI from 2021, GW from 2022. Two observance modules (GQ Decreto 9/2007 art. 4, ST Código do Trabalho art. 185.º n.º 2). GQ and ST secondary gold, 0 differences.
