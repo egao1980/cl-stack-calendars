@@ -1,0 +1,122 @@
+(in-package #:cl-stack-calendars/tests)
+
+;;;; #166, Africa batch: each calendar against the official lists
+;;;; (data/tests/<cc>-holiday-gold.sexp) and statute spot dates at each era
+;;;; boundary. DEFINE-CARIBBEAN-GOLD-TESTS and %SPOT come from
+;;;; caribbean-holiday-gold-test.lisp, %CORPUS-ANSWERS-P from
+;;;; pacific-holiday-gold-test.lisp.
+
+;;; --- Mauritius ---------------------------------------------------------------------
+
+(define-caribbean-gold-tests "MU" mauritius-holidays-calendar)
+
+(deftest mu-statute-spot-dates
+  (%spot "MU" '((2026 2 1 t "Abolition of Slavery and Thaipoosam Cavadee on a Sunday")
+                (2026 2 2 nil "no Sunday rule before 2026-08-13")
+                (2026 11 9 t "s. 3(3): Divali Sunday 8 November -> Monday")
+                (2027 9 6 t "s. 3(3): Ganesh Chaturthi Sunday 5 September -> Monday")
+                (2027 1 2 t "New Year (second day) on a Saturday stays, no Monday")
+                (2027 1 4 nil "no Saturday rule")
+                (2016 8 15 t "s. 3(3) 2016: Assumption")
+                (2016 11 1 nil "All Saints alternates from 2016")
+                (2017 11 1 t "All Saints in odd years")
+                (2015 11 1 t "All Saints every year to 2015")
+                (2026 9 15 t "GN 611 of 2026 moved Ganesh Chaturthi")
+                (2026 9 16 nil "the date GN 611 replaced")
+                (2019 7 29 t "Proclamation No. 27 of 2019 (s. 7)")))
+  (ok (eq :primary (mu-confidence 2020)))
+  (let ((row (find "Eid-Ul-Fitr" (proclaimed-rows "mu/proclaimed.sexp" 2024)
+                   :key #'proclaimed-row-name :test #'string=)))
+    (ok row "the 2024 notice has Eid-Ul-Fitr")
+    (ok (eq :provisional (proclaimed-row-confidence row))
+        "the notice's Eid date is provisional"))
+  (ok (%corpus-answers-p "MU" 2014 11 1) "before 2015 the corpus answers")
+  (ok (%corpus-answers-p "MU" 2028 11 1) "after 2027 the corpus answers"))
+
+;;; --- Namibia -----------------------------------------------------------------------
+
+(define-caribbean-gold-tests "NA" namibia-holidays-calendar)
+
+(deftest na-statute-spot-dates
+  ;; No official yearly list was found; Act 26 of 1990 and the proclamations.
+  (%spot "NA" '((2017 1 2 t "s. 1(2): New Year's Day Sunday -> Monday also")
+                (2017 1 1 t "the Sunday stays")
+                (2022 12 27 nil "Christmas Sunday: Monday 26 is Family Day, no further day")
+                (2021 12 27 t "s. 1(2): Family Day Sunday -> Monday")
+                (2025 5 5 t "s. 1(2): Cassinga Day Sunday -> Monday")
+                (2023 12 11 t "s. 1(2): 10 December Sunday -> Monday")
+                (2025 5 28 t "Genocide Remembrance Day from 2025 (Proc. 19/2024)")
+                (2024 5 28 nil "not before 2025")
+                (2028 5 29 nil "a s. 1(3) day: no s. 1(2) Monday (open question)")
+                (2028 5 26 nil "Ascension on Africa Day: no extra day")
+                (2024 2 25 t "Proclamation No. 7 of 2024: burial of Dr Geingob")
+                (2024 2 26 nil "no Monday for a proclaimed Sunday")
+                (2024 11 27 t "Proclamation No. 29 of 2024: general election")
+                (2000 1 3 t "Proclamation No. 36 of 1999: Y2K")
+                (2025 4 20 nil "Easter Sunday is not scheduled")))
+  (ok (eq :primary (na-confidence 2010)))
+  (let ((e (first (explain-holiday (find-calendar "NA") (make-date 2017 1 2)))))
+    (ok (find-if (lambda (a) (search "s. 1(2)" a)) (holiday-explanation-authorities e))
+        "the Monday cites s. 1(2)"))
+  (ok (signals (holiday-p (find-calendar "NA") (make-date 1999 3 21)) (quote calendar-out-of-range))
+      "before 2000 nothing answers (the corpus starts in 2000 too)"))
+
+;;; --- Saint Helena ------------------------------------------------------------------
+
+(define-caribbean-gold-tests "SH" saint-helena-holidays-calendar)
+
+(deftest sh-statute-spot-dates
+  (%spot "SH" '((2021 12 28 t "s. 2(2): Christmas Saturday -> Tuesday")
+                (2021 12 25 nil "the lists print only the Tuesday")
+                (2022 12 27 t "s. 2(2): Christmas Sunday -> Tuesday")
+                (2022 5 20 t "s. 2(3) proclamation: the Friday before")
+                (2022 5 21 nil "St Helena Day Saturday replaced")
+                (2026 12 28 t "s. 2(3) proclamation: Boxing Day Saturday -> Monday")
+                (2023 11 17 t "s. 5(2) direction: King's Birthday 2023")
+                (2023 6 19 nil "no June King's Birthday found")
+                (2033 11 18 t "Friday following Remembrance Day (11 November a Friday)")
+                (2025 1 1 nil "New Year: government holiday only")
+                (2025 6 9 nil "Whit Monday: government holiday only")))
+  (ok (eq :secondary (sh-confidence 2023)) "no list for 2023")
+  (ok (sh-provisional-year-p 2028) "s. 2(3) proclamations not known after 2027")
+  (ok (%corpus-answers-p "SH" 2018 5 21) "2016-2019 stay on the corpus")
+  (ok (%corpus-answers-p "SH" 2014 5 21) "before 2015 the corpus answers"))
+
+;;; --- Gabon -------------------------------------------------------------------------
+
+(define-caribbean-gold-tests "GA" gabon-holidays-calendar)
+
+(deftest ga-statute-spot-dates
+  (%spot "GA" '((2022 12 25 t "Noël on a Sunday (communiqué)")
+                (2022 12 26 nil "no substitute (art. 2, art. 4)")
+                (2021 8 17 t "17 August, the second day (Décret 715/1992)")
+                (2022 7 9 t "Aïd el-Kébir communiqué")
+                (2023 4 17 nil "17 April: férié, chômé et récupérable, left out")
+                (2024 11 16 t "referendum day communiqué")
+                (2024 11 15 nil "eve: récupérable, left out")
+                (2025 9 27 t "legislative and local elections communiqué")
+                (2023 5 18 t "Ascension (communiqué)")
+                (2016 5 5 nil "no Ascension in the 2016 ministry list")))
+  (ok (eq :primary (ga-confidence 2022)))
+  (ok (eq :provisional (ga-confidence 2023)) "no Aïd el-Fitr communiqué found")
+  (ok (ga-provisional-year-p 2027))
+  (ok (%corpus-answers-p "GA" 2015 8 16) "before 2016 the corpus answers"))
+
+;;; --- Botswana ----------------------------------------------------------------------
+
+(define-caribbean-gold-tests "BW" botswana-holidays-calendar)
+
+(deftest bw-statute-spot-dates
+  (%spot "BW" '((2023 1 3 t "proviso (ii): 2 January on a Monday -> Tuesday")
+                (2022 1 3 t "proviso (i): 2 January Sunday -> Monday")
+                (2017 10 2 t "provisos (i), (iii): Botswana Day Saturday, 1 October Sunday -> Monday")
+                (2017 10 3 nil "no third day")
+                (2018 10 2 t "proviso (ii): 1 October on a Monday -> Tuesday")
+                (2022 12 27 t "proviso (ii): Boxing Day on a Monday -> Tuesday")
+                (2021 12 27 t "proviso (i): Boxing Day Sunday -> Monday")
+                (2020 12 28 nil "no Saturday rule (gov.bw 2020)")
+                (2024 10 31 t "s. 3 declaration: general election")
+                (2025 9 29 t "G.N. No. 564 of 2025")))
+  (ok (eq :primary (bw-confidence 2020)))
+  (ok (eq :secondary (bw-confidence 2024)) "amendments after 2006 unknown")
+  (ok (%corpus-answers-p "BW" 2005 9 30) "before 2007 the corpus answers"))

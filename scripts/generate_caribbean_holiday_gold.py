@@ -149,6 +149,20 @@ STATUTE_ADDED: dict[str, list[tuple[str, str, str]]] = {
     ],
 }
 
+STATUTE_ADDED.update({
+    "MU": [
+        ("2019-07-29", "Public Holiday (special, s. 7)", "Proclamation No. 27 of 2019 (Government Gazette No. 78 of 27 July 2019), after the list"),
+        ("2019-09-09", "Public Holiday (special, s. 7)", "Proclamation No. 26 of 2019 (Government Gazette No. 78 of 27 July 2019), after the list"),
+    ],
+    "SH": [
+        ("2022-09-19", "State Funeral of HM Queen Elizabeth II", "s. 5(2) direction No. 207, Gazette Extraordinary No. 94 of 13 Sep 2022, after the list"),
+    ],
+    "GA": [
+        ("2016-03-27", "Pâques", "Décret 715/1992 art. 1 ('Pâques et lundi de Pâques'); the ministry page leaves it out"),
+        ("2016-05-16", "Lundi de Pentecôte", "Décret 715/1992 art. 1; the ministry page leaves it out"),
+    ],
+})
+
 # CC -> {year: why}: lists left out of the gold (they give fixed dates only).
 LIST_SKIPPED: dict[str, dict[int, str]] = {
     "LC": {2001: "the 2001 government page lists only the fixed dates"},
@@ -176,7 +190,9 @@ for _y in (2024, 2025, 2027):
 
 # CC -> marker: list entries whose name holds it are out of scope.
 # MK: [community] tags name the чл. 4 days of one confession or community.
-NAME_DROPPED: dict[str, str] = {"MK": "["}
+# SH: government-office days (New Year, Whit Monday, August Bank Holiday) are
+# not in the Ordinance (case-insensitive match).
+NAME_DROPPED: dict[str, str] = {"MK": "[", "SH": "government"}
 
 # CC whose Act makes Easter Sunday a holiday though the lists leave it out.
 EASTER_SUNDAY: dict[str, str] = {
@@ -224,6 +240,12 @@ STATUTE_REMOVED: dict[str, list[tuple[str, str]]] = {
         ("2024-06-16", "Ministry notice of 10 Jun 2024 declared Monday 17 June"),
         ("2025-06-06", "Ministry notice of 28 May 2025 set Eid-ul-Adha on 7 June"),
     ],
+    "SH": [
+        ("2026-12-26", "s. 2(3) proclamation (Gazette Extraordinary No. 97 of 2025): Monday 28 December in lieu of that Saturday; the list prints both"),
+    ],
+    "GA": [
+        ("2016-04-17", "Journée nationale de la Femme: 'férié, chômé et récupérable' (made up later), not a paid holiday"),
+    ],
     "VG": [
         ("2023-06-09", "Government release of 29 Mar 2023 moved the Sovereign's Birthday to 16 June"),
     ],
@@ -263,7 +285,7 @@ def fixture(cc: str, research: dict, lists: list[dict], kind: str) -> str | None
     for lst in sorted(lists, key=lambda l: l["year"]):
         sources.append((lst["year"], lst["url"]))
         for iso, name in lst["dates"]:
-            if cc in NAME_DROPPED and NAME_DROPPED[cc] in name:
+            if cc in NAME_DROPPED and NAME_DROPPED[cc].lower() in name.lower():
                 continue
             if cc in NEXT_YEAR_DROPPED and int(iso[:4]) == lst["year"] + 1:
                 continue

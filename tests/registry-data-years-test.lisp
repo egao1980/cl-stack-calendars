@@ -114,7 +114,12 @@
     ("CW" curacao-holidays-calendar)
     ("AW" aruba-holidays-calendar)
     ("PR" puerto-rico-holidays-calendar)
-    ("BH" bahrain-holidays-calendar))
+    ("BH" bahrain-holidays-calendar)
+    ("MU" mauritius-holidays-calendar)
+    ("NA" namibia-holidays-calendar)
+    ("SH" saint-helena-holidays-calendar)
+    ("GA" gabon-holidays-calendar)
+    ("BW" botswana-holidays-calendar))
   "Registered code → constructor that takes :YEAR. Every registered calendar
 whose constructor takes :YEAR is listed here or in *YEAR-DATA-EXCEPTIONS*.")
 
