@@ -352,6 +352,47 @@ YMD, MONTH-START."
   (rule (observed ?d ?n) :- (nominal-live ?d ?n :mw-cap-18-05-s-4) (not (weekend-dow ?d)))
   (rule (arrive :weekday ?d ?n) :- (nominal-live ?d ?n :mw-cap-18-05-s-4) (weekend-dow ?d)))
 
+;;; --- Former states (#166): each statute's own words ---------------------------
+
+(define-rule-module :yu-sfrj-6-73-art-2
+    (:authority ("Zakon o praznicima SFRJ (Sl. list SFRJ 6/73) čl. 2 st. 2 — ako jedan od dana iz stava 1 (1-2 januar, 1-2 maj, 29-30 novembar) pada u nedelju, smatra se kao praznik i prvi naredni radni dan posle ta dva dana")
+     :uri ("https://portalfo2.pravosudje.ba/vstvfo-api/vijest/download/157981")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :yu-sfrj-6-73-art-2))
+  ;; "prvi naredni radni dan posle ta dva dana": the other day of the pair is
+  ;; occupied, so the first free working day falls after both.
+  (rule (arrive :workday ?d ?n) :- (nominal-live ?d ?n :yu-sfrj-6-73-art-2) (weekday ?d 7)))
+
+(define-rule-module :yu-srj-29-97-art-2
+    (:authority ("Zakon o državnim praznicima SRJ (Sl. list SRJ 29/97, 63/2002) čl. 2 st. 2 — ako jedan od datuma iz stava 1, osim 9. maja, padne u nedelju, ne radi se prvog narednog radnog dana")
+     :uri ("http://demo.paragraf.rs/demo/combined/Old/t/t2002_11/t11_0065.htm")
+     :needs ((weekday 7)))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :yu-srj-29-97-art-2))
+  (rule (arrive :workday ?d ?n) :- (nominal-live ?d ?n :yu-srj-29-97-art-2) (weekday ?d 7)))
+
+(define-rule-module :rs-43-2001-art-3
+    (:authority ("Zakon o državnim i drugim praznicima u Republici Srbiji (Sl. glasnik RS 43/2001) čl. 3 st. 4 (2001 text) — ako praznik iz člana 1 (Sretenje) padne u nedelju, ne radi se prvog narednog dana")
+     :uri ("https://otvorenavlada.rs/extfiles/5482/pz_drzavni_praznici148lat.doc")
+     :needs ((weekday 7) next-day))
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :rs-43-2001-art-3))
+  ;; "prvog narednog dana": the next day, not the next working day.
+  (rule (observed ?m ?l) :- (nominal-live ?d ?n :rs-43-2001-art-3) (weekday ?d 7)
+        (next-day ?d ?m) (not (occupied ?m)) (sub-label ?n ?l)))
+
+(define-rule-module :an-pb-1954-92-art-1-2
+    (:authority ("Landsbesluit P.B. 1954 no. 92 art. 1 lid 2 (as amended; cited by the RVD notice of 1977-04-15 and the Minister of Labour notice of 1994) — de Dag van de Arbeid wordt, aangezien de eerste mei op een zondag valt, verschoven naar de eerstvolgende werkdag"
+                 "Arbeidsregeling 2000 (P.B. 2000 no. 67) art. 23 lid 2 — de Dag van de Arbeid wordt gevierd op 1 mei, tenzij die dag op een zondag valt of op die dag de verjaardag van de Koningin officieel wordt gevierd, in welke gevallen de Dag van de Arbeid op de eerst volgende werkdag wordt gevierd")
+     :uri ("https://resolver.kb.nl/resolve?urn=ddd:010639126:mpeg21:a0059:ocr"
+           "https://lokaleregelgeving.overheid.nl/CVDR10375/1")
+     :needs ((weekday 7)))
+  ;; Moves: on a Sunday, or on a day the decree rows make the official
+  ;; Queen's Day, Labour Day is kept on the next working day instead.
+  (rule (observed ?d ?n) :- (nominal-live ?d ?n :an-pb-1954-92-art-1-2) (not (weekday ?d 7))
+        (not (an-other-day-off ?d)))
+  (rule (an-other-day-off ?d) :- (transfer-to ?d ?m))
+  (rule (arrive :workday ?d ?n) :- (nominal-live ?d ?n :an-pb-1954-92-art-1-2) (weekday ?d 7))
+  (rule (arrive :workday ?d ?n) :- (nominal-live ?d ?n :an-pb-1954-92-art-1-2) (an-other-day-off ?d)))
+
 ;;; --- Commonwealth Caribbean (#166): each statute's own words ---------------
 
 (define-rule-module :tt-chap-19-05-s-3-2

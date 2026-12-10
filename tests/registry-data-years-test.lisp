@@ -142,7 +142,7 @@
     ("MV" maldives-holidays-calendar)
     ("BT" bhutan-holidays-calendar)
     ("CSHH" czechoslovakia-holidays-calendar)
-    ("DDDE" german-democratic-republic-holidays-calendar))
+    ("DDDE" german-democratic-republic-holidays-calendar) ("ANHH" netherlands-antilles-holidays-calendar))
   "Registered code → constructor that takes :YEAR. Every registered calendar
 whose constructor takes :YEAR is listed here or in *YEAR-DATA-EXCEPTIONS*.")
 

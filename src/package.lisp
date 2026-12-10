@@ -597,6 +597,9 @@
    #:czechoslovakia-holidays-calendar #:cshh-confidence #:cshh-provisional-year-p
    #:german-democratic-republic-holidays-calendar #:ddde-confidence #:ddde-provisional-year-p
    #:gdr-statute-working-saturdays
+   #:yugoslavia-holidays-calendar #:yucs-confidence #:yucs-provisional-year-p
+   #:serbia-and-montenegro-holidays-calendar #:csxx-confidence #:csxx-provisional-year-p
+   #:netherlands-antilles-holidays-calendar #:anhh-confidence #:anhh-provisional-year-p
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p

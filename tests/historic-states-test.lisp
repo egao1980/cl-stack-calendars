@@ -68,13 +68,18 @@ no holidays."
 provenance and its own coverage; CS (Czechoslovakia and Serbia and
 Montenegro) is no alias."
   (loop for (code type coverage) in '(("CSHH" czechoslovakia-holidays-calendar (1947 . 1992))
-                                      ("DDDE" german-democratic-republic-holidays-calendar (1952 . 1990)))
+                                      ("DDDE" german-democratic-republic-holidays-calendar (1952 . 1990))
+                                      ("YUCS" yugoslavia-holidays-calendar (1973 . 2003))
+                                      ("CSXX" serbia-and-montenegro-holidays-calendar (2003 . 2006))
+                                      ("ANHH" netherlands-antilles-holidays-calendar (1955 . 2010)))
         do (let ((cal (find-calendar code)))
              (ok (typep cal type) code)
              (ok (eq :normative (calendar-provenance cal)))
              (ok (equal coverage (calendar-coverage cal)) (format nil "~a coverage" code))))
   (ok (null (calendar-alias-target "CS")) "CS is no alias")
-  (ok (equal "DDDE" (calendar-alias-target "DD")) "DD names the GDR"))
+  (ok (equal "DDDE" (calendar-alias-target "DD")) "DD names the GDR")
+  (ok (equal "YUCS" (calendar-alias-target "YU")) "YU names Yugoslavia")
+  (ok (equal "ANHH" (calendar-alias-target "AN")) "AN names the Netherlands Antilles"))
 
 ;;; --- Czechoslovakia ------------------------------------------------------------
 
@@ -211,10 +216,124 @@ Montenegro) is no alias."
   "The registered calendar and the :YEAR calendar agree on every covered day
 (the shared sweep in registry-data-years-test.lisp starts in 1990)."
   (loop for (code ctor) in (list (list "CSHH" #'czechoslovakia-holidays-calendar)
-                                 (list "DDDE" #'german-democratic-republic-holidays-calendar))
+                                 (list "DDDE" #'german-democratic-republic-holidays-calendar)
+                                 (list "ANHH" #'netherlands-antilles-holidays-calendar))
         do (let* ((cal (find-calendar code))
                   (cov (calendar-coverage cal))
                   (bad (loop for year from (car cov) to (cdr cov)
                              for diff = (%year-disagreements cal (funcall ctor :year year) year)
                              when diff collect (cons year diff))))
              (ok (null bad) (format nil "~a registered vs :year: ~s" code (subseq bad 0 (min 3 (length bad))))))))
+
+;;; --- Yugoslavia ----------------------------------------------------------------
+
+(deftest yucs-statute-spot-dates
+  "Sl. list SFRJ 6/73 and SRJ 29/97 (63/2002): days, eras and the Sunday
+rules. No official list was found: statute spot tests only."
+  (%hist-spot "YUCS"
+              '((1973 1 1 :holiday "New Year 1973 (6/73 list; 18/55 not read)")
+                (1977 1 2 :holiday "New Year second day on a Sunday")
+                (1977 1 3 :holiday "6/73 čl. 2: first working day after the two days")
+                (1977 5 3 :holiday "6/73 čl. 2: 1 May on a Sunday")
+                (1978 1 3 :holiday "6/73 čl. 2: 1 January on a Sunday, 2 January Monday, so 3 January")
+                (1979 5 9 :not "9 May a working day (6/73 čl. 3)")
+                (1982 7 4 :holiday "4 July on a Sunday")
+                (1982 7 5 :work "4 July: no substitute under 6/73")
+                (1984 11 29 :holiday "Republic Day")
+                (1984 11 30 :holiday "Republic Day second day")
+                (1986 1 4 :work "Saturday a working day (Sunday-only week, secondary)")
+                (1997 7 4 :holiday "last Fighters' Day (29/97 in force 1997-07-05)")
+                (1998 7 4 :not "Fighters' Day dropped")
+                (1997 4 27 :not "FRY Day first kept in 1998")
+                (1998 4 27 :holiday "FRY Day (29/97)")
+                (2000 1 3 :holiday "29/97 čl. 2: 2 January on a Sunday")
+                (2001 11 29 :holiday "Republic Day 2001")
+                (2002 11 29 :not "Republic Day removed by 63/2002 (in force 2002-11-26)")
+                (2003 1 2 :holiday "New Year 2003, last covered year")))
+  (ok (eq :secondary (yucs-confidence 1980)) "weekend not confirmed: secondary")
+  (ok (null (yucs-confidence 1972)))
+  (%hist-uncovered "YUCS" 1972 5 1)
+  (%hist-uncovered "YUCS" 2004 1 1))
+
+(deftest yucs-earliest-year
+  (let ((cal (find-calendar "YUCS")))
+    (ok (equal '("1973-01-01" "1973-01-02" "1973-05-01" "1973-05-02" "1973-07-04" "1973-11-29" "1973-11-30")
+               (mapcar (lambda (h) (cl-stack-calendars::date-iso-string (holiday-observance-date h)))
+                       (holidays-between cal (make-date 1973 1 1) (make-date 1973 12 31)))))))
+
+;;; --- Serbia and Montenegro -----------------------------------------------------
+
+(deftest csxx-statute-spot-dates
+  "Union law SRJ 29/97 (63/2002) and Serbia's 43/2001. 3 May 2004 is the
+Serbian government notice of 2004-04-19 (srbija.gov.rs), given by the rule."
+  (%hist-spot "CSXX"
+              '((2003 1 7 :holiday "Orthodox Christmas (RS 43/2001 čl. 2)")
+                (2003 2 15 :holiday "Sretenje on a Saturday")
+                (2003 2 17 :work "Sretenje on a Saturday: no substitute")
+                (2003 4 28 :holiday "Orthodox Easter Monday")
+                (2003 4 29 :holiday "27 April on Easter Sunday: first working day after (29/97 čl. 2; practice not confirmed)")
+                (2004 2 16 :holiday "Sretenje on a Sunday: the next day (43/2001 čl. 3 st. 4)")
+                (2004 4 9 :holiday "Orthodox Good Friday")
+                (2004 4 12 :holiday "Orthodox Easter Monday")
+                (2004 5 3 :holiday "2 May on a Sunday: notice 2004-04-19")
+                (2004 5 9 :not "Victory Day a working day")
+                (2005 1 3 :holiday "2 January on a Sunday")
+                (2005 6 28 :not "Vidovdan a working day")
+                (2006 1 3 :holiday "1 January on a Sunday: 2 January taken, so 3 January (practice not confirmed)")
+                (2006 1 27 :not "Saint Sava a working day")))
+  (ok (eq :secondary (csxx-confidence 2004)))
+  (%hist-uncovered "CSXX" 2002 1 1)
+  (%hist-uncovered "CSXX" 2007 1 1))
+
+(deftest csxx-earliest-year
+  (let ((cal (find-calendar "CSXX")))
+    (ok (equal '("2003-01-01" "2003-01-02" "2003-01-07" "2003-02-15" "2003-04-25" "2003-04-26"
+                 "2003-04-27" "2003-04-28" "2003-04-29" "2003-05-01" "2003-05-02")
+               (mapcar (lambda (h) (cl-stack-calendars::date-iso-string (holiday-observance-date h)))
+                       (holidays-between cal (make-date 2003 1 1) (make-date 2003 12 31)))))))
+
+;;; --- Netherlands Antilles ------------------------------------------------------
+
+(deftest anhh-statute-spot-dates
+  "P.B. 1954 no. 92 and its amendments, Arbeidsregeling 2000 art. 23, and
+the decree rows. The 1994 ministerial notice (a partial list, Amigoe
+1994-04-29) is checked here: its two dates are not a whole year's gold."
+  (%hist-spot "ANHH"
+              '((1955 5 30 :holiday "Whit Monday (P.B. 1954 no. 92)")
+                (1955 5 1 :not "Labour Day only from 1958")
+                (1956 12 15 :holiday "Kingdom Day from 1956")
+                (1957 12 16 :work "Kingdom Day on a Sunday 1957: no business substitute")
+                (1958 5 1 :holiday "first Labour Day")
+                (1958 5 3 :work "Saturday a working day")
+                (1960 5 2 :work "Labour Day on a Sunday before 1977: no rule (secondary)")
+                (1977 5 2 :holiday "1 May on a Sunday: RVD notice 1977-04-15, art. 1 lid 2")
+                (1977 5 30 :holiday "last Whit Monday (P.B. 1977 no. 33)")
+                (1978 5 15 :not "Whit Monday dropped from 1978")
+                (1978 5 2 :holiday "1 May was Queen's Day: Labour Day on 2 May")
+                (1983 5 2 :holiday "1 May on a Sunday")
+                (1983 12 15 :holiday "last Kingdom Day of the first era")
+                (1985 12 16 :work "15 December replaced by island days")
+                (1988 5 2 :holiday "1 May on a Sunday (Curaçao notice)")
+                (1989 4 29 :holiday "Queen's Day on Saturday 29 April (row)")
+                (1989 5 1 :holiday "Labour Day stayed Monday 1 May")
+                (1994 4 30 :holiday "1994 notice: Queen's Day on a Saturday")
+                (1994 5 2 :holiday "1994 notice: Labour Day on Monday 2 May")
+                (1994 5 1 :free "Sunday")
+                (2006 4 30 :free "30 April on a Sunday: Queen's Day not found")
+                (2008 12 15 :holiday "Kingdom Day again (P.B. 2008 no. 50)")
+                (2010 3 1 :work "Carnival Monday left out (per island)")))
+  (ok (eq :secondary (anhh-confidence 1960)))
+  (ok (eq :primary (anhh-confidence 1990)))
+  (ok (eq :secondary (anhh-confidence 2006)))
+  (%hist-uncovered "ANHH" 1954 12 29)
+  (%hist-uncovered "ANHH" 2011 1 1))
+
+(deftest anhh-decree-rows-hold
+  (%hist-rows-hold "ANHH" "anhh/proclaimed.sexp" #'netherlands-antilles-holidays-calendar))
+
+(deftest anhh-earliest-year
+  (let ((cal (find-calendar "ANHH")))
+    (ok (equal '("1955-01-01" "1955-04-08" "1955-04-11" "1955-04-30" "1955-05-19" "1955-05-30"
+                 "1955-12-25" "1955-12-26" "1955-12-29")
+               (mapcar (lambda (h) (cl-stack-calendars::date-iso-string (holiday-observance-date h)))
+                       (holidays-between cal (make-date 1955 1 1) (make-date 1955 12 31)))))))

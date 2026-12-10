@@ -184,10 +184,206 @@ data/ddde/proclaimed.sexp (every year's, or only YEAR's)."
 (defun ddde-provisional-year-p (year)
   (proclaimed-provisional-year-p "ddde/proclaimed.sexp" year +ddde-years+))
 
+;;; --- Yugoslavia (YUCS) --------------------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +yucs-6-73+
+    "Zakon o praznicima SFRJ (Sl. list SFRJ 6/73, in force 1973-02-16) čl. 1-3 — https://portalfo2.pravosudje.ba/vstvfo-api/vijest/download/157981")
+  (defparameter +yucs-29-97+
+    "Zakon o državnim praznicima SRJ (Sl. list SRJ 29/97, in force 1997-07-05; 63/2002, in force 2002-11-26) čl. 1-3 — http://demo.paragraf.rs/demo/combined/Old/t/t2002_11/t11_0065.htm")
+  (defparameter +yucs-27-56+
+    "Zakon o proglašenju Četvrtog jula - Dana borca (Sl. list FNRJ 27/56, from 1956-06-27) — https://www.slvesnik.com.mk/Issues/924F4DA003F54AA6909AE9B7D0EEA725.pdf"))
+
+(define-calendar yugoslavia-holidays-calendar
+    (:register "YUCS" :constructor yugoslavia-holidays-calendar :coverage (1973 . 2003))
+  ;; Yugoslavia (SFRJ to 1992, SRJ 1992-2003), 1973-2003. Federal days only;
+  ;; republic days are out of scope. Continued by CSXX from 2003-02-04 (the
+  ;; 1997 law stayed in force); no automatic chaining. 1945-1972 not covered:
+  ;; the 1945-1972 texts (18/55, 42/59, 20/65) were not read. 1-2 January
+  ;; 1973 predate 6/73's in-force date (rest on 18/55, not read). Working
+  ;; memorial days left out: 9 May (6/73 čl. 3, 29/97 čl. 3). Weekend not
+  ;; confirmed (*COUNTRY-WEEKEND-ERAS*): every year is :SECONDARY.
+  (:fixed "Nova godina / Нова година (New Year's Day)" 1 1 :from 1973 :to (1997 7 4)
+   :observed :yu-sfrj-6-73-art-2 :authority #.+yucs-6-73+)
+  (:fixed "Nova godina / Нова година (New Year's Day, second day)" 1 2 :from 1973 :to (1997 7 4)
+   :observed :yu-sfrj-6-73-art-2 :authority #.+yucs-6-73+)
+  (:fixed "Nova godina / Нова година (New Year's Day)" 1 1 :from (1997 7 5)
+   :observed :yu-srj-29-97-art-2 :authority #.+yucs-29-97+)
+  (:fixed "Nova godina / Нова година (New Year's Day, second day)" 1 2 :from (1997 7 5)
+   :observed :yu-srj-29-97-art-2 :authority #.+yucs-29-97+)
+  (:fixed "Dan Savezne Republike Jugoslavije / Дан Савезне Републике Југославије (FRY Day)" 4 27
+   :from (1997 7 5) :observed :yu-srj-29-97-art-2 :authority #.+yucs-29-97+)
+  (:fixed "Prvi maj - Praznik rada / Први мај - Празник рада (Labour Day)" 5 1 :from 1973 :to (1997 7 4)
+   :observed :yu-sfrj-6-73-art-2 :authority #.+yucs-6-73+)
+  (:fixed "Prvi maj - Praznik rada / Први мај - Празник рада (Labour Day, second day)" 5 2 :from 1973 :to (1997 7 4)
+   :observed :yu-sfrj-6-73-art-2 :authority #.+yucs-6-73+)
+  (:fixed "Praznik rada / Празник рада (Labour Day)" 5 1 :from (1997 7 5)
+   :observed :yu-srj-29-97-art-2 :authority #.+yucs-29-97+)
+  (:fixed "Praznik rada / Празник рада (Labour Day, second day)" 5 2 :from (1997 7 5)
+   :observed :yu-srj-29-97-art-2 :authority #.+yucs-29-97+)
+  ;; 6/73 čl. 2 gives a substitute only for the two-day holidays.
+  (:fixed "Četvrti jul - Dan borca / Четврти јул - Дан борца (Fighters' Day)" 7 4 :from 1973 :to (1997 7 4)
+   :authority #.(format nil "~a; ~a; dropped by 29/97" +yucs-27-56+ +yucs-6-73+))
+  (:fixed "Dan Republike / Дан Републике (Republic Day)" 11 29 :from 1973 :to (1997 7 4)
+   :observed :yu-sfrj-6-73-art-2 :authority #.+yucs-6-73+)
+  (:fixed "Dan Republike / Дан Републике (Republic Day, second day)" 11 30 :from 1973 :to (1997 7 4)
+   :observed :yu-sfrj-6-73-art-2 :authority #.+yucs-6-73+)
+  ;; 1997-2001: the 1997 original text was not seen (kept by the research);
+  ;; 63/2002 removed the days from 2002-11-26.
+  (:fixed "Dan Republike / Дан Републике (Republic Day)" 11 29 :from (1997 7 5) :to 2001
+   :observed :yu-srj-29-97-art-2 :authority #.(format nil "~a (removed by 63/2002)" +yucs-29-97+))
+  (:fixed "Dan Republike / Дан Републике (Republic Day, second day)" 11 30 :from (1997 7 5) :to 2001
+   :observed :yu-srj-29-97-art-2 :authority #.(format nil "~a (removed by 63/2002)" +yucs-29-97+)))
+
+(defun yugoslavia-holidays-calendar ()
+  "YUCS holidays: the statute rules."
+  (make-instance 'yugoslavia-holidays-calendar))
+
+(defun yucs-confidence (year)
+  "YUCS confidence: :SECONDARY for every covered year (the working week is
+not confirmed), else NIL."
+  (and (<= 1973 year 2003) :secondary))
+
+(defun yucs-provisional-year-p (year)
+  (declare (ignore year))
+  nil)
+
+;;; --- Serbia and Montenegro (CSXX) --------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +csxx-43-2001+
+    "Zakon o državnim i drugim praznicima u Republici Srbiji (Sl. glasnik RS 43/2001) čl. 1-3 — http://demo.paragraf.rs/demo/combined/Old/t/t2007_11/t11_0071.htm"))
+
+(define-calendar serbia-and-montenegro-holidays-calendar
+    (:register "CSXX" :constructor serbia-and-montenegro-holidays-calendar :coverage (2003 . 2006))
+  ;; State Union of Serbia and Montenegro (Državna zajednica Srbija i Crna
+  ;; Gora), 2003-02-04 to 2006-06-03: the union law (SRJ 29/97, 63/2002)
+  ;; plus Serbia's law (RS 43/2001). Montenegro's own days (13 July; 13-14
+  ;; July from 2004) and its non-observance of 27 April are out of scope; so
+  ;; is UNMIK Kosovo. Continued by RS (legal successor, 2006-06-05) and ME;
+  ;; no automatic chaining. 2003 before 4 February is YUCS (same law); 2006
+  ;; after 3 June is RS (same laws until 101/2007). Working days left out:
+  ;; 9 May (union), 27 January and 28 June (RS 43/2001 čl. 5); the religious
+  ;; days of čl. 4 are per employee. Weekend not confirmed: :SECONDARY.
+  (:fixed "Nova godina / Нова година (New Year's Day)" 1 1
+   :observed :yu-srj-29-97-art-2 :authority #.+yucs-29-97+)
+  (:fixed "Nova godina / Нова година (New Year's Day, second day)" 1 2
+   :observed :yu-srj-29-97-art-2 :authority #.+yucs-29-97+)
+  (:fixed "Božić / Божић (Orthodox Christmas)" 1 7 :authority #.(format nil "~a čl. 2 t. 1 (no substitute)" +csxx-43-2001+))
+  (:fixed "Sretenje - Dan državnosti Srbije / Сретење - Дан државности Србије (Statehood Day of Serbia)" 2 15
+   :observed :rs-43-2001-art-3 :authority #.(format nil "~a čl. 1, čl. 3 st. 4" +csxx-43-2001+))
+  (:easter "Veliki petak / Велики петак (Orthodox Good Friday)" -2 :orthodox t
+   :authority #.(format nil "~a čl. 2 t. 2 (no substitute)" +csxx-43-2001+))
+  (:easter "Velika subota / Велика субота (Orthodox Holy Saturday)" -1 :orthodox t
+   :authority #.(format nil "~a čl. 2 t. 2" +csxx-43-2001+))
+  (:easter "Vaskrs / Васкрс (Orthodox Easter Sunday)" 0 :orthodox t
+   :authority #.(format nil "~a čl. 2 t. 2" +csxx-43-2001+))
+  (:easter "Drugi dan Vaskrsa / Други дан Васкрса (Orthodox Easter Monday)" 1 :orthodox t
+   :authority #.(format nil "~a čl. 2 t. 2" +csxx-43-2001+))
+  (:fixed "Dan Savezne Republike Jugoslavije / Дан Савезне Републике Југославије (FRY Day; not kept in Montenegro)" 4 27
+   :observed :yu-srj-29-97-art-2 :authority #.+yucs-29-97+)
+  (:fixed "Praznik rada / Празник рада (Labour Day)" 5 1
+   :observed :yu-srj-29-97-art-2 :authority #.+yucs-29-97+)
+  (:fixed "Praznik rada / Празник рада (Labour Day, second day)" 5 2
+   :observed :yu-srj-29-97-art-2 :authority #.+yucs-29-97+))
+
+(defun serbia-and-montenegro-holidays-calendar ()
+  "CSXX holidays: the statute rules (union and Serbia)."
+  (make-instance 'serbia-and-montenegro-holidays-calendar))
+
+(defun csxx-confidence (year)
+  "CSXX confidence: :SECONDARY for every covered year (the working week is
+not confirmed; Montenegro left out), else NIL."
+  (and (<= 2003 year 2006) :secondary))
+
+(defun csxx-provisional-year-p (year)
+  (declare (ignore year))
+  nil)
+
+;;; --- Netherlands Antilles (ANHH) ---------------------------------------------
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defparameter +anhh-1954+
+    "Landsbesluit P.B. 1954 no. 92 art. 1 (met de Zondag gelijkgestelde dagen, in force 1954-10-01) — https://archive.org/stream/KB-DIG-PB-1954-001575003/MMKB10_001575003_pdf_djvu.txt")
+  (defparameter +anhh-2000+
+    "Arbeidsregeling 2000 (P.B. 2000 no. 67, in force 2000-08-01 per a secondary source) art. 23 lid 1 — https://lokaleregelgeving.overheid.nl/CVDR10375/1")
+  (defparameter +anhh-labour-1958+
+    "Landsbesluit h.a.m. 3 April 1958 (P.B. number not found), reported in Amigoe di Curaçao 1958-04-11 — https://resolver.kb.nl/resolve?urn=KBDDD02:000211341:mpeg21:a0041:ocr")
+  (defparameter +anhh-1977-33+
+    "Landsbesluit 1 februari 1977 (P.B. 1977 no. 33) art. 2: Whit Monday dropped from 1978 (newspaper reports) — https://resolver.kb.nl/resolve?urn=ddd:010639081:mpeg21:a0085:ocr")
+  (defparameter +anhh-kingdom-1956+
+    "Koninkrijksdag 15 December: 1956 government decision (Amigoe di Curaçao 1956-12-11; act not found); replaced by island days, landsbesluit December 1984 — https://resolver.kb.nl/resolve?urn=ddd:010988354:mpeg21:a0013:ocr")
+  (defparameter +anhh-2008-50+
+    "Landsverordening 3 juni 2008 (P.B. 2008 no. 50, in force 2008-07-05), Arbeidsregeling 2000 art. 23 lid 1 sub j — https://lokaleregelgeving.overheid.nl/CVDR10375/1?&show-wti=true"))
+
+(defun anhh-queens-day (year)
+  "30 April, the official birthday, unless a Sunday: then a government
+decision set the day (decree rows, or no date where none was found)."
+  (let ((d (make-date year 4 30)))
+    (and (/= 7 (date-day-of-week d)) d)))
+
+(define-calendar netherlands-antilles-holidays-calendar
+    (:register "ANHH" :constructor netherlands-antilles-holidays-calendar :coverage (1955 . 2010))
+  ;; Netherlands Antilles (Nederlandse Antillen), 1955 to 2010-10-09.
+  ;; Continued by CW and SX (countries) and BQ (Caribbean Netherlands) from
+  ;; 2010-10-10, and by AW from 1986; no automatic chaining. Private-sector
+  ;; days (Arbeidsregeling 1952 + P.B. 1954 no. 92; Arbeidsregeling 2000
+  ;; art. 23). Island days (Curaçao 2 July from 1984, Bonaire 6 September,
+  ;; Sint Maarten 11 November, Sint Eustatius 16 November, Saba first Friday
+  ;; of December, Aruba 18 March 1985) and Carnival Monday (the day after
+  ;; each island's parade, 1977-2010) differ per island: left out. No
+  ;; substitute day except Labour Day (:an-pb-1954-92-art-1-2, from 1977).
+  (:fixed "Nieuwjaarsdag (New Year's Day)" 1 1 :authority #.(format nil "~a; ~a sub a" +anhh-1954+ +anhh-2000+))
+  (:easter "Goede Vrijdag (Good Friday)" -2 :authority #.(format nil "~a; ~a sub c" +anhh-1954+ +anhh-2000+))
+  (:easter "Eerste Paasdag (Easter Sunday)" 0 :from 2001 :authority #.(format nil "~a sub d" +anhh-2000+))
+  (:easter "Tweede Paasdag (Easter Monday)" 1 :authority #.(format nil "~a; ~a sub d" +anhh-1954+ +anhh-2000+))
+  (:computed "Koninginnedag (Queen's Day)" #'anhh-queens-day
+   :authority #.(format nil "~a; ~a sub h (30 April on a Sunday: decree rows)" +anhh-1954+ +anhh-2000+))
+  (:fixed "Dag van de Arbeid (Labour Day)" 5 1 :from 1958
+   :observed :an-pb-1954-92-art-1-2 :observed-from 1977
+   :authority #.(format nil "~a; ~a sub i, lid 2" +anhh-labour-1958+ +anhh-2000+))
+  (:easter "Hemelvaartsdag (Ascension Day)" 39 :authority #.(format nil "~a; ~a sub e" +anhh-1954+ +anhh-2000+))
+  (:easter "Pinksterzondag (Whit Sunday)" 49 :from 2001 :authority #.(format nil "~a sub f" +anhh-2000+))
+  (:easter "Tweede Pinksterdag (Whit Monday)" 50 :to 1977 :authority #.(format nil "~a; ~a" +anhh-1954+ +anhh-1977-33+))
+  (:fixed "Koninkrijksdag (Kingdom Day)" 12 15 :from 1956 :to 1983 :authority #.+anhh-kingdom-1956+)
+  (:fixed "Koninkrijksdag / Dia di Reino (Kingdom Day)" 12 15 :from 2008 :authority #.+anhh-2008-50+)
+  (:fixed "Eerste Kerstdag (Christmas Day)" 12 25 :authority #.(format nil "~a; ~a sub g" +anhh-1954+ +anhh-2000+))
+  (:fixed "Tweede Kerstdag (Boxing Day)" 12 26 :authority #.(format nil "~a; ~a sub g" +anhh-1954+ +anhh-2000+)))
+
+(defparameter +anhh-years+
+  ;; 1955-1984: Kingdom Day's act not found, Labour Day's (1958) seen only in
+  ;; a newspaper, Labour Day on a Sunday before 1977 unknown (1960). 1984:
+  ;; 15 December dropped on Curaçao only. 1989, 1995: decree rows secondary.
+  ;; 2006: Queen's Day (30 April on a Sunday) not found.
+  '((1955 1984 :secondary) (1985 1988 :primary) (1989 1989 :secondary)
+    (1990 1994 :primary) (1995 1995 :secondary) (1996 2005 :primary)
+    (2006 2006 :secondary) (2007 2010 :primary)))
+
+(defun netherlands-antilles-holidays-calendar (&key year)
+  "ANHH holidays: the statute rules and the decree rows of
+data/anhh/proclaimed.sexp (every year's, or only YEAR's)."
+  (make-proclaimed-calendar 'netherlands-antilles-holidays-calendar
+                            "anhh/proclaimed.sexp" :year year))
+
+(defun anhh-confidence (year)
+  (and (<= 1955 year 2010)
+       (proclaimed-confidence "anhh/proclaimed.sexp" year +anhh-years+)))
+
+(defun anhh-provisional-year-p (year)
+  (declare (ignore year))
+  nil)
+
 ;;; --- Old alpha-2 codes -------------------------------------------------------
 ;;; The four-letter code is canonical. The old alpha-2 code is an alias only
-;;; where it is not a current code: DD (GDR). CS named both Czechoslovakia and
+;;; where it is not a current code: DD (GDR), YU (Yugoslavia), AN
+;;; (Netherlands Antilles). CS named both Czechoslovakia and
 ;;; Serbia and Montenegro, so it is never an alias.
 
 (register-calendar-alias "DD" "DDDE" :renamed '(1990 10 3)
                          :note "German Democratic Republic, ended 3 October 1990 (accession to DE); ISO 3166-1 DD withdrawn")
+
+(register-calendar-alias "YU" "YUCS" :renamed '(2003 2 4)
+                         :note "Yugoslavia (SFRJ, then SRJ), became Serbia and Montenegro (CSXX) on 4 February 2003; ISO 3166-1 YU withdrawn")
+
+(register-calendar-alias "AN" "ANHH" :renamed '(2010 10 10)
+                         :note "Netherlands Antilles, dissolved 10 October 2010 (CW, SX, BQ); ISO 3166-1 AN withdrawn")

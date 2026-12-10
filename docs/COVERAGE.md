@@ -15,6 +15,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | AG | normative | yes | — | — | 2026–2026 (nationwide) | — | 2027 | secondary 2025–2026; provisional 2027–2040 | — |
 | AI | normative | yes | nationwide | 2011–2026 | — | — | 2027 | provisional 2027–2040 | 20: Public Holidays Act, R.S.A. c. P130 (Revised Statutes of Anguilla); E… |
 | AL | normative | yes | nationwide | 2019–2027 | — | — | 2028 | provisional 2020; provisional 2026–2040 | 11: Ligji nr. 7651, datë 21.12.1992 "Për festat zyrtare e ditët përkujtim… |
+| ANHH | normative | — | — | — | — | — | — | secondary 1955–1984; secondary 1989; secondary 1995; secondary 2006 | — |
 | AO | normative | — | — | — | — | — | — | — | — |
 | AR | normative | yes | nationwide | 2000–2040 | — | — | — | — | 16: Ley 21.329 (1976) art. 1, texto Ley 22.655 y Ley 24.445 |
 | AS | normative | yes | — | — | — | — | — | secondary 2025 | — |
@@ -53,6 +54,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | CO | normative | yes | nationwide | 2000–2040 | — | — | — | — | 2: Ley 51 de 1983 (Ley Emiliani) art. 1 |
 | CR | normative | — | — | — | — | — | — | — | — |
 | CSHH | normative | — | — | — | — | — | — | secondary 1949–1961; secondary 1966–1969 | — |
+| CSXX | normative | — | — | — | — | — | — | secondary 2003–2006 | — |
 | CU | normative | — | — | — | — | — | — | — | — |
 | CW | normative | yes | nationwide | 2023–2023 | — | — | — | secondary 2010–2040 | 5: Landsverordening Arbeidsregeling 2000 (Netherlands Antilles), P.B. 20… |
 | CX | normative | yes | nationwide | 2016–2026 | — | — | 2028 | provisional 2010–2012; provisional 2014–2015; provisional 2018; provisional 2028–2040 | 4: Public and Bank Holidays Act 1972 (WA)(CI) - WA Act applied to the Te… |
@@ -224,6 +226,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | WS | normative | yes | nationwide | 2017–2027 | — | — | — | secondary 2008–2010; provisional 2011; secondary 2012–2015; provisional 2016; secondary 2020; provisional 2021; secondary 2022–2024; secondary 2028–2040 | 11: Public Holidays Act 2008 (No. 3), Public Holidays Act 2008, No. 3, s … |
 | XK | normative | yes | nationwide | 2024–2025 | — | — | 2026 | provisional 2009–2023; provisional 2026–2040 | 4: Ligji Nr. 03/L-064 për festat zyrtare në Republikën e Kosovës (Zakon … |
 | YE | normative | — | — | — | — | — | — | — | — |
+| YUCS | normative | — | — | — | — | — | — | secondary 1973–2003 | — |
 | ZA | normative | yes | nationwide | 2000–2040 | — | — | 2028 | provisional 2028–2040 | 38: Public Holidays Act 36 of 1994 |
 | ZM | normative | yes | nationwide | 2013–2040 | 2000–2026 (secondary sources) | — | 2027 | estimated 2000–2012; secondary 2026; provisional 2027–2040 | 35: Public Holidays Act, Chapter 272 of the Laws of Zambia (Act 14 of 196… |
 | ZW | normative | yes | nationwide | 2004–2040 | 2000–2012 (secondary sources) | — | 2028 | estimated 2000–2003; estimated 2007; secondary 2008; estimated 2011; secondary 2012; provisional 2028–2040 | 33: Public Holidays and Prohibition of Business Act [Chapter 10:21] (Act … |
