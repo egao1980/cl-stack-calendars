@@ -12,6 +12,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 |---|---|---|---|---|---|---|---|---|---|
 | AE | normative | — | — | — | — | — | — | — | — |
 | AF | normative | — | — | — | — | — | — | — | — |
+| AG | normative | yes | — | — | 2026–2026 (nationwide) | — | 2027 | secondary 2025–2026; provisional 2027–2040 | — |
 | AO | normative | — | — | — | — | — | — | — | — |
 | AR | normative | yes | nationwide | 2000–2040 | — | — | — | — | 16: Ley 21.329 (1976) art. 1, texto Ley 22.655 y Ley 24.445 |
 | AT | normative | — | — | — | — | — | — | — | — |
@@ -23,6 +24,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | BF | normative | — | — | — | — | — | — | — | — |
 | BG | normative | yes | nationwide | 2004–2040 | 2000–2003 (secondary sources) | — | — | — | 22: Кодекс на труда, чл. 154 (официални празници) |
 | BJ | normative | — | — | — | — | — | — | — | — |
+| BM | normative | yes | nationwide | 2016–2029 | — | — | — | secondary 2000–2006; secondary 2008–2015; secondary 2022 | 20: Public Holidays Act 1947, 1947 : 35 (consolidated to 2023 : 6) |
 | BO | normative | — | — | — | — | — | — | — | — |
 | BR | normative | — | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 8: Lei nº 662/1949 art. 1 (redação da Lei nº 10.607/2002, DOU 2002-12-20) |
 | BS | normative | yes | — | — | — | — | — | secondary 2013–2014 | — |
@@ -58,6 +60,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | GN | normative | — | — | — | — | — | — | — | — |
 | GR | normative | yes | public sector | 2000–2040 | — | — | — | — | 7: ΠΝΠ της 29.12.1980 (κυρώθηκε με τον Ν. 1157/1981): αργίες του δημοσίου |
 | GT | normative | — | — | — | — | — | — | — | — |
+| GY | normative | yes | nationwide | 2019–2027 | — | — | 2028 | provisional 2000–2018; provisional 2020–2022; provisional 2026; secondary 2027; provisional 2028–2040 | 6: Public Holidays Act, Cap. 19:07 (Laws of Guyana), Act 25 of 1919; ame… |
 | HK | normative | yes | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 7: General Holidays Ordinance (Cap. 149), Schedule (replaced 35 of 1998 … |
 | HR | normative | yes | nationwide | 2000–2040 | — | — | — | — | 5: Zakon o blagdanima, spomendanu i neradnim danima u Republici Hrvatskoj |
 | HT | normative | — | — | — | — | — | — | — | — |
@@ -70,6 +73,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | IQ | normative | — | federal | 2019–2040 | — | — | 2027 | estimated 2000–2018; provisional 2027–2040 | 66: قانون العطلات الرسمية رقم (110) لسنة 1972 |
 | IR | normative | yes | nationwide | 2000–2040 | — | — | 2027 | provisional 2027–2040 | 34: قانون تقویم (Majlis law adopting the Solar Hijri calendar, 11 Farvard… |
 | IT | normative | yes | nationwide | 2000–2040 | — | vacanza 2020–2026 | — | — | 7: Legge 27 maggio 1949, n. 260, Disposizioni in materia di ricorrenze f… |
+| JM | normative | yes | nationwide | 2017–2027 | — | — | 2032 | secondary 2021; provisional 2027; provisional 2032; provisional 2038 | 7: The Holidays (Public General) Act, Cap. 148 (Laws of Jamaica); Law 38… |
 | JO | normative | — | — | — | — | — | — | — | — |
 | JP | normative | — | — | — | — | cao-jp 1955–2027; vacanza 2020–2026 | — | — | — |
 | KE | normative | yes | nationwide | 2005–2040 | 2000–2026 (secondary sources) | — | 2027 | secondary 2000–2004; secondary 2006; secondary 2008; secondary 2011; secondary 2026; provisional 2027–2040 | 62: Public Holidays Act (Cap. 110), Laws of Kenya (originally Ordinance o… |
@@ -79,6 +83,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | KP | normative | — | — | — | — | — | — | — | — |
 | KR | normative | yes | nationwide | 2000–2040 | — | vacanza 2020–2026 | 2028 | — | 9: 관공서의 공휴일에 관한 규정 (대통령령 제36290호, 2026. 4. 30., 시행 2026. 5. 11.) 제2조 |
 | KW | normative | — | government sector | 2020–2040 | 2011–2019 (secondary sources) | — | 2027 | estimated 2000–2010; secondary 2011–2019; provisional 2027–2040 | 51: القانون رقم 6 لسنة 2010 في شأن العمل في القطاع الأهلي، المادة 68 (الإ… |
+| KY | normative | yes | nationwide | 2009–2026 | — | — | 2027 | provisional 2007–2008; provisional 2010–2012; secondary 2020; secondary 2023; provisional 2024; provisional 2027–2040 | 20: Public Holidays Law (2007 Revision) [now cited as Public Holidays Act… |
 | KZ | normative | yes | nationwide | 2000–2040 | 2006–2018 (Kurban ait from secondary sources) | — | 2027 | provisional 2027–2040 | 59: Указ Президента РК, имеющий силу Закона, от 18 октября 1995 г. N 2534… |
 | LA | normative | — | — | — | — | — | — | — | — |
 | LB | normative | — | — | — | — | — | — | — | — |
@@ -130,6 +135,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | SV | normative | — | — | — | — | — | — | — | — |
 | SY | normative | — | — | — | — | — | — | — | — |
 | TARGET | normative | — | euro RTGS | 1999–2040 | — | vacanza 2020–2026 | — | — | 4: Year 2000 - Closing of TARGET on 31 December 1999 |
+| TC | normative | yes | nationwide | 2016–2018 | — | — | 2026 | provisional 2000–2015; provisional 2017; provisional 2019–2021; provisional 2023–2024; provisional 2026–2040 | 7: Public Holidays Ordinance (now Public Holidays Act), Cap. 21.02 (form… |
 | TD | normative | — | — | — | — | — | — | — | — |
 | TG | normative | — | — | — | — | — | — | — | — |
 | TH | normative | yes | government offices | 2019–2040 | 2000–2018 (secondary sources) | — | 2027 | secondary 2000–2018; provisional 2027–2040 | 32: J. C. Eade, 'Rules for interpolation in the Thai calendar: Suriyayatr… |

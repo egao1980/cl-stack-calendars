@@ -514,6 +514,13 @@
    #:grenada-holidays-calendar #:gd-confidence #:gd-provisional-year-p
    #:saint-kitts-and-nevis-holidays-calendar #:kn-confidence #:kn-provisional-year-p
    #:montserrat-holidays-calendar #:ms-confidence #:ms-provisional-year-p
+   #:antigua-and-barbuda-holidays-calendar #:ag-confidence #:ag-provisional-year-p
+   #:bermuda-holidays-calendar #:bm-confidence #:bm-provisional-year-p
+   #:jamaica-holidays-calendar #:jm-confidence #:jm-provisional-year-p
+   #:cayman-islands-holidays-calendar #:ky-confidence #:ky-provisional-year-p
+   #:turks-and-caicos-islands-holidays-calendar #:tc-confidence #:tc-provisional-year-p
+   #:guyana-holidays-calendar #:gy-confidence #:gy-provisional-year-p
+   #:uk-birthday-monday-estimate #:gy-phagwah-estimate
    #:mena-confidence
    #:mena-provisional-year-p
    #:mena-estimated-year-p

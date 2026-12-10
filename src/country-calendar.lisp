@@ -168,7 +168,13 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("BS" . bahamas-holidays-calendar)
     ("GD" . grenada-holidays-calendar)
     ("KN" . saint-kitts-and-nevis-holidays-calendar)
-    ("MS" . montserrat-holidays-calendar))
+    ("MS" . montserrat-holidays-calendar)
+    ("AG" . antigua-and-barbuda-holidays-calendar)
+    ("BM" . bermuda-holidays-calendar)
+    ("JM" . jamaica-holidays-calendar)
+    ("KY" . cayman-islands-holidays-calendar)
+    ("TC" . turks-and-caicos-islands-holidays-calendar)
+    ("GY" . guyana-holidays-calendar))
   "Corpus codes whose COUNTRY-CALENDAR defers to a hand starter: alist CODE →
 starter constructor. The date-holidays dump for these codes is known to be
 wrong (RU: no 2–5 January from 2005, no ТК ст. 112 transfers or decrees,
@@ -239,16 +245,46 @@ Day on the first Monday from 2025, Carnival 2020-2021 kept, no National
 Heroes' Day; KN: no 3 January Carnival Day (2017, 2023), Culturama on 1 August
 in some years, no Christmas Saturday/Sunday days (2021-12-27); MS: Emancipation
 Day on 1 August, Festival Day before 2017, the Sovereign's birthday off the
-proclamations, no Day of Prayer, no one-off days; #166). The corpus file stays
+proclamations, no Day of Prayer, no one-off days; AG: Labour Day on 1 May,
+Carnival on 1-2 August, 9 December before 2004, no weekend Mondays for 9
+December or Christmas from 2020, no 2005-01-03, no election or prayer days;
+BM: Bermuda Day on the last Friday throughout, no Queen's Birthday 2000-2008,
+National Heroes Day 2008 in June, Somers Day after 2020, no proclaimed days;
+JM: 2004-12-27 with no order; KY: no Remembrance Day, Constitution Day on 2
+July, no Emancipation Day from 2024, birthday dates, Boxing Day practice, no
+one-off days; TC: Youth and Thanksgiving Days before 2014, no Human Rights
+Day, Emancipation on the first Monday from 2001, Thanksgiving after 2025, no
+Constitution Day, birthday dates; GY: no Phagwah or Deepavali from 2025, Eid
+and Youman Nabi a day off, no Sunday substitutes; #166). The corpus file stays
 as shipped; its days are no longer consulted.")
 
 (defclass normative-country-calendar (country-holiday-calendar)
   ((normative :initarg :normative :reader country-calendar-normative
-              :documentation "The hand starter calendar that answers every query."))
+              :documentation "The hand starter calendar that answers every query.")
+   (corpus :initarg :corpus :initform nil :reader country-calendar-corpus
+           :documentation "The plain corpus calendar of the same code: it answers
+the years outside the starter's :COVERAGE (#166 thin codes)."))
   (:documentation "A COUNTRY-CALENDAR for a code in *COUNTRY-CALENDAR-NORMATIVE*.
 It keeps the corpus metadata (code, name, source, year range) but answers
 HOLIDAY-P, BUSINESS-DAY-P, weekends and coverage from the normative starter,
-and reports :NORMATIVE provenance."))
+and reports :NORMATIVE provenance. When the starter has a :COVERAGE, the
+years outside it answer from the corpus (COUNTRY-CALENDAR-CORPUS), as a
+corpus-only code would: the corpus is not normative, and EXPLAIN-HOLIDAY
+says so there."))
+
+(defun %starter-covers-p (calendar date)
+  "True when the starter of CALENDAR answers DATE (no :COVERAGE, or DATE in it)."
+  (let ((coverage (calendar-coverage (country-calendar-normative calendar))))
+    (or (null coverage) (date-covered-p coverage date))))
+
+(defmacro %outside-starter ((calendar date) corpus-form &body body)
+  "CORPUS-FORM (with CORPUS bound to the corpus twin) outside the starter's
+coverage, else BODY."
+  `(if (%starter-covers-p ,calendar ,date)
+       (progn ,@body)
+       (let ((corpus (country-calendar-corpus ,calendar)))
+         (declare (ignorable corpus))
+         ,corpus-form)))
 
 (defun %normative-country-starter (code constructor weekend-days)
   "The starter calendar for CODE: the registered one, or a fresh one from
@@ -264,35 +300,56 @@ CONSTRUCTOR when WEEKEND-DAYS overrides its weekend."
 :PUBLIC is counted; then, with :TYPES, the corpus rows of the other counted
 types (DE :BANK Heiliger Abend). The corpus :PUBLIC rows never answer: the
 starter replaces them (rule REPLACED of module :LISTED-DAYS)."
-  (%check-engine)
-  (cl-stack-calendars/logic:list-date-rows calendar date))
+  (%outside-starter (calendar date) (%holiday-entries corpus date)
+    (%check-engine)
+    (cl-stack-calendars/logic:list-date-rows calendar date)))
 
 (defmethod holiday-p ((calendar normative-country-calendar) date)
   "Without :TYPES, the starter's answer. With :TYPES, the starter's holiday
 when :PUBLIC is counted, plus the corpus rows of the other counted types."
-  (if (null (%calendar-types calendar))
+  (%outside-starter (calendar date) (holiday-p corpus date)
+   (if (null (%calendar-types calendar))
       (holiday-p (country-calendar-normative calendar) date)
       (call-with-coverage
        calendar date (calendar-strict-p calendar)
        (lambda ()
          (%check-engine)
-         (cl-stack-calendars/logic:list-holiday-p calendar date)))))
+         (cl-stack-calendars/logic:list-holiday-p calendar date))))))
 
 (defmethod business-day-p ((calendar normative-country-calendar) date)
-  (let ((starter (country-calendar-normative calendar))
-        (types (%calendar-types calendar)))
-    (cond ((null types) (business-day-p starter date))
-          (t (%check-engine)
-             (cl-stack-calendars/logic:list-business-day-p calendar date)))))
+  (%outside-starter (calendar date) (business-day-p corpus date)
+    (let ((starter (country-calendar-normative calendar))
+          (types (%calendar-types calendar)))
+      (cond ((null types) (business-day-p starter date))
+            (t (%check-engine)
+               (cl-stack-calendars/logic:list-business-day-p calendar date))))))
 
 (defmethod weekend-day-p ((calendar normative-country-calendar) date)
-  (weekend-day-p (country-calendar-normative calendar) date))
+  (%outside-starter (calendar date) (weekend-day-p corpus date)
+    (weekend-day-p (country-calendar-normative calendar) date)))
 
 (defmethod weekend-days-on ((calendar normative-country-calendar) date)
-  (weekend-days-on (country-calendar-normative calendar) date))
+  (%outside-starter (calendar date) (weekend-days-on corpus date)
+    (weekend-days-on (country-calendar-normative calendar) date)))
 
 (defmethod calendar-weekend-days ((calendar normative-country-calendar))
   (calendar-weekend-days (country-calendar-normative calendar)))
+
+(defmethod holidays-between :around ((calendar normative-country-calendar) start end)
+  "Outside the starter's coverage the corpus answers: the range is cut at the
+coverage bounds."
+  (let ((coverage (calendar-coverage (country-calendar-normative calendar))))
+    (if (null coverage)
+        (call-next-method)
+        (let* ((from (make-date (car coverage) 1 1))
+               (to (and (cdr coverage) (make-date (cdr coverage) 12 31)))
+               (corpus (country-calendar-corpus calendar)))
+          (append (when (< start from)
+                    (holidays-between corpus start (min end (- from 1))))
+                  (let ((s (max start from)) (e (if to (min end to) end)))
+                    (when (<= s e) (call-next-method calendar s e)))
+                  (when (and to (> end to))
+                    (holidays-between corpus (max start (+ to 1)) end)))))))
 
 (defmethod holidays-between ((calendar normative-country-calendar) start end)
   (if (null (%calendar-types calendar))
@@ -304,7 +361,15 @@ when :PUBLIC is counted, plus the corpus rows of the other counted types."
       (call-next-method)))
 
 (defmethod calendar-coverage ((calendar normative-country-calendar))
-  (calendar-coverage (country-calendar-normative calendar)))
+  "The starter's coverage; with a bounded starter, joined with the corpus years
+that answer outside it."
+  (let ((starter (calendar-coverage (country-calendar-normative calendar)))
+        (corpus (and (country-calendar-corpus calendar)
+                     (calendar-coverage (country-calendar-corpus calendar)))))
+    (if (or (null starter) (not (consp corpus)))
+        starter
+        (cons (min (car starter) (car corpus))
+              (and (cdr starter) (cdr corpus) (max (cdr starter) (cdr corpus)))))))
 
 (defmethod calendar-provenance ((calendar normative-country-calendar))
   "The hand starter answers: its provenance (:NORMATIVE for RU)."
@@ -341,9 +406,7 @@ target's calendar (\"CD\")."
                (days (%plist-get plist :days))
                (present (%ingest-country-days table days))
                (normative (cdr (assoc cc *country-calendar-normative* :test #'string=)))
-               (cal (apply #'make-instance
-                           (if normative 'normative-country-calendar 'country-holiday-calendar)
-                           :code cc
+               (args (list :code cc
                            :name (or (%plist-get plist :name) cc)
                            :source (%plist-get plist :source)
                            :license (%plist-get plist :license)
@@ -354,9 +417,13 @@ target's calendar (\"CD\")."
                            :types types
                            :present-types present
                            :weekend-days (or weekend-days (country-weekend-days cc))
-                           :holidays table
-                           (when normative
-                             (list :normative (%normative-country-starter cc normative weekend-days))))))
+                           :holidays table))
+               (cal (if normative
+                        (apply #'make-instance 'normative-country-calendar
+                               :normative (%normative-country-starter cc normative weekend-days)
+                               :corpus (apply #'make-instance 'country-holiday-calendar args)
+                               args)
+                        (apply #'make-instance 'country-holiday-calendar args))))
           (setf (gethash key *country-calendar-cache*) cal)
           cal))))
 

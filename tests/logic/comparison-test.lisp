@@ -298,7 +298,8 @@ inside registered exchange calendars (\"XNYS rules\"), by label."
     "senegal-holidays-calendar" "south-africa-holidays-calendar" "kenya-holidays-calendar"
     "nigeria-holidays-calendar" "zimbabwe-holidays-calendar" "zambia-holidays-calendar"
     "malawi-holidays-calendar" "madagascar-holidays-calendar"
-    "trinidad-and-tobago-holidays-calendar" "barbados-holidays-calendar" "bahamas-holidays-calendar" "grenada-holidays-calendar" "saint-kitts-and-nevis-holidays-calendar" "montserrat-holidays-calendar")
+    "trinidad-and-tobago-holidays-calendar" "barbados-holidays-calendar" "bahamas-holidays-calendar" "grenada-holidays-calendar" "saint-kitts-and-nevis-holidays-calendar" "montserrat-holidays-calendar"
+    "antigua-and-barbuda-holidays-calendar" "bermuda-holidays-calendar" "jamaica-holidays-calendar" "cayman-islands-holidays-calendar" "turks-and-caicos-islands-holidays-calendar" "guyana-holidays-calendar")
   "Every starter constructor that takes :YEAR (that year's decree data only).")
 
 (defun per-year-entries ()
