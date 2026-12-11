@@ -183,12 +183,15 @@ This is the corpus-inferred rule calendar (provenance :CORPUS-DERIVED) when
 it reaches *CORPUS-INFERENCE-MIN-AGREEMENT* in both recall and precision
 against the corpus over the corpus years; otherwise the corpus itself,
 (COUNTRY-CALENDAR CODE) (provenance :CORPUS). It is never a calendar that
-silently drops corpus days (#33). Returns NIL for a stub."
+silently drops corpus days (#33). A code in *COUNTRY-CALENDAR-ATTESTED*
+gets its COUNTRY-CALENDAR (attested facts over the corpus, #249), never
+inferred rules. Returns NIL for a stub."
   (let* ((cc (string-upcase code))
          (corpus (country-calendar cc))
          (years (calendar-coverage corpus)))
     (unless (eq years :none)
-      (let ((inferred (make-corpus-inferred-calendar cc)))
+      (let ((inferred (and (not (typep corpus 'attested-country-calendar))
+                           (make-corpus-inferred-calendar cc))))
         (if (and inferred
                  (multiple-value-bind (recall precision)
                      (calendar-corpus-agreement inferred cc

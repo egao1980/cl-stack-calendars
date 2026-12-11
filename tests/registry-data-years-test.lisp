@@ -126,7 +126,6 @@
     ("BI" burundi-holidays-calendar)
     ("GW" guinea-bissau-holidays-calendar)
     ("KM" comoros-holidays-calendar)
-    ("ER" eritrea-holidays-calendar)
     ("GM" gambia-holidays-calendar)
     ("SZ" eswatini-holidays-calendar)
     ("WS" samoa-holidays-calendar)

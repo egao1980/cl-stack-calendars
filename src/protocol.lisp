@@ -80,6 +80,9 @@ of its own."))
                    proclamation in :AUTHORITY (DEFINE-CALENDAR starters);
   :EXCHANGE        an exchange's own trading-holiday rules and notices
                    (EXCHANGE-HOLIDAY-CALENDAR, data/exchanges/calendars/);
+  :ATTESTED        dated facts, each with the source that attests it, over
+                   the corpus table; no rules (ATTESTED-COUNTRY-CALENDAR,
+                   a code with no holiday law found, #249);
   :CORPUS-DERIVED  rules inferred from the date-holidays corpus by
                    recurrence, checked against no statute;
   :CORPUS          the corpus table itself (COUNTRY-CALENDAR);

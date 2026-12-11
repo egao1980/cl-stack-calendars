@@ -3,7 +3,8 @@
 ;;;;
 ;;;;   cl-repo run -- ros -l scripts/generate-coverage-table.lisp -q
 ;;;;
-;;;; Per calendar (every registered :NORMATIVE starter, every gold fixture):
+;;;; Per calendar (every registered :NORMATIVE starter, every gold fixture,
+;;;; every code in *COUNTRY-CALENDAR-ATTESTED*):
 ;;;;   provenance        CALENDAR-PROVENANCE of FIND-CALENDAR
 ;;;;   corpus defers     the code is in *COUNTRY-CALENDAR-NORMATIVE*
 ;;;;   scope             the parenthesis of the primary gold fixture's header
@@ -305,7 +306,8 @@ years); \"Recorded differences\" are the gold days where the exchange's own noti
          (codes (sort (remove-duplicates
                        (append (normative-codes)
                                (mapcar #'gold-code golds)
-                               (mapcar #'car cal::*country-calendar-normative*))
+                               (mapcar #'car cal::*country-calendar-normative*)
+                               (mapcar #'car cal::*country-calendar-attested*))
                        :test #'string=)
                       #'string<)))
     (format stream "# Calendar coverage~%~%")

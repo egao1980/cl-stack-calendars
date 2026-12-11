@@ -399,69 +399,6 @@ tabular 10-11 Dhu al-Hijjah."
 (define-proclaimed-days "KM" comoros-holidays-calendar "km/proclaimed.sexp"
   :years ((2026 nil :provisional)))
 
-;;; --- Eritrea -----------------------------------------------------------------------
-
-(eval-when (:compile-toplevel :load-toplevel :execute)
-  (defparameter +er-list+
-    "No holiday statute or official list found (Labour Proclamation 118/2001 art. 55 pays 'public holidays recognized by law', moves none): SECONDARY")
-  (defun %er-auth (attested)
-    "+ER-LIST+ plus what attests the day (read time)."
-    (concatenate 'string +er-list+ "; " attested)))
-
-(define-calendar eritrea-holidays-calendar
-    (:register "ER" :constructor eritrea-holidays-calendar :coverage (2010))
-  ;; No substitute (Proclamation 118/2001 art. 55(1), (3)). Ge'ez-calendar days
-  ;; as for ET (datetime-protocol): Ge'ez New Year and Meskel a day later in
-  ;; 2003, 2007, ... 2039; Timket on 20 January in Gregorian leap years (MoI:
-  ;; 20 January 2012, 2020, 2024).
-  (:fixed "New Year's Day" 1 1
-   :authority #.(%er-auth "MoI column, https://shabait.com/2017/01/01/happy-new-year/"))
-  (:fixed "Ge'ez Christmas (Lidet)" 1 7
-   :authority #.(%er-auth "MoI report, https://shabait.com/2018/01/08/geez-christmas-celebrated-nationwide/"))
-  (:computed "Epiphany (Timket)"
-             (lambda (y) (datetime-protocol:ethiopic-dates-in-gregorian-year y 5 11))
-   :authority #.(%er-auth "11 Tir; MoI report of 20 January 2024, https://shabait.com/2024/01/20/timket-celebrated-nationwide/"))
-  (:fixed "Fenkil Day" 2 10
-   :authority #.(%er-auth "the corpus list; MoI reports a regional commemoration only"))
-  (:fixed "International Women's Day" 3 8
-   :authority #.(%er-auth "MoI report, https://shabait.com/2019/03/08/international-womens-day-colorfully-celebrated-nationwide/"))
-  (:easter "Good Friday (Siklet)" -2 :orthodox t
-   :authority #.(%er-auth "the corpus list; no MoI report found"))
-  (:easter "Easter (Fasika)" 0 :orthodox t
-   :authority #.(%er-auth "MoI report of 12 April 2026, https://shabait.com/2026/04/12/easter-holiday-celebrated-nationwide-2/"))
-  (:fixed "Workers' Day" 5 1
-   :authority #.(%er-auth "the corpus list; no MoI report found"))
-  (:fixed "Independence Day" 5 24
-   :authority #.(%er-auth "MoI report, https://shabait.com/2016/05/24/eritreas-silver-jubilee-independence-anniversary-celebrated-with-deep-enthusiasm/"))
-  (:fixed "Martyrs' Day" 6 20
-   :authority #.(%er-auth "MoI report, https://shabait.com/2014/06/20/martyrs-day-commemorated-with-patriotic-zeal-at-home-and-abroad/"))
-  (:fixed "Revolution Day" 9 1
-   :authority #.(%er-auth "MoI report, https://shabait.com/2016/09/02/55th-anniversary-of-the-armed-struggle-for-independence-commemorated-nationwide/"))
-  (:computed "Ge'ez New Year (Kudus Yohannes)"
-             (lambda (y) (datetime-protocol:ethiopic-new-year-date y))
-   :authority #.(%er-auth "1 Meskerem; MoI report, https://shabait.com/2026/09/11/public-celebration-in-connection-with-kudus-yohannes-holiday/"))
-  (:computed "Meskel"
-             (lambda (y) (datetime-protocol:ethiopic-dates-in-gregorian-year y 1 17))
-   :authority #.(%er-auth "17 Meskerem; MoI report, https://shabait.com/2018/09/27/meskel-holiday-celebrated-nationwide/"))
-  (:fixed "Christmas Day" 12 25
-   :authority #.(%er-auth "status unconfirmed: only a MoI column names it among the December holidays, https://shabait.com/2019/12/28/eritreas-christmas-twin-holidays/"))
-  (:computed "Eid al-Fitr" (appointed-dates "er/proclaimed.sexp" "Eid al-Fitr")
-   :authority #.(%er-auth "the day the MoI report gives (data/er/proclaimed.sexp)"))
-  (:computed "Eid al-Fitr (estimated)" (unless-appointed "er/proclaimed.sexp" "Eid al-Fitr" #'eid-al-fitr)
-   :authority #.(%er-auth "ESTIMATE (tabular 1 Shawwal), in a year with no MoI report found"))
-  (:computed "Eid al-Adha" (appointed-dates "er/proclaimed.sexp" "Eid al-Adha")
-   :authority #.(%er-auth "the day the MoI report gives (data/er/proclaimed.sexp)"))
-  (:computed "Eid al-Adha (estimated)" (unless-appointed "er/proclaimed.sexp" "Eid al-Adha" #'eid-al-adha)
-   :authority #.(%er-auth "ESTIMATE (tabular 10 Dhu al-Hijjah), in a year with no MoI report found"))
-  (:computed "Mawlid" (appointed-dates "er/proclaimed.sexp" "Mawlid")
-   :authority #.(%er-auth "the day the MoI report gives (data/er/proclaimed.sexp)"))
-  (:computed "Mawlid (estimated)" (unless-appointed "er/proclaimed.sexp" "Mawlid" #'mawlid-date)
-   :authority #.(%er-auth "ESTIMATE (tabular 12 Rabi' al-awwal), in a year with no MoI report found")))
-
-(define-proclaimed-days "ER" eritrea-holidays-calendar "er/proclaimed.sexp"
-  ;; Blocks say :secondary where all three Islamic dates are reported.
-  :years ((2010 nil :provisional)))
-
 ;;; --- The Gambia --------------------------------------------------------------------
 
 (eval-when (:compile-toplevel :load-toplevel :execute)

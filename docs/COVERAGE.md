@@ -70,7 +70,7 @@ Column meanings are in [AUTHORITIES.md](AUTHORITIES.md#coverage-per-calendar). "
 | EC | normative | — | — | — | — | — | — | — | — |
 | EE | normative | yes | nationwide | 2000–2040 | — | — | — | — | 1: Pühade ja tähtpäevade seadus, § 2 (riigipühad) |
 | EG | normative | yes | government | 2017–2040 | 2014–2016 (secondary sources) | — | 2027 | estimated 2000–2013; secondary 2014–2016; provisional 2027–2040 | 107: قرار رئيس الجمهورية العربية المتحدة بتعطيل وزارات ومصالح الحكومة يوم … |
-| ER | normative | yes | — | — | — | — | 2027 | provisional 2010; secondary 2011; provisional 2012–2013; secondary 2014; provisional 2015–2023; secondary 2024; provisional 2025; secondary 2026; provisional 2027–2040 | — |
+| ER | attested | — | — | — | — | — | — | — | — |
 | ES | normative | — | — | — | — | vacanza 2020–2026 | — | — | — |
 | ET | normative | — | — | — | — | — | — | — | — |
 | FI | normative | yes | nationwide | 2005–2040 | 2000–2004 (secondary sources) | — | — | — | 4: Kirkkolaki 1054/1993, 4 luku 3 § (kirkolliset juhlapäivät) |

@@ -85,6 +85,7 @@ Since 0.13.0 `(calendar-provenance cal)` says where a calendar's days come from:
 - `:normative`: a `define-calendar` starter whose rules cite a statute, decree or proclamation.
 - `:corpus-derived`: fixed and Easter rules inferred from the date-holidays corpus.
 - `:corpus`: the corpus table itself, `country-calendar`.
+- `:attested`: dated facts, each with its source, over the corpus table (ER, #249; [AUTHORITIES.md](docs/AUTHORITIES.md#attested-facts-over-the-corpus-249)).
 
 The 93 corpus codes without a hand starter (`BH`, `XK`, `GU` and so on) used to be registered as inferred rule calendars and reported as normative. Those calendars missed 10,413 of their own corpus days in 2000–2040: every Eid, nth-weekday holiday, Orthodox Easter and substitute day. Now `find-calendar` returns the inferred calendar only when it reproduces at least 99% of the corpus (`calendar-corpus-agreement`, `*corpus-inference-min-agreement*`); 22 codes pass. The other 71 get `(country-calendar CODE)`. `normative-coverage-by-population` reports these codes as `:corpus-derived` or `:corpus`, never `:normative`. [`docs/AUTHORITIES.md`](docs/AUTHORITIES.md#corpus-only-codes-corpus-derived-or-corpus) lists which code is which.
 
@@ -409,6 +410,10 @@ What changed in 0.61.0 (#166, small European states, part 2):
 What changed in 0.62.0 (#166, small European states, part 3):
 
 - **XK, MD, AL, VA, IM** answer from rule calendars: XK from 2009, MD from 2004, AL from 2019, VA from 2000, IM from 2013. XK and AL weekend rules chain to the next working days; Bajram dates from the yearly lists, tabular estimates elsewhere (`:provisional`). MD, VA and IM are `:secondary` (transfers not collected, no official list, the Act unread). BA stays on the corpus (entity model, #199).
+
+What changed in 0.75.0 (#249, ER):
+
+- **ER** is no rule calendar any more: no holiday law was found. `country-calendar` / `find-calendar` give an `attested-country-calendar` (provenance `:attested`): 33 dated facts from Ministry of Information reports, each citing its report, over the corpus. Every other day is the corpus, as before 0.68.0. A report wins over the corpus row for its year (Eid al-Fitr 2011, Eid al-Adha 2015, Timket 2024). No estimated dates; `er-confidence` and `eritrea-holidays-calendar` are gone.
 
 What changed in 0.74.0 (#166, former states, part 3):
 
