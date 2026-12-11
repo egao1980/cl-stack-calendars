@@ -225,7 +225,6 @@ strongest first. No coverage check: callers ask HOLIDAY-P first."))
     ("BI" . burundi-holidays-calendar)
     ("GW" . guinea-bissau-holidays-calendar)
     ("KM" . comoros-holidays-calendar)
-    ("ER" . eritrea-holidays-calendar)
     ("GM" . gambia-holidays-calendar)
     ("SZ" . eswatini-holidays-calendar)
     ("WS" . samoa-holidays-calendar)
@@ -373,13 +372,21 @@ Easter/Whit Sunday; BW: no 1 October, missing proviso (ii) Tuesdays; MR:
 no decree compensated days, computed Eids; GQ: substitutes before 2007, no
 8 March, Maundy Thursday or 25 May; ST: no 4 January, substitutes before
 2019, no 2026 days; BI: no 8 June; GW: no 23 January, 14 November with no
-source; KM: none of the 2026 decree's changes; ER: Ge'ez New Year and Meskel
-a year off in the leap cycle, computed Eids; GM: 22 July and Laylat al-Qadr
+source; KM: none of the 2026 decree's changes; GM: 22 July and Laylat al-Qadr
 kept, no Boxing Day, one-day Eids; SZ: fixed Incwala and Umhlanga, no
 Boxing Day Tuesday; #166). The corpus file stays
 as shipped; its days are no longer consulted. Codes date-holidays lacks (WS,
 MO, TL, MH, TV, FM, PW, SB, KI, NR, MV, BT; #166) have an empty file: their
-years outside the starter's :COVERAGE signal CALENDAR-OUT-OF-RANGE.")
+years outside the starter's :COVERAGE signal CALENDAR-OUT-OF-RANGE. ER is
+no starter: *COUNTRY-CALENDAR-ATTESTED* (#249).")
+
+(defparameter *country-calendar-attested*
+  '(("ER" . "er/attested.sexp"))
+  "Corpus codes with no holiday law found but with dated sources: alist CODE
+→ data designator of the attested facts. COUNTRY-CALENDAR gives an
+ATTESTED-COUNTRY-CALENDAR: each fact answers its date and drops the corpus
+row it stands for in that year, every other day is the corpus (ER: Ministry
+of Information reports; #249). docs/NEW-COUNTRY.md §6.")
 
 (defclass normative-country-calendar (country-holiday-calendar)
   ((normative :initarg :normative :reader country-calendar-normative
@@ -567,6 +574,7 @@ target's calendar (\"CD\")."
                (days (%plist-get plist :days))
                (present (%ingest-country-days table days))
                (normative (cdr (assoc cc *country-calendar-normative* :test #'string=)))
+               (attested (cdr (assoc cc *country-calendar-attested* :test #'string=)))
                (args (list :code cc
                            :name (or (%plist-get plist :name) cc)
                            :source (%plist-get plist :source)
@@ -579,12 +587,15 @@ target's calendar (\"CD\")."
                            :present-types present
                            :weekend-days (or weekend-days (country-weekend-days cc))
                            :holidays table))
-               (cal (if normative
-                        (apply #'make-instance 'normative-country-calendar
-                               :normative (%normative-country-starter cc normative weekend-days)
-                               :corpus (apply #'make-instance 'country-holiday-calendar args)
-                               args)
-                        (apply #'make-instance 'country-holiday-calendar args))))
+               (cal (cond (normative
+                           (apply #'make-instance 'normative-country-calendar
+                                  :normative (%normative-country-starter cc normative weekend-days)
+                                  :corpus (apply #'make-instance 'country-holiday-calendar args)
+                                  args))
+                          (attested
+                           (apply #'make-instance 'attested-country-calendar
+                                  :facts-path attested args))
+                          (t (apply #'make-instance 'country-holiday-calendar args)))))
           (setf (gethash key *country-calendar-cache*) cal)
           cal))))
 

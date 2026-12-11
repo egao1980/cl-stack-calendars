@@ -36,15 +36,33 @@
     (if types (remove-if-not (lambda (e) (member (cdr e) types)) entries) entries)))
 
 (defun %old-entries (calendar date)
-  "The (name . type) rows the old lookup counted on DATE."
-  (if (typep calendar 'cl-stack-calendars::normative-country-calendar)
-      (let* ((types (cl-stack-calendars::%calendar-types calendar))
-             (starter (cl-stack-calendars::country-calendar-normative calendar))
-             (own (when (or (null types) (member :public types))
-                    (multiple-value-bind (h name) (holiday-p starter date)
-                      (when h (list (cons name :public)))))))
-        (if types (append own (remove :public (%old-corpus-entries calendar date) :key #'cdr)) own))
-      (%old-corpus-entries calendar date)))
+  "The (name . type) rows the old lookup counted on DATE. An attested
+calendar (#249): its facts of DATE, then the corpus rows no fact of that
+year stands for."
+  (cond
+    ((typep calendar 'cl-stack-calendars::normative-country-calendar)
+     (let* ((types (cl-stack-calendars::%calendar-types calendar))
+            (starter (cl-stack-calendars::country-calendar-normative calendar))
+            (own (when (or (null types) (member :public types))
+                   (multiple-value-bind (h name) (holiday-p starter date)
+                     (when h (list (cons name :public)))))))
+       (if types (append own (remove :public (%old-corpus-entries calendar date) :key #'cdr)) own)))
+    ((typep calendar 'attested-country-calendar)
+     (let* ((types (cl-stack-calendars::%calendar-types calendar))
+            (facts (country-attested-facts (country-calendar-code calendar) (date-year date)))
+            (own (when (or (null types) (member :public types))
+                   (loop for f in facts
+                         when (= (date-rd (attested-fact-date f)) (date-rd date))
+                           collect (cons (attested-fact-name f) :public)))))
+       (append own
+               (remove-if (lambda (e)
+                            (find-if (lambda (f)
+                                       (let ((c (attested-fact-corpus f)))
+                                         (and c (= (date-rd (first c)) (date-rd date))
+                                              (equal (second c) (car e)))))
+                                     facts))
+                          (%old-corpus-entries calendar date)))))
+    (t (%old-corpus-entries calendar date))))
 
 (defun %old-holiday (calendar date)
   "(H NAME) as the old lookup answered, or :OOR."
@@ -127,7 +145,8 @@
 
 (deftest corpus-calendars-match-the-table
   ;; Strict corpus codes, outside coverage too (1995-2045 crosses 2000-2040).
-  (dolist (code '("GT" "AO" "IS" "XK" "BA" "AL" "BH"))
+  ;; ER: attested facts over the corpus (#249).
+  (dolist (code '("GT" "AO" "IS" "XK" "BA" "AL" "BH" "ER"))
     (%check-same code (country-calendar code) 1995 2045))
   (%check-same "GT :types (:bank)" (country-calendar "GT" :types '(:bank)) 2000 2010)
   (%check-same "GT :strict nil" (country-calendar "GT" :strict nil) 1998 2002)

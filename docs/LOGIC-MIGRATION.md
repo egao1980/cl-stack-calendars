@@ -229,13 +229,17 @@ Base facts per (calendar, year), the year itself (no substitutes, so no window):
 - `(row-kind ROW KIND)`: `:corpus`, `:normative` (a starter's holiday, for a wrapper with `:types`), `:data`;
 - `(counted-type TYPE)`: the `:types` a country calendar was loaded with, else every type in the rows (a wrapper without `:types`: `:public`);
 - `(normative-starter)`: a hand starter replaces the corpus `:public` rows;
+- `(stands-for A D NAME)`: attested row A (an `attested-country-calendar` fact, kind `:attested`, #249) stands for the corpus row D NAME; rule `overruled` drops that row (ER: a Ministry of Information report wins over the corpus date for its year);
 - `(weekend-dow D)`: the weekend in force on D (a wrapper: the starter's rest days); `(working-override D)` where a kind has decree working days (none today).
 
 Module `:listed-days`:
 
 ```lisp
 (rule (replaced ?r)     :- (listed ?d ?n :public ?r) (row-kind ?r :corpus) (normative-starter))
-(rule (counted ?d ?r)   :- (listed ?d ?n ?t ?r) (counted-type ?t) (not (replaced ?r)))
+(rule (overruled ?r)    :- (listed ?d ?n ?t ?r) (row-kind ?r :corpus)
+                           (stands-for ?a ?d ?n) (row-kind ?a :attested))
+(rule (counted ?d ?r)   :- (listed ?d ?n ?t ?r) (counted-type ?t) (not (replaced ?r))
+                           (not (overruled ?r)))
 (rule (holiday-day ?d)  :- (counted ?d ?r))
 (rule (rest-dow ?d)     :- (weekend-dow ?d) (not (working-override ?d)))
 (rule (day-status ?d ?r)     :- (counted ?d ?r))

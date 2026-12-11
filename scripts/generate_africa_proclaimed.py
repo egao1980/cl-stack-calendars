@@ -236,24 +236,6 @@ def authority_km(row):
     return "Décret N°25-154/PR du 26 décembre 2025, under Décret 25-147/PR arts 3-4 (munganyo.km, the government decree portal)"
 
 
-# --- Eritrea ---------------------------------------------------------------------
-
-
-def classify_er(row):
-    if row.get("confidence") != "primary":
-        return None  # 2025 Mawlid: dateline and body disagree
-    name = row["name"]
-    for key in ("Eid al-Fitr", "Eid al-Adha", "Mawlid"):
-        if name.startswith(key):
-            return (":appointed", key)
-    return None  # Easter: computed
-
-
-def authority_er(row):
-    return ("Ministry of Information (shabait.com) report of the nationwide celebration on the day; a report, "
-            "not a holiday notice")
-
-
 # --- The Gambia ------------------------------------------------------------------
 
 GM_ISLAMIC = (("Koriteh", "Koriteh"), ("Tobaski", "Tobaski"), ("Yawm", "Yawm al-Ashura"),
@@ -328,10 +310,6 @@ BLOCK_CONF = {
     ("BW", 2025): "secondary",
     ("KM", 2026): "provisional",  # Islamic days estimated
 }
-# Eritrea: secondary where all of Eid al-Fitr, Eid al-Adha and Mawlid are
-# reported, else provisional (an estimate stands in).
-for _y in range(2000, 2041):
-    BLOCK_CONF[("ER", _y)] = "secondary" if _y in (2011, 2014, 2024, 2026) else "provisional"
 # The Gambia: 2025 has every declared day; other years lean on estimates.
 for _y in range(2020, 2027):
     BLOCK_CONF[("GM", _y)] = "primary" if _y == 2025 else "provisional"
@@ -377,8 +355,6 @@ HEADERS = {
           ";;;; cases rest on Wikipedia only). docs/NEW-COUNTRY.md, #166.",
     "KM": ";;;; Comoros: days declared chômé et payé by decree under Décret 25-147/PR arts 3-4\n"
           ";;;; (2026 on; earlier years stay on the corpus). docs/NEW-COUNTRY.md, #166.",
-    "ER": ";;;; Eritrea: Islamic holiday dates as the Ministry of Information's on-the-day\n"
-          ";;;; reports give them (:appointed). docs/NEW-COUNTRY.md, egao1980/cl-stack-calendars#166.",
     "GM": ";;;; The Gambia: Office of the President declarations 2020-2026. Islamic days as\n"
           ";;;; :appointed (the declared days, also when only a Monday was declared), Monday\n"
           ";;;; substitutes and one-off days as :holidays. docs/NEW-COUNTRY.md, #166.",
@@ -386,10 +362,10 @@ HEADERS = {
           ";;;; docs/NEW-COUNTRY.md, egao1980/cl-stack-calendars#166.",
 }
 
-CLASSIFY = {"KM": classify_km, "ER": classify_er, "GM": classify_gm, "SZ": lambda row: None, "MR": classify_mr, "GW": classify_gw,
+CLASSIFY = {"KM": classify_km, "GM": classify_gm, "SZ": lambda row: None, "MR": classify_mr, "GW": classify_gw,
             "GQ": lambda row: None, "ST": lambda row: None, "BI": lambda row: None,
             "MU": classify_mu, "GA": classify_ga, "NA": classify_na, "SH": classify_sh, "BW": classify_bw}
-AUTHORITY = {"KM": authority_km, "ER": authority_er, "GM": authority_gm, "SZ": str, "MR": authority_mr, "GW": authority_gw,
+AUTHORITY = {"KM": authority_km, "GM": authority_gm, "SZ": str, "MR": authority_mr, "GW": authority_gw,
              "GQ": str, "ST": str, "BI": str,
              "MU": authority_mu, "GA": authority_ga, "NA": authority_na, "SH": authority_sh, "BW": authority_bw}
 

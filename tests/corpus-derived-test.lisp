@@ -57,6 +57,8 @@ almost no day the corpus lacks."
   (ok (eq :corpus (calendar-provenance (country-calendar "FR"))))
   (ok (eq :normative (calendar-provenance (country-calendar "DE"))) "DE defers to its starter (#24)")
   (ok (eq :corpus (calendar-provenance (find-calendar "DJ"))) "BH became normative in 0.65.0 (#166)")
+  (ok (eq :attested (calendar-provenance (find-calendar "ER"))) "ER: attested facts over the corpus (#249)")
+  (ok (eq :attested (calendar-provenance (country-calendar "ER"))))
   (ok (eq :corpus-derived (calendar-provenance (make-corpus-inferred-calendar "AD")))))
 
 (deftest corpus-derived-rules-say-so

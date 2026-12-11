@@ -40,27 +40,30 @@ research window start; otherwise CIVIL-RESEARCH-FROM-YEAR."
       (setf *population-order* (load-population-order))))
 
 (defun %coverage-status (calendar)
-  ":MISSING, :CORPUS, :CORPUS-DERIVED or :NORMATIVE for a registered CALENDAR
-(or NIL), from its CALENDAR-PROVENANCE."
+  ":MISSING, :CORPUS, :CORPUS-DERIVED, :ATTESTED or :NORMATIVE for a
+registered CALENDAR (or NIL), from its CALENDAR-PROVENANCE."
   (if (null calendar)
       :missing
       (case (calendar-provenance calendar)
         (:corpus :corpus)
         (:corpus-derived :corpus-derived)
+        (:attested :attested)
         (t :normative))))
 
 (defun normative-calendar-codes ()
   "Registry codes whose calendar is a hand-maintained starter: neither the
-date-holidays corpus (:CORPUS) nor rules inferred from it (:CORPUS-DERIVED)."
+date-holidays corpus (:CORPUS), rules inferred from it (:CORPUS-DERIVED) nor
+attested facts over it (:ATTESTED)."
   (remove-if (lambda (c)
                (member (%coverage-status (find-calendar c :errorp nil))
-                       '(:corpus :corpus-derived :missing)))
+                       '(:corpus :corpus-derived :attested :missing)))
              (list-registered-calendars)))
 
 (defun normative-coverage-by-population ()
   "Alist (CODE POP NAME :status S) in population order. S is :NORMATIVE (a
 hand starter citing statutes), :CORPUS-DERIVED (rules inferred from the
-corpus), :CORPUS (the corpus table) or :MISSING."
+corpus), :ATTESTED (dated facts with their sources over the corpus), :CORPUS
+(the corpus table) or :MISSING."
   (mapcar
    (lambda (row)
      (destructuring-bind (code pop name) row

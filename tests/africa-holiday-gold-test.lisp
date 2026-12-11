@@ -213,23 +213,73 @@
 
 ;;; --- Eritrea -----------------------------------------------------------------------
 
-(define-caribbean-gold-tests "ER" eritrea-holidays-calendar)
+(defun %er-citations (date)
+  (loop for e in (explain-holiday (country-calendar "ER") date)
+        append (holiday-explanation-authorities e)))
 
-(deftest er-spot-dates
-  ;; Ministry of Information reports on the day.
-  (%spot "ER" '((2024 1 20 t "Timket, MoI 20 January 2024")
-                (2024 1 19 nil "Timket moves in a Gregorian leap year")
-                (2023 9 12 t "Ge'ez New Year before an Ethiopian leap year")
-                (2024 9 11 t "Ge'ez New Year")
-                (2024 9 12 nil "not 12 September in 2024")
-                (2023 9 28 t "Meskel")
-                (2011 8 31 t "Eid al-Fitr, MoI report (the tabular date is 30 August)")
-                (2015 9 24 t "Eid al-Adha, MoI report")
-                (2026 4 12 t "Fasika")
-                (2025 6 22 nil "Martyrs' Day 2025 is a Friday: 20 June only")))
-  (ok (eq :secondary (er-confidence 2024)))
-  (ok (eq :provisional (er-confidence 2020)) "Islamic days estimated")
-  (ok (%corpus-answers-p "ER" 2009 5 24) "before 2010 the corpus answers"))
+(deftest er-attested-facts
+  ;; #249: no rules, no estimates; each attested fact cites its report.
+  (let ((cal (country-calendar "ER"))
+        (facts (country-attested-facts "ER")))
+    (ok (typep cal 'attested-country-calendar))
+    (ok (eq :attested (calendar-provenance (find-calendar "ER"))))
+    (ok (not (member "ER" (normative-calendar-codes) :test #'string=)) "not normative")
+    (ok (not (assoc "ER" cl-stack-calendars::*country-calendar-normative* :test #'string=)))
+    (ok (null (find-symbol "ER-CONFIDENCE" '#:cl-stack-calendars)) "no confidence function")
+    (ok (= 33 (length facts)) (format nil "~d facts" (length facts)))
+    (dolist (f facts)
+      (let* ((d (attested-fact-date f))
+             (es (explain-holiday cal d)))
+        (ok (holiday-p cal d) (format nil "~a ~a" (suite-date-iso d) (attested-fact-name f)))
+        (ok (find-if (lambda (e)
+                       (and (eq :listed (holiday-explanation-status e))
+                            (equal (attested-fact-name f) (holiday-explanation-name e))
+                            (search (attested-fact-uri f) (first (holiday-explanation-authorities e)))))
+                     es)
+            (format nil "~a explains with its report" (suite-date-iso d)))))))
+
+(deftest er-corpus-days-answer-as-corpus
+  (let ((cal (country-calendar "ER")))
+    (dolist (ymd '((2024 2 10) (2024 5 1) (2024 12 25) (2024 9 12) (2025 9 4) (2009 9 11)))
+      (let ((d (apply #'make-date ymd)))
+        (ok (holiday-p cal d) (format nil "~a corpus day" (suite-date-iso d)))
+        (ok (every (lambda (a) (search "date-holidays corpus, not normative" a)) (%er-citations d))
+            (format nil "~a explains as corpus" (suite-date-iso d)))))
+    (ok (signals (holiday-p cal (make-date 1999 1 1)) 'calendar-out-of-range))))
+
+(deftest er-contradicted-corpus-rows
+  ;; The report wins for its year; the corpus row stays in other years.
+  (let ((cal (country-calendar "ER")))
+    (dolist (case '(((2011 8 30) (2011 8 31) (2016 7 6) "Eid al-Fitr")
+                    ((2015 9 23) (2015 9 24) (2016 9 11) "Eid al-Adha")
+                    ((2024 1 19) (2024 1 20) (2025 1 19) "Timket")))
+      (destructuring-bind (corpus attested other label) case
+        (let ((c (apply #'make-date corpus)) (a (apply #'make-date attested))
+              (o (apply #'make-date other)))
+          (ng (holiday-p cal c) (format nil "~a corpus ~a suppressed" label (suite-date-iso c)))
+          (ok (holiday-p cal a) (format nil "~a report ~a" label (suite-date-iso a)))
+          (ok (holiday-p cal o) (format nil "~a corpus ~a kept" label (suite-date-iso o)))
+          (let ((e (first (explain-holiday cal c))))
+            (ok (eq :suppressed (holiday-explanation-status e)))
+            (ok (find-if (lambda (s) (search "attested, not normative" s))
+                         (holiday-explanation-authorities e))
+                "cites the fact that overrules it")
+            (ok (member :listed-days (holiday-explanation-modules e)))))))))
+
+(deftest er-no-rule-or-estimate
+  ;; Every ER row 2010-2040 is a corpus row or an attested fact.
+  (let ((cal (country-calendar "ER")))
+    (loop for y from 2010 to 2040
+          for kinds = (remove-duplicates
+                       (mapcar #'cl-stack-calendars/logic::list-row-kind
+                               (cl-stack-calendars/logic::list-year-rows cal y)))
+          do (ok (subsetp kinds '(:corpus :attested)) (format nil "~d kinds ~s" y kinds)))
+    (dolist (o (holidays-between cal (make-date 2024 1 1) (make-date 2024 12 31)))
+      (dolist (e (explain-holiday cal (holiday-observance-date o)))
+        (ok (eq :listed (holiday-explanation-status e)))
+        (ok (every (lambda (a) (or (search "date-holidays corpus, not normative" a)
+                                   (search "attested, not normative" a)))
+                   (holiday-explanation-authorities e)))))))
 
 ;;; --- The Gambia --------------------------------------------------------------------
 

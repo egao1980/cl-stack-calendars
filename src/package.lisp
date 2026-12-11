@@ -579,7 +579,13 @@
    #:burundi-holidays-calendar #:bi-confidence #:bi-provisional-year-p
    #:guinea-bissau-holidays-calendar #:gw-confidence #:gw-provisional-year-p
    #:comoros-holidays-calendar #:km-confidence #:km-provisional-year-p
-   #:eritrea-holidays-calendar #:er-confidence #:er-provisional-year-p
+   #:attested-country-calendar #:country-attested-facts #:attested-fact-date
+   #:attested-fact-name
+   #:attested-fact-uri
+   #:attested-fact-confidence
+   #:attested-fact-corpus
+   #:country-calendar-facts-path
+   #:*country-calendar-attested*
    #:gambia-holidays-calendar #:gm-confidence #:gm-provisional-year-p
    #:eswatini-holidays-calendar #:sz-confidence #:sz-provisional-year-p
    #:samoa-holidays-calendar #:ws-confidence #:ws-provisional-year-p

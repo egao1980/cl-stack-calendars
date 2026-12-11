@@ -86,3 +86,15 @@ One block per year that has a published list, decree or gazette notice:
 - **Same rules as another calendar.** A thin subclass with its own `:coverage` and `:weekend-days` (`BYAA` on `USSR`); an alias would answer for every year.
 - **Half days** (VDVN's Tết eve) have no mechanism: leave them out and say so.
 - **Suite year.** `%suite-year` asks the last covered year when coverage ends before 2024.
+
+## 6. No law, but attested dates (#249)
+
+When no holiday law or official list is found, write no `define-calendar`: rules from a secondary list and estimated dates would read as normative. Record only what a source puts on a date, and let the corpus answer the rest (ER: Ministry of Information reports).
+
+- **Data.** `data/<cc>/attested.sexp`: one row per (date, holiday) a source attests, `(:date (Y M D) :name … :authority … :uri … :published (Y M D) :confidence :primary|:secondary :corpus ((Y M D) "corpus name") :note …)`. `:corpus` is the corpus row of the same holiday that year (or NIL). Build it with a script (`scripts/generate_er_attested.py`); a bad row signals `invalid-holiday-rule` at load.
+- **Which rows.** A report that says the holiday was kept on that day. Not a row: a day only the corpus or a secondary list has, an opinion column, a date the source leaves open (dateline and body disagree), an estimate.
+- **Register.** Add `("CC" . "cc/attested.sexp")` to `*country-calendar-attested*` (src/country-calendar.lisp). `country-calendar` and `find-calendar` then give an `attested-country-calendar`; provenance `:attested`, not normative, not corpus-only. No constructor, no `…-confidence`.
+- **Precedence.** Rule `overruled` of `:listed-days`: a fact drops the corpus row it stands for, on its own date or another one of that year. Record each dropped row with a different date in docs/AUTHORITIES.md ("Attested facts over the corpus").
+- **Explain.** A fact: `:listed`, "attested, not normative: …" with its source. A dropped corpus date: `:suppressed`, citing both. Any other day: the corpus row.
+- **Tests.** Each fact is a holiday and explains with its source; a corpus-only day explains as corpus; a dropped row is gone that year and kept in another; every row of the covered years is `:corpus` or `:attested` (tests/africa-holiday-gold-test.lisp, ER). Add the code to `corpus-calendars-match-the-table` (tests/list-kinds-test.lisp), whose oracle reads the facts.
+

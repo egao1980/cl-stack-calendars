@@ -1,5 +1,5 @@
 (defsystem "cl-stack-calendars"
-  :version "0.74.0"
+  :version "0.75.0"
   :description "Holiday and trading calendars for cl-stack (business days, sessions, versioned as-of)"
   :author "Nikolai Matiushev"
   :license "MIT"
@@ -53,6 +53,7 @@
                (:file "starter-historic")
                (:file "coverage")
                (:file "country-calendar")
+               (:file "attested")
                (:file "corpus-inference")
                (:file "starter-territories")
                (:file "starter-subnational")

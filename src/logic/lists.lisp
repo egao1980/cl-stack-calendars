@@ -8,7 +8,8 @@
 ;;;;   (listed D NAME TYPE ROW)   ROW indexes the year model's row vector,
 ;;;;                              which keeps the row's source for EXPLAIN
 ;;;;   (row-kind ROW KIND)        :CORPUS, :NORMATIVE (a starter's holiday),
-;;;;                              :DATA
+;;;;                              :DATA, :ATTESTED (a dated fact, #249)
+;;;;   (stands-for ROW D NAME)    attested ROW stands for corpus row D NAME
 ;;;;   (counted-type TYPE)        the :TYPES counted (every type when NIL)
 ;;;;   (normative-starter)        a hand starter replaces the corpus :PUBLIC rows
 ;;;;
@@ -19,9 +20,14 @@
 ;;;; Lisp builds the facts and orders names for display; it decides nothing.
 
 (define-rule-module :listed-days
-    (:authority "cl-stack-calendars engine contract: a listed day of a counted type is a holiday unless a hand starter replaces its corpus row; a holiday is never a business day; a decree working day is not a weekend day")
+    (:authority "cl-stack-calendars engine contract: a listed day of a counted type is a holiday unless a hand starter replaces its corpus row or an attested fact overrules it (the fact stands for that corpus row, #249); a holiday is never a business day; a decree working day is not a weekend day")
   (rule (replaced ?r) :- (listed ?d ?n :public ?r) (row-kind ?r :corpus) (normative-starter))
-  (rule (counted ?d ?r) :- (listed ?d ?n ?t ?r) (counted-type ?t) (not (replaced ?r)))
+  ;; An attested fact wins over the corpus row it stands for, on its own
+  ;; date or another one of that year.
+  (rule (overruled ?r) :- (listed ?d ?n ?t ?r) (row-kind ?r :corpus)
+        (stands-for ?a ?d ?n) (row-kind ?a :attested))
+  (rule (counted ?d ?r) :- (listed ?d ?n ?t ?r) (counted-type ?t) (not (replaced ?r))
+        (not (overruled ?r)))
   (rule (holiday-day ?d) :- (counted ?d ?r))
   (rule (rest-dow ?d) :- (weekend-dow ?d) (not (working-override ?d)))
   ;; DAY-STATUS: a counted row id (an integer from 1), 0 for a business
@@ -65,7 +71,8 @@
 
 (defstruct (list-row (:constructor make-list-row (rd name type kind source)))
   "One listed day: NAME (or NIL), TYPE (a HOLIDAY-TYPE or NIL), KIND
-(:CORPUS, :NORMATIVE, :DATA) and SOURCE (what EXPLAIN-HOLIDAY cites)."
+(:CORPUS, :NORMATIVE, :DATA, :ATTESTED) and SOURCE (what EXPLAIN-HOLIDAY
+cites; an ATTESTED-FACT for :ATTESTED)."
   rd name type kind source)
 
 (defun %year-bounds (year)
@@ -107,6 +114,19 @@ REPLACED drops the corpus :PUBLIC rows."
       (loop for rd from lo to hi
             append (append (reverse (gethash rd by-day)) (%corpus-rows calendar rd rd))))))
 
+(defmethod list-year-rows ((calendar cal::attested-country-calendar) year)
+  "The attested facts of YEAR (typed :PUBLIC, kind :ATTESTED, the fact as
+source), then the corpus rows; rule OVERRULED drops the corpus row each fact
+stands for."
+  (multiple-value-bind (lo hi) (%year-bounds year)
+    (let ((by-day (make-hash-table)))
+      (dolist (f (cal::attested-facts (cal::country-calendar-facts-path calendar) year))
+        (let ((rd (dt:date-rd (cal::attested-fact-date f))))
+          (push (make-list-row rd (cal::attested-fact-name f) :public :attested f)
+                (gethash rd by-day))))
+      (loop for rd from lo to hi
+            append (append (reverse (gethash rd by-day)) (%corpus-rows calendar rd rd))))))
+
 (defgeneric list-rest-day-p (calendar date)
   (:documentation "True when DATE's weekday is a weekend day of CALENDAR on
 DATE: a (WEEKEND-DOW D) fact.")
@@ -131,7 +151,8 @@ was loaded with, else every type in ROWS.")
 (defun list-year-facts (calendar year &key days)
   "Base facts of CALENDAR's YEAR and, as a second value, the row vector (row
 id I is element I; element 0 unused). DAYS adds a (DAY D) fact per day, for
-the business days of an explanation (LIST-BUSINESS-DAY-P)."
+the business days of an explanation (LIST-BUSINESS-DAY-P). An attested row
+adds (STANDS-FOR ROW D NAME) for the corpus row its fact names."
   (multiple-value-bind (lo hi) (%year-bounds year)
     (let* ((rows (list-year-rows calendar year))
            (vector (coerce (cons nil rows) 'simple-vector))
@@ -141,7 +162,12 @@ the business days of an explanation (LIST-BUSINESS-DAY-P)."
             do (push (list 'listed (list-row-rd r) (or (list-row-name r) "")
                            (or (list-row-type r) :none) id)
                      facts)
-               (push (list 'row-kind id (list-row-kind r)) facts))
+               (push (list 'row-kind id (list-row-kind r)) facts)
+               (when (eq (list-row-kind r) :attested)
+                 (let ((corpus (cal::attested-fact-corpus (list-row-source r))))
+                   (when corpus
+                     (push (list 'stands-for id (dt:date-rd (first corpus)) (second corpus))
+                           facts)))))
       (dolist (type (list-counted-types calendar rows))
         (push (list 'counted-type type) facts))
       (when (typep calendar 'cal::normative-country-calendar)
@@ -366,6 +392,12 @@ by the caller)."
             (cal:calendar-name calendar) (%iso (list-row-rd row)) (list-row-name row)
             (cal::data-calendar-source calendar))))
 
+(defmethod row-citation ((calendar cal::attested-country-calendar) row)
+  "An attested row cites its fact's source; a corpus row, the corpus."
+  (if (eq (list-row-kind row) :attested)
+      (cal::attested-citation (list-row-source row))
+      (call-next-method)))
+
 (defun %make-explanation (status name authorities modules proof depth)
   (make-instance 'cal:holiday-explanation
                  :status status :name name :authorities authorities :modules modules
@@ -377,7 +409,11 @@ by the caller)."
          (model (%build-list-model calendar year :keep-program t))
          (program (year-model-program model))
          (vector (year-model-rows model))
-         (rows (gethash rd (year-model-holidays model))))
+         (rows (gethash rd (year-model-holidays model)))
+         ;; A corpus row of RD that an attested fact overrules (#249).
+         (overruled (loop for f in (%model-facts program 'overruled)
+                          for row = (svref vector (second f))
+                          when (eql (list-row-rd row) rd) return (second f))))
     (flet ((prove (fact) (lp:explain program fact))
            (modules-of (proof) (values (%proof-modules-and-statutes proof))))
       (cond
@@ -393,6 +429,15 @@ by the caller)."
                                                        (list (row-citation calendar row))
                                                        (modules-of proof) proof depth))))
                collect name into seen))
+        (overruled
+         ;; Cites the corpus row and the fact that overrules it.
+         (let* ((proof (prove (list 'overruled overruled)))
+                (leaf (find 'stands-for (lp:proof-base-facts proof) :key #'first))
+                (fact (svref vector (second leaf))))
+           (list (%make-explanation :suppressed (list-row-name (svref vector overruled))
+                                    (list (row-citation calendar (svref vector overruled))
+                                          (row-citation calendar fact))
+                                    (modules-of proof) proof depth))))
         ((gethash rd (year-model-rest model))
          (let ((proof (prove (list 'day-status rd :rest))))
            (list (%make-explanation :weekend nil '() (modules-of proof) proof depth))))
