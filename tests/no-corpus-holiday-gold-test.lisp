@@ -77,7 +77,8 @@ COUNTRY-CALENDAR as the normative starter, and is a normative code."
   (ok (eq :primary (ws-confidence 2018)))
   (ok (eq :secondary (ws-confidence 2013)))
   (ok (eq :provisional (ws-confidence 2021)) "polling days not sourced")
-  (%check-uncovered "WS" 2007 6 1))
+  (%check-uncovered "WS" 2007 6 1)
+  (%check-uncovered "WS" 2007 6 2))
 
 (deftest ws-skipped-30-december-2011
   ;; Samoa crossed the date line: Thursday 29 December 2011 was followed by

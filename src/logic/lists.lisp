@@ -369,7 +369,9 @@ by the caller)."
 (defun exchange-business-day-p (calendar date)
   (let ((m (exchange-year-model calendar (dt:date-year date))) (rd (dt:date-rd date)))
     (if (gethash rd (year-model-ask m))
-        (and (not (gethash rd (year-model-rest m))) (not (cal:holiday-p calendar date)))
+        (and (not (cal:holiday-p calendar date))
+             ;; HOLIDAY-P first: a base outside its coverage signals on weekends too (#283).
+             (not (gethash rd (year-model-rest m))))
         ;; The days rule (DAY-STATUS D 0) derives (see LIST-BUSINESS-DAY-P).
         (not (or (gethash rd (year-model-rest m)) (gethash rd (year-model-holidays m)))))))
 

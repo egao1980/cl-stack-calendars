@@ -132,7 +132,7 @@ Montenegro) is no alias."
   (ok (eq :primary (cshh-confidence 1962)))
   (ok (eq :secondary (cshh-confidence 1967)) "free Saturdays per organisation")
   (ok (eq :primary (cshh-confidence 1992)))
-  (%hist-uncovered "CSHH" 1946 10 28)
+  (%hist-uncovered "CSHH" 1946 10 27)
   (%hist-uncovered "CSHH" 1993 1 1))
 
 (deftest cshh-decree-rows-hold
@@ -367,6 +367,7 @@ TT 05-LĐ/TT 1971). Lunar dates at +VIETNAM-LUNISOLAR-ZONE+."
                 (1976 12 25 :holiday "Christmas, last covered year")))
   (ok (eq :secondary (vdvn-confidence 1946)))
   (ok (eq :primary (vdvn-confidence 1975)))
+  (%hist-uncovered "VDVN" 1945 9 2)
   (%hist-uncovered "VDVN" 1945 12 3)
   (%hist-uncovered "VDVN" 1950 9 2)
   (%hist-uncovered "VDVN" 1977 1 1))
