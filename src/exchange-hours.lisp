@@ -27,8 +27,8 @@
 ;;;; interest-rate, FX, energy, metals, grains) has one hours and calendar
 ;;;; per group: FIND-EXCHANGE and every exchange session function take
 ;;;; :PRODUCT-GROUP (NIL = the headline group). The early-close kind
-;;;; :NO-SETTLEMENT-DAY closes early on the calendar's no-settlement days
-;;;; (Globex holiday halts; :NAMES limits it to some holidays).
+;;;; :NO-SETTLEMENT-DAY closes early on the calendar's halt days (Globex
+;;;; holidays, not :UNSETTLED days; :NAMES limits it to some holidays).
 
 (defvar *exchange-hours-cache*
   #+sbcl (make-hash-table :test #'equal :synchronized t)
@@ -287,13 +287,14 @@ kinds that look at its calendar (:NO-SETTLEMENT-DAY)."
     (let ((args (exchange-early-close-rule-args rule)))
       (ecase (exchange-early-close-rule-kind rule)
         (:no-settlement-day
-         ;; (:kind :no-settlement-day [:names ("…")]): a trading day without a
-         ;; settlement on EXCHANGE's calendar (a CME Globex holiday halt),
-         ;; only those holidays when :NAMES is given.
+         ;; (:kind :no-settlement-day [:names ("…")]): a halt day on EXCHANGE's
+         ;; calendar (a trading day without a settlement whose trades are for the
+         ;; next trade date, a CME Globex holiday), not an :UNSETTLED day; only
+         ;; those holidays when :NAMES is given.
          (when exchange
-           (multiple-value-bind (no-settlement name)
-               (exchange-calendar-no-settlement-p (exchange-calendar exchange) date)
-             (when (and no-settlement
+           (multiple-value-bind (kind name)
+               (%exchange-calendar-settlement (exchange-calendar exchange) date)
+             (when (and (eq kind :halt)
                         (or (null (getf args :names))
                             (member name (getf args :names) :test #'equal)))
                (exchange-early-close-rule-close rule)))))
@@ -616,33 +617,53 @@ day; see EXCHANGE-SETTLEMENT-DAY-P. PRODUCT-GROUP as for FIND-EXCHANGE."
   (and (exchange-sessions-for-date exchange date :product-group product-group) t))
 
 (defun exchange-no-settlement-p (exchange date &key product-group)
-  "True when EXCHANGE's calendar holds no settlement on DATE (CME Globex
-holidays such as Martin Luther King Jr. Day: Globex trades and halts early,
-and the day's trades are for the next trade date). Second value is the
-holiday name. Says nothing about whether DATE trades. PRODUCT-GROUP as for
-FIND-EXCHANGE."
+  "True when EXCHANGE's calendar holds no settlement on DATE: a CME Globex
+holiday such as Martin Luther King Jr. Day (Globex trades and halts early,
+and the day's trades are for the next trade date), or an abbreviated session
+traded for its own trade date but not settled (EXCHANGE-UNSETTLED-P). Second
+value is the holiday name or the row's note. Says nothing about whether DATE
+trades. PRODUCT-GROUP as for FIND-EXCHANGE."
   (exchange-calendar-no-settlement-p
+   (exchange-calendar (%exchange-product-group exchange product-group)) date))
+
+(defun exchange-unsettled-p (exchange date &key product-group)
+  "True when EXCHANGE's calendar has DATE as a session traded for its own
+trade date but not settled (CME Good Friday equities 2021, 2023, 2026; the
+9 January 2025 day of mourning). Such a day is a no-settlement day
+(EXCHANGE-NO-SETTLEMENT-P) whose trades are not moved to the next day
+(EXCHANGE-TRADE-DATE). Second value is the note. Says nothing about whether
+DATE trades. PRODUCT-GROUP as for FIND-EXCHANGE."
+  (exchange-calendar-unsettled-p
    (exchange-calendar (%exchange-product-group exchange product-group)) date))
 
 (defun exchange-settlement-day-p (exchange date &key product-group)
   "True when DATE is a trade date of EXCHANGE with a settlement: a trading
 day (EXCHANGE-TRADING-DAY-P) that is not a no-settlement day
-(EXCHANGE-NO-SETTLEMENT-P). For a MIC without no-settlement days this is
+(EXCHANGE-NO-SETTLEMENT-P), so false on a halt day and on an unsettled day
+(EXCHANGE-UNSETTLED-P). For a MIC without no-settlement days this is
 EXCHANGE-TRADING-DAY-P. PRODUCT-GROUP as for FIND-EXCHANGE."
   (let ((exchange (%exchange-product-group exchange product-group)))
     (and (exchange-trading-day-p exchange date)
          (not (exchange-no-settlement-p exchange date)))))
 
+(defun %own-trade-date-p (exchange date)
+  "DATE trades on EXCHANGE (already the product group's) and its trades are
+for DATE: a settlement day or an :UNSETTLED trading day, i.e. not a halt."
+  (and (exchange-trading-day-p exchange date)
+       (not (eq (%exchange-calendar-settlement (exchange-calendar exchange) date)
+                :halt))))
+
 (defun exchange-trade-date (exchange date &key product-group)
   "The trade date that EXCHANGE's trading on DATE (the session labelled DATE)
-clears on: DATE on a settlement day; on a trading day without settlement
-(a CME Globex holiday halt) the next settlement day, at most 31 days on;
-NIL when DATE does not trade. PRODUCT-GROUP as for FIND-EXCHANGE."
+clears on: DATE on a settlement day and on a day traded for its own date
+without a settlement (EXCHANGE-UNSETTLED-P); on a halt day (a CME Globex
+holiday) the next day that is its own trade date, at most 31 days on; NIL
+when DATE does not trade. PRODUCT-GROUP as for FIND-EXCHANGE."
   (let ((exchange (%exchange-product-group exchange product-group)))
     (when (exchange-trading-day-p exchange date)
       (loop for d = date then (+ d 1)
             repeat 32
-            when (exchange-settlement-day-p exchange d)
+            when (%own-trade-date-p exchange d)
               return d))))
 
 (defun make-exchange-session (mic &key date calendar product-group)

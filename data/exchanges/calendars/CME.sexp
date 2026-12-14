@@ -2099,7 +2099,7 @@
    :dates-note "Issued = the \"Last updated\" / \"Updated\" date printed on the schedule; published = Wayback capture date (CME's own server refuses automated fetches)."
    :groups ((:equity
               :open (((2021 4 2) "Good Friday: Good Friday abbreviated session: open Thu 17:00, close Fri 08:15; advisory: \"Equities ... are open for an abbreviated session on April 2nd, but will not be settled\""))
-              :no-settlement (((2021 4 2) "Good Friday"))
+              :unsettled (((2021 4 2) "Good Friday" :authority "https://web.archive.org/web/20210517110023/https://www.cmegroup.com/tools-information/holiday-calendar/files/2021-good-friday-advisory.pdf"))
               :early-closes (((2021 4 2) (8 15) "Good Friday halt, no settlement")))
             (:interest-rate
               :open (((2021 4 2) "Good Friday: Good Friday abbreviated session: open Thu 17:00, close Fri 10:15; advisory: \"FX & Interest Rate markets will be settled on April 2nd\""))
@@ -2358,7 +2358,7 @@
    :published-in "CME Group holiday calendar, CME Clearing advisory (Wayback copy)"
    :dates-note "The advisory prints no date; published = Wayback capture date."
    :groups ((:equity :open (((2023 4 7) "Good Friday: abbreviated session"))
-                     :no-settlement (((2023 4 7) "Good Friday: \"Equities will trade an abbreviated session ... but will not be settled\""))
+                     :unsettled (((2023 4 7) "Good Friday: \"Equities will trade an abbreviated session ... but will not be settled\"" :authority "https://web.archive.org/web/20230203065333/https://www.cmegroup.com/tools-information/holiday-calendar/files/2023-good-friday-advisory.pdf"))
                      :early-closes (((2023 4 7) (8 15) "Good Friday abbreviated session; 08:15 CT is the close of the 2010, 2012, 2015 and 2021 schedules, the advisory gives no time")))
             (:interest-rate :open (((2023 4 7) "Good Friday: FX & Interest Rate markets settled"))
                             :early-closes (((2023 4 7) (10 15) "Good Friday; 10:15 CT as in the 2010-2021 schedules, the advisory gives no time")))
@@ -2391,7 +2391,7 @@
    :published-in "CME Group trading-hours file (Wayback copy); press release https://web.archive.org/web/20250214072637/https://www.cmegroup.com/media-room/press-releases/2025/12/30/cme_group_announcestradinghoursforusnationaldayofmourningtohonor.html"
    :dates-note "The schedule prints no date (its file name says 2024); published = Wayback capture date. The press release is from 30 December 2024."
    :groups ((:equity :early-closes (((2025 1 9) (8 30) "National Day of Mourning: \"CME GROUP US EQUITIES CLOSE at 8:30 AM CT\""))
-                     :no-settlement (((2025 1 9) "National Day of Mourning: equity settlements \"copy/pasted from the prior business day\"")))
+                     :unsettled (((2025 1 9) "National Day of Mourning: equity settlements \"copy/pasted from the prior business day\"" :authority "https://web.archive.org/web/20250218194143/https://www.cmegroup.com/trading-hours/files/day-of-mourning-january-9-2024.pdf")))
             (:interest-rate :early-closes (((2025 1 9) (12 15) "National Day of Mourning: \"EARLY CLOSE - 12:15 PM CT\"")))
             (:grains :early-closes (((2025 1 9) (12 15) "National Day of Mourning: CME and CBOT ags \"EARLY CLOSE - 12:15 PM CT\""))))
    :note "FX, energy and metals: normal hours. \"All other CME/CBOT/NYMEX/COMEX Futures & Options WILL derive settlements on the National DOM trade date.\"")
@@ -2412,7 +2412,7 @@
    :published-in "CME Clearing advisory and holiday settlement-times notice (Wayback copies)"
    :dates-note "Neither prints a date; published = Wayback capture of the settlement-times notice."
    :groups ((:equity :open (((2026 4 3) "Good Friday: abbreviated session"))
-                     :no-settlement (((2026 4 3) "Good Friday: equities abbreviated session, not settled"))
+                     :unsettled (((2026 4 3) "Good Friday: equities abbreviated session, not settled" :authority "https://web.archive.org/web/20260202002306/https://www.cmegroup.com/tools-information/holiday-calendar/files/2026/2026-good-friday-clearing-advisory.pdf"))
                      :early-closes (((2026 4 3) (8 15) "Good Friday abbreviated session; 08:15 CT as in the 2010-2021 schedules, the advisory gives no time")))
             (:interest-rate :open (((2026 4 3) "Good Friday: interest-rate products settle at 10:00 CT (employment report)"))
                             :early-closes (((2026 4 3) (10 15) "Good Friday; 10:15 CT as in the 2010-2021 schedules (settlement 10:00 CT)")))

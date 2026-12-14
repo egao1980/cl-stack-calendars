@@ -27,6 +27,7 @@
 ;;;;               :late-opens (((Y M D) (H M) "note") …)
 ;;;;               :no-settlement (((Y M D) "name") …)
 ;;;;               :settlement (((Y M D) "why") …)
+;;;;               :unsettled (((Y M D) "note" :authority "…") …)
 ;;;;               :groups ((:equity :early-closes (…) …) …)) …))
 ;;;;
 ;;;; A day is closed when a notice closes it, else open when a notice opens
@@ -38,7 +39,12 @@
 ;;;; and do not open the day (EXCHANGE-SPECIAL-SESSIONS-FOR-DATE). A day of
 ;;;; :NO-SETTLEMENT-RULES or a notice's :NO-SETTLEMENT row may trade but has
 ;;;; no settlement: its trades clear on the next trade date (a :SETTLEMENT row
-;;;; revokes the rule for one day; EXCHANGE-TRADE-DATE). A notice of a family
+;;;; revokes the rule for one day; EXCHANGE-TRADE-DATE). An :UNSETTLED row
+;;;; marks a day that trades for its own trade date but is not settled (CME
+;;;; Good Friday equity sessions; :AUTHORITY cites the advisory): a
+;;;; no-settlement day that is not a halt (EXCHANGE-CALENDAR-UNSETTLED-P).
+;;;; On one day the row of the later notice wins among :NO-SETTLEMENT,
+;;;; :SETTLEMENT and :UNSETTLED. A notice of a family
 ;;;; file can carry per-product-group rows under :GROUPS (one CME Globex
 ;;;; holiday schedule covers equity, interest-rate, FX, energy, metals and
 ;;;; grains); a calendar with :PRODUCT-GROUP sees its own section. Rules use
@@ -165,7 +171,11 @@ See src/exchange-calendar.lisp for the data format."))
                (put (%exchange-notice-no-settlement calendar) (getf notice :no-settlement)
                     (lambda (row) (list t (second row) notice)))
                (put (%exchange-notice-no-settlement calendar) (getf notice :settlement)
-                    (lambda (row) (list nil (second row) notice)))))))
+                    (lambda (row) (list nil (second row) notice)))
+               ;; :UNSETTLED rows: traded for the day itself, not settled. Same
+               ;; table, so the later notice's row wins on a day.
+               (put (%exchange-notice-no-settlement calendar) (getf notice :unsettled)
+                    (lambda (row) (list :unsettled (second row) notice)))))))
 
 (defmethod calendar-provenance ((calendar exchange-holiday-calendar))
   :exchange)
@@ -226,22 +236,46 @@ day even on a weekend day or holiday. Second value is the notice's note."
       (when (eq state :open)
         (values t (first row))))))
 
+(defun %exchange-calendar-settlement (calendar date)
+  "What CALENDAR says about a settlement on DATE: (values KIND NOTE), KIND
+:UNSETTLED (traded for DATE, not settled), :HALT (no settlement, trades for
+the next trade date) or :SETTLES. A notice row wins (the later notice, one
+table), else a :NO-SETTLEMENT-RULES holiday is a :HALT."
+  (if (not (typep calendar 'exchange-holiday-calendar))
+      (values :settles nil)
+      (let ((row (gethash (date-rd date) (%exchange-notice-no-settlement calendar))))
+        (cond ((null row)
+               (let ((rules (exchange-calendar-no-settlement-rules calendar)))
+                 (multiple-value-bind (hp name)
+                     (if rules (holiday-p rules date) (values nil nil))
+                   (if hp (values :halt name) (values :settles nil)))))
+              ((eq (first row) :unsettled) (values :unsettled (second row)))
+              ((first row) (values :halt (second row)))
+              (t (values :settles nil))))))
+
 (defun exchange-calendar-no-settlement-p (calendar date)
   "True when CALENDAR says the exchange holds no settlement on DATE although
-it may trade (a CME Globex holiday session: trading halts early and the
-day's trades clear on the next trade date). A notice's :NO-SETTLEMENT row
-says so, a :SETTLEMENT row says the day settles after all, else a
+it may trade: a CME Globex holiday session (trading halts early and the
+day's trades clear on the next trade date) or an abbreviated session traded
+for its own trade date but not settled (EXCHANGE-CALENDAR-UNSETTLED-P). A
+notice's :NO-SETTLEMENT or :UNSETTLED row says so, a :SETTLEMENT row says
+the day settles after all (the later notice's row wins), else a
 :NO-SETTLEMENT-RULES holiday. Second value is the name or note. Says nothing
 about whether DATE trades (EXCHANGE-SETTLEMENT-DAY-P)."
+  (multiple-value-bind (kind note) (%exchange-calendar-settlement calendar date)
+    (if (eq kind :settles) (values nil nil) (values t note))))
+
+(defun exchange-calendar-unsettled-p (calendar date)
+  "True when a notice of CALENDAR has an :UNSETTLED row for DATE (the later
+notice's row wins): the day trades for its own trade date but is not settled
+(CME Good Friday equity sessions 2021, 2023, 2026; the 9 January 2025 day of
+mourning). Such a day is a no-settlement day
+(EXCHANGE-CALENDAR-NO-SETTLEMENT-P) but not a halt. Second value is the
+note. Says nothing about whether DATE trades. Reads notice rows only."
   (when (typep calendar 'exchange-holiday-calendar)
     (let ((row (gethash (date-rd date) (%exchange-notice-no-settlement calendar))))
-      (when row
-        (return-from exchange-calendar-no-settlement-p
-          (if (first row) (values t (second row)) (values nil nil)))))
-    (let ((rules (exchange-calendar-no-settlement-rules calendar)))
-      (if rules
-          (holiday-p rules date)
-          (values nil nil)))))
+      (when (eq (first row) :unsettled)
+        (values t (second row))))))
 
 (defmethod weekend-day-p ((calendar exchange-holiday-calendar) date)
   "A weekend day that a notice opens (a make-up Saturday) is not a weekend day."
@@ -364,7 +398,7 @@ with any :INCLUDE files already merged in (as LOAD-EXCHANGE-CALENDAR does).
 
 (defparameter *exchange-notice-row-keys*
   '(:closed :open :sessions :special-sessions :early-closes :late-opens
-    :no-settlement :settlement)
+    :no-settlement :settlement :unsettled)
   "Notice keys whose values are lists of day rows.")
 
 (defun %notice-for-product-group (notice group)
