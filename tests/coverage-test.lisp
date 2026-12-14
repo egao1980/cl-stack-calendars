@@ -51,3 +51,28 @@
 (deftest normative-starters-are-unbounded
   (ok (null (calendar-coverage (find-calendar "USFED"))))
   (ok (null (calendar-coverage (find-calendar "JP")))))
+
+(deftest business-day-p-checks-coverage-on-weekends
+  "#283: BUSINESS-DAY-P signals CALENDAR-OUT-OF-RANGE on every uncovered day,
+weekend days included, as HOLIDAY-P does; CONTINUE leaves the weekend test."
+  (flet ((signals-p (cal y m d)
+           (signals (business-day-p cal (make-date y m d)) 'calendar-out-of-range)))
+    (ok (signals-p (find-calendar "VDVN") 1945 9 2) "VDVN rule calendar, Sunday")
+    (ok (signals-p (find-calendar "CSHH") 1946 10 27) "CSHH rule calendar, Sunday")
+    (ok (signals-p (find-calendar "VDVN") 1945 12 3) "VDVN rule calendar, Monday")
+    (ok (signals-p (country-calendar "WS") 2007 6 2) "WS normative, empty corpus, Saturday")
+    (ok (signals-p (country-calendar "FR") 2041 7 13) "FR corpus calendar, Saturday")
+    (ok (signals-p (make-corpus-inferred-calendar "AD") 1950 1 1) "AD inferred starter, Sunday")
+    (ok (signals-p (find-calendar "XICE") 1995 1 1) "XICE exchange, base outside coverage, Sunday")
+    (ok (signals-p (make-composite-calendar
+                    (list (find-calendar "VDVN") (find-calendar "USFED"))
+                    :weekend-days '(7))
+                   1945 9 2)
+        "composite with a weekend override, Sunday"))
+  (flet ((continued (y m d)
+           (handler-bind ((calendar-out-of-range #'continue))
+             (business-day-p (find-calendar "VDVN") (make-date y m d)))))
+    (ng (continued 1945 9 2) "CONTINUE: Sunday stays a weekend day")
+    (ok (continued 1945 12 3) "CONTINUE: Monday is a business day"))
+  (ng (business-day-p (country-calendar "FR" :strict nil) (make-date 2041 7 13))
+      ":strict nil: no signal"))

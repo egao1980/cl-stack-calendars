@@ -106,8 +106,9 @@ year stands for."
                           (and (business-day-p starter date)
                                (null (remove :public (%old-corpus-entries calendar date) :key #'cdr))))
                          (normative (and (not weekend) (not (first hol))))
-                         (weekend nil)
+                         ;; An uncovered weekend day signals too (#283).
                          ((eq hol :oor) :oor)
+                         (weekend nil)
                          (t (not (first hol)))))
          (info (cond ((eq hol :oor) :oor)
                      ((not (first hol)) nil)
@@ -197,8 +198,8 @@ else the first active base with a holiday not in its :EXCEPT."
                             (%old-exchange-holiday-p c d))))))
            (weekend (and (not (exchange-calendar-opened-p c d))
                          (member (date-day-of-week d) (weekend-days-on c d)) t)))
-      ;; BUSINESS-DAY-P asks HOLIDAY-P only on a day that is no weekend day.
-      (list hol (cond (weekend nil) ((eq hol :oor) :oor) (t (not (first hol)))) weekend))))
+      ;; BUSINESS-DAY-P asks HOLIDAY-P first: an uncovered weekend day signals (#283).
+      (list hol (cond ((eq hol :oor) :oor) (weekend nil) (t (not (first hol)))) weekend))))
 
 (defun %new-exchange-answers (c d)
   (flet ((try (thunk) (handler-case (funcall thunk) (calendar-out-of-range () :oor))))

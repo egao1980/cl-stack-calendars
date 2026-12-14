@@ -179,8 +179,10 @@ and CONTINUE (not a holiday) restarts."
 CALENDAR."))
 
 (defmethod business-day-p ((calendar holiday-calendar) date)
-  (and (not (weekend-day-p calendar date))
-       (not (holiday-p calendar date))))
+  "HOLIDAY-P runs first, so a date outside the calendar's coverage signals
+CALENDAR-OUT-OF-RANGE on weekend days too (#283)."
+  (and (not (holiday-p calendar date))
+       (not (weekend-day-p calendar date))))
 
 ;;; --- HOLIDAYS-BETWEEN ------------------------------------------------------
 

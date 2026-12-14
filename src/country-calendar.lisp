@@ -463,7 +463,7 @@ CALENDAR-OUT-OF-RANGE (strict) or NIL."
   (%outside-starter (calendar date)
       (if (%corpus-twin-empty-p calendar)
           ;; HOLIDAY-P signals (strict); CONTINUE leaves the weekend test.
-          (and (not (weekend-day-p calendar date)) (not (holiday-p calendar date)))
+          (and (not (holiday-p calendar date)) (not (weekend-day-p calendar date)))
           (business-day-p corpus date))
     (let ((starter (country-calendar-normative calendar))
           (types (%calendar-types calendar)))
