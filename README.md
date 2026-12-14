@@ -439,6 +439,10 @@ What changed in 0.62.0 (#166, small European states, part 3):
 
 - **XK, MD, AL, VA, IM** answer from rule calendars: XK from 2009, MD from 2004, AL from 2019, VA from 2000, IM from 2013. XK and AL weekend rules chain to the next working days; Bajram dates from the yearly lists, tabular estimates elsewhere (`:provisional`). MD, VA and IM are `:secondary` (transfers not collected, no official list, the Act unread). BA stays on the corpus (entity model, #199).
 
+What changed in 0.76.0 (#147, CME unsettled sessions):
+
+- New notice row kind `:unsettled` (with `:authority`): a day traded for its own trade date but not settled. `exchange-unsettled-p` / `exchange-calendar-unsettled-p` answer it; `exchange-trade-date` returns the day itself. The CME Good Friday equity sessions of 2021, 2023, 2026 and the 9 January 2025 equity session moved from `:no-settlement` to `:unsettled`, citing CME's documents. A halt day (MLK) still rolls to the next trade date.
+
 What changed in 0.75.0 (#249, ER):
 
 - **ER** is no rule calendar any more: no holiday law was found. `country-calendar` / `find-calendar` give an `attested-country-calendar` (provenance `:attested`): 33 dated facts from Ministry of Information reports, each citing its report, over the corpus. Every other day is the corpus, as before 0.68.0. A report wins over the corpus row for its year (Eid al-Fitr 2011, Eid al-Adha 2015, Timket 2024). No estimated dates; `er-confidence` and `eritrea-holidays-calendar` are gone.

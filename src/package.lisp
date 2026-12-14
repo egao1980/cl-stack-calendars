@@ -667,6 +667,8 @@
    #:exchange-settlement-day-p
    #:exchange-trade-date
    #:exchange-calendar-no-settlement-p
-   #:exchange-calendar-no-settlement-rules))
+   #:exchange-calendar-no-settlement-rules
+   #:exchange-unsettled-p
+   #:exchange-calendar-unsettled-p))
 
 (in-package #:cl-stack-calendars)
