@@ -331,6 +331,34 @@ A CME Globex holiday is a full closure (New Year's Day, Good Friday in most year
 
 `exchange-no-settlement-p`, `exchange-settlement-day-p` and `exchange-trade-date` work for every MIC (one without no-settlement days settles on each trading day). An unknown group signals `exchange-product-group-not-found` (restart `use-value`). The data: `data/exchanges/calendars/CME.sexp` (family rules, `:no-settlement-rules`, one notice per CME Globex holiday schedule 2009–2022 with a `:groups` section per product group, CME Clearing advisories 2023–2027) and `CME-EQUITY` … `CME-GRAINS`, which include it. Every day of the 2009–2022 schedules is checked per group (`data/tests/exchanges/CME-notices.sexp`, extracted from CME's documents); `exchange_calendars` CMES (one calendar for all CME products) is the cross-check, with each difference recorded. 2023 on, CME publishes the Globex hours only in a date picker, so halt and early-close times are the 2021–2022 pattern (unverified); livestock, dairy, softs and crypto are not modelled.
 
+#### Abbreviated sessions without a settlement (#147)
+
+Some days trade for their **own** trade date but are not settled: the Good Friday equity sessions of 2021, 2023 and 2026 ("Equities … are open for an abbreviated session … but will not be settled", CME Clearing advisories) and the 9 January 2025 day of mourning (equity "settlements … copy/pasted from the prior business day"). A Globex holiday halt (MLK Day) also has no settlement, but its trades are for the **next** trade date.
+
+```lisp
+(let ((cme (find-exchange "XCME")) (gf (make-date 2026 4 3)))
+  (exchange-trading-day-p cme gf)             ; T
+  (exchange-no-settlement-p cme gf)           ; T   — no settlement held
+  (exchange-settlement-day-p cme gf)          ; NIL
+  (exchange-unsettled-p cme gf)               ; T, "Good Friday: …" — traded for this day
+  (exchange-trade-date cme gf)                ; 2026-04-03 — the day itself
+  (exchange-settlement-day-p cme gf :product-group :interest-rate)) ; T
+(exchange-unsettled-p (find-exchange "XCME") (make-date 2024 1 15)) ; NIL — a halt
+```
+
+Locked decisions:
+
+- Data: a notice row kind `:unsettled (((Y M D) "note" :authority "…") …)`, top level or in a `:groups` section, like `:no-settlement`. `:authority` cites the primary source (CME document, Wayback URL). The four CME days above move from `:no-settlement` to `:unsettled` in `CME.sexp`, equity section:
+  - 2021-04-02: https://web.archive.org/web/20210517110023/https://www.cmegroup.com/tools-information/holiday-calendar/files/2021-good-friday-advisory.pdf
+  - 2023-04-07: https://web.archive.org/web/20230203065333/https://www.cmegroup.com/tools-information/holiday-calendar/files/2023-good-friday-advisory.pdf
+  - 2025-01-09: https://web.archive.org/web/20250218194143/https://www.cmegroup.com/trading-hours/files/day-of-mourning-january-9-2024.pdf
+  - 2026-04-03: https://web.archive.org/web/20260202002306/https://www.cmegroup.com/tools-information/holiday-calendar/files/2026/2026-good-friday-clearing-advisory.pdf
+- New exports: `exchange-calendar-unsettled-p (calendar date)` and `exchange-unsettled-p (exchange date &key product-group)`: `(values T note)` on such a day, else `NIL`. Like `exchange-no-settlement-p`, they say nothing about whether the day trades.
+- An `:unsettled` day is a no-settlement day: `exchange-no-settlement-p` is true (second value the note), `exchange-settlement-day-p` false. `exchange-trade-date` returns the day itself when it trades.
+- A halt day's trade date is the next day that is its own trade date: a settlement day, or a trading day that is `:unsettled`.
+- One day, several rows (`:no-settlement`, `:settlement`, `:unsettled`): the row of the later notice wins, as for `:no-settlement` / `:settlement` today. No new precedence code.
+- `:no-settlement-day` early-close rules (`exchange-hours`) keep matching only halt days, not `:unsettled` days; the four days keep their notice hours (08:15 / 08:30 CT).
+
 ## Data path / client zip
 
 ~300 `.sexp` files live under `data/`. Point the tree at another directory, a zip of that tree, or a `zip://` URI — the usual client-app ship format is one `data.zip` next to the executable.

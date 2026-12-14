@@ -19,9 +19,10 @@
 
 (defun %cme-row-problem (row)
   "NIL when the model agrees with schedule ROW, else a short description.
-A :HALT row whose trade date is the day itself (the Good Friday 2021
-abbreviated equity session: traded for that date, not settled) checks only
-the missing settlement: EXCHANGE-TRADE-DATE gives the next settlement day."
+A :HALT row checks the missing settlement and the trade date the schedule
+gives: the next trade date for a Globex holiday halt, the day itself for an
+abbreviated session traded for that day but not settled (Good Friday 2021
+equities, an :UNSETTLED row; #147)."
   (let* ((ex (%cme-row-exchange row))
          (date (apply #'make-date (getf row :date)))
          (segs (exchange-sessions-for-date ex date))
@@ -40,7 +41,7 @@ the missing settlement: EXCHANGE-TRADE-DATE gives the next settlement day."
          (when (getf row :open) (want (equal open (getf row :open)) (format nil "open ~a" open)))
          (if (eq status :halt)
              (progn (want (not settles) "settles")
-               (when (and row-trade-date (> (apply #'make-date row-trade-date) date))
+               (when row-trade-date
                  (want (equal (%date-key trade-date) row-trade-date)
                        (format nil "trade date ~a" (%date-key trade-date)))))
              (want settles "no settlement"))))
@@ -120,3 +121,89 @@ for the next trade date; full closures have no session."
   (ok (= (duration-seconds (exchange-session-duration "XCBT" (make-date 2024 6 4)
                                                       :product-group :interest-rate))
          (* 23 3600))))
+
+(defparameter *cme-unsettled-days*
+  '(((2021 4 2) "2021-good-friday-advisory.pdf")
+    ((2023 4 7) "2023-good-friday-advisory.pdf")
+    ((2025 1 9) "day-of-mourning-january-9-2024.pdf")
+    ((2026 4 3) "2026-good-friday-clearing-advisory.pdf"))
+  "CME equity sessions traded for their own trade date but not settled (#147),
+with the file name of the CME document each :UNSETTLED row cites.")
+
+(defun %cme-unsettled-rows ()
+  "Every :UNSETTLED row of data/exchanges/calendars/CME.sexp as (GROUP . ROW),
+GROUP NIL for a row outside :GROUPS."
+  (let ((rows '()))
+    (dolist (notice (getf (read-data-form (data-path "exchanges/calendars/CME.sexp")) :notices)
+                    (nreverse rows))
+      (dolist (row (getf notice :unsettled))
+        (push (cons nil row) rows))
+      (dolist (section (getf notice :groups))
+        (dolist (row (getf (rest section) :unsettled))
+          (push (cons (first section) row) rows))))))
+
+(deftest cme-unsettled-sessions
+  "An abbreviated session traded for its own trade date but not settled
+(Good Friday equities 2021, 2023, 2026; the 9 January 2025 day of mourning):
+no settlement, and EXCHANGE-TRADE-DATE is the day itself (#147)."
+  (let ((xcme (find-exchange "XCME")))
+    (loop for ((y m d)) in *cme-unsettled-days*
+          for date = (make-date y m d)
+          do (ok (exchange-trading-day-p xcme date) (format nil "~a trades" date))
+             (ok (exchange-no-settlement-p xcme date) (format nil "~a no settlement" date))
+             (ng (exchange-settlement-day-p xcme date) (format nil "~a not a settlement day" date))
+             (multiple-value-bind (unsettled note) (exchange-unsettled-p xcme date)
+               (ok unsettled (format nil "~a unsettled" date))
+               (ok (stringp note) (format nil "~a unsettled note" date)))
+             (ok (eql (exchange-trade-date xcme date) date)
+                 (format nil "~a is its own trade date" date)))
+    ;; The same days settle for interest-rate products.
+    (let ((gf (make-date 2026 4 3)))
+      (ok (exchange-settlement-day-p xcme gf :product-group :interest-rate))
+      (ng (exchange-unsettled-p xcme gf :product-group :interest-rate))
+      (ok (= (exchange-trade-date xcme gf :product-group :interest-rate) gf)))
+    ;; A Globex holiday halt is not unsettled: its trades are for the next day.
+    (let ((mlk (make-date 2024 1 15)))
+      (ng (exchange-unsettled-p xcme mlk))
+      (ok (= (exchange-trade-date xcme mlk) (make-date 2024 1 16))))
+    ;; Closed Good Friday: no session, no trade date.
+    (ng (exchange-unsettled-p xcme (make-date 2024 3 29)))
+    (ok (null (exchange-trade-date xcme (make-date 2024 3 29))))
+    ;; The abbreviated sessions keep their notice hours.
+    (ok (equal (%hm (exchange-early-close xcme (make-date 2023 4 7))) '(8 15)))
+    (ok (equal (%hm (exchange-early-close xcme (make-date 2025 1 9))) '(8 30))))
+  ;; A MIC without such days.
+  (ng (exchange-unsettled-p (find-exchange "XNYS") (make-date 2024 7 3)))
+  ;; The calendar-level predicate.
+  (multiple-value-bind (unsettled note)
+      (exchange-calendar-unsettled-p (find-calendar "CME-EQUITY") (make-date 2021 4 2))
+    (ok unsettled)
+    (ok (stringp note)))
+  (ng (exchange-calendar-unsettled-p (find-calendar "CME-INTEREST-RATE") (make-date 2021 4 2)))
+  (ng (exchange-calendar-unsettled-p (find-calendar "CME-EQUITY") (make-date 2024 1 15))))
+
+(deftest cme-unsettled-rows-cite-advisories
+  "Each :UNSETTLED row of CME.sexp is an equity row with an :AUTHORITY that
+cites the CME document (Wayback URL) saying the day trades for its own trade
+date without a settlement; those days have no :NO-SETTLEMENT row left."
+  (let ((rows (%cme-unsettled-rows)))
+    (ok (equal (sort (mapcar (lambda (entry) (second entry)) rows) #'string<
+                     :key (lambda (ymd) (format nil "~{~4,'0d~2,'0d~2,'0d~}" ymd)))
+               (mapcar #'first *cme-unsettled-days*))
+        "one :UNSETTLED row per day")
+    (loop for (group . row) in rows
+          for (ymd file) = (assoc (first row) *cme-unsettled-days* :test #'equal)
+          for authority = (getf (cddr row) :authority)
+          do (ok (eq group :equity) (format nil "~a in the equity section" (first row)))
+             (ok (stringp (second row)) (format nil "~a note" (first row)))
+             (ok (and (stringp authority)
+                      (search "https://web.archive.org/web/" authority)
+                      file
+                      (search "cmegroup.com/" authority)
+                      (search file authority))
+                 (format nil "~a :authority cites ~a" (first row) file))))
+  (dolist (notice (getf (read-data-form (data-path "exchanges/calendars/CME.sexp")) :notices))
+    (dolist (section (cons (cons nil notice) (getf notice :groups)))
+      (dolist (row (getf (rest section) :no-settlement))
+        (ng (assoc (first row) *cme-unsettled-days* :test #'equal)
+            (format nil "~a still a :NO-SETTLEMENT row" (first row)))))))
