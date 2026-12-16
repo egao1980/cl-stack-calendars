@@ -1,38 +1,46 @@
 (in-package #:cl-stack-calendars)
 
 (defun %make-calendar-cache ()
-  "A hash table safe for concurrent readers and writers (SBCL :SYNCHRONIZED),
-stamped with the current *DATA-GENERATION*. Entries are computed outside any
-lock; two threads that race on a missing year compute equal maps, and the
-later write wins."
-  (let ((table #+sbcl (make-hash-table :test #'eql :synchronized t)
-               #-sbcl (make-hash-table :test #'eql)))
-    (setf (gethash :generation table) *data-generation*)
+  "A SHARED-TABLE for one calendar's engine cache, safe for concurrent
+readers and writers on every Lisp, stamped with the current data generation
+under :GENERATION. Entries are computed outside any lock; when two threads
+race on a missing key, the first one stored wins."
+  (let ((table (make-shared-table)))
+    (shared-put :generation table (%data-generation))
     table))
+
+(defun %rule-calendar-cache (calendar)
+  "CALENDAR's engine cache (a SHARED-TABLE) as it is now, stale or not."
+  (stack-atomic:atomic-reference-value (%rule-calendar-cache-ref calendar)))
+
+(defun (setf %rule-calendar-cache) (cache calendar)
+  (setf (stack-atomic:atomic-reference-value (%rule-calendar-cache-ref calendar)) cache))
 
 (defun %current-calendar-cache (calendar)
   "CALENDAR's cache, replaced first when CLEAR-DATA-CACHES (or SET-DATA-ROOT)
 ran since it was made: year models built from one data root are not reused
 under another."
-  (let ((cache (%rule-calendar-cache calendar)))
-    (if (eql (gethash :generation cache) *data-generation*)
+  (let* ((ref (%rule-calendar-cache-ref calendar))
+         (cache (stack-atomic:atomic-reference-value ref)))
+    (if (eql (shared-get :generation cache) (%data-generation))
         cache
-        (setf (%rule-calendar-cache calendar) (%make-calendar-cache)))))
+        (let ((fresh (%make-calendar-cache)))
+          (if (stack-atomic:atomic-reference-compare-and-set ref cache fresh)
+              fresh
+              (stack-atomic:atomic-reference-value ref))))))
 
 (defmacro %cached ((calendar key) &body compute)
   "The cache entry KEY of CALENDAR (an ENGINE-CACHE-MIXIN), computed by COMPUTE when missing."
-  (let ((cache (gensym "CACHE")) (k (gensym "KEY")) (v (gensym "V")) (hit (gensym "HIT")))
-    `(let ((,cache (%current-calendar-cache ,calendar))
-           (,k ,key))
-       (multiple-value-bind (,v ,hit) (gethash ,k ,cache)
-         (if ,hit
-             ,v
-             (setf (gethash ,k ,cache) (progn ,@compute)))))))
+  (let ((cache (gensym "CACHE")))
+    `(let ((,cache (%current-calendar-cache ,calendar)))
+       (shared-ensure ,key ,cache (lambda () ,@compute)))))
 
 (defclass engine-cache-mixin ()
-  ((cache :initform (%make-calendar-cache) :accessor %rule-calendar-cache
-          :documentation "Year models and day sets (#34). Replaced, never
-cleared in place, when an input changes (CLEAR-CALENDAR-CACHE)."))
+  ((cache-ref :initform (stack-atomic:make-atomic-reference :value (%make-calendar-cache))
+              :reader %rule-calendar-cache-ref
+              :documentation "Atomic reference to the SHARED-TABLE of year models
+and day sets (#34). Replaced, never cleared in place, when an input changes
+(CLEAR-CALENDAR-CACHE)."))
   (:documentation "A calendar whose answers come from cached logic year
 models: rule, country (corpus), data and exchange calendars."))
 

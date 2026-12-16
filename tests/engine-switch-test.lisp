@@ -109,7 +109,7 @@
 (deftest year-models-cached-per-calendar
   (let ((c (make-instance 'probe-order-nearest)) (d (make-date 2024 7 1)))
     (holiday-p c d)
-    (ok (nth-value 1 (gethash :logic-year-models (cl-stack-calendars::%current-calendar-cache c))))))
+    (ok (nth-value 1 (cl-stack-calendars::shared-get :logic-year-models (cl-stack-calendars::%current-calendar-cache c))))))
 
 ;;; --- concurrent readers (caches are written on first use) --------------------
 
@@ -119,29 +119,24 @@
 
 (deftest concurrent-readers-cold-cache
   ;; Several threads on one calendar with a cold cache must see the same
-  ;; answers as one thread. Year models sit behind atomic references
-  ;; (atomic-protocol); the per-calendar table is synchronized on SBCL only
-  ;; (#158), so this runs on SBCL.
-  #+sbcl
-  (progn
-    (dolist (c (list (find-calendar "JP") (find-calendar "KR") (find-calendar "DE-BY")
-                     (country-calendar "GT") (find-calendar "NYSE")))
-      (cond ((typep c 'composite-calendar)
-             (mapc #'clear-calendar-cache (composite-calendar-calendars c))) ; new stamp: cold
-            ((typep c 'cl-stack-calendars::exchange-holiday-calendar)
-             (clear-calendar-cache c)
-             (clear-calendar-cache (cl-stack-calendars::exchange-calendar-rules c)))
-            (t (clear-calendar-cache c)))
-      (let* ((n 6)
-             (results (make-array n :initial-element nil))
-             (threads (loop for i below n
-                            collect (let ((i i))
-                                      (sb-thread:make-thread
-                                       (lambda ()
-                                         (setf (aref results i) (%holiday-listing c))))))))
-        (mapc #'sb-thread:join-thread threads)
-        (let ((one (%holiday-listing c)))
-          (ok (and (plusp (length one)) (every (lambda (r) (equal r one)) results))
-              (calendar-name c))))))
-  #-sbcl
-  (skip "concurrent readers: SBCL only until #158"))
+  ;; answers as one thread. Year models sit behind atomic references and the
+  ;; per-calendar table is a shared table (atomic-protocol, #158): every Lisp.
+  (dolist (c (list (find-calendar "JP") (find-calendar "KR") (find-calendar "DE-BY")
+                   (country-calendar "GT") (find-calendar "NYSE")))
+    (cond ((typep c 'composite-calendar)
+           (mapc #'clear-calendar-cache (composite-calendar-calendars c))) ; new stamp: cold
+          ((typep c 'cl-stack-calendars::exchange-holiday-calendar)
+           (clear-calendar-cache c)
+           (clear-calendar-cache (cl-stack-calendars::exchange-calendar-rules c)))
+          (t (clear-calendar-cache c)))
+    (let* ((n 6)
+           (results (make-array n :initial-element nil))
+           (threads (loop for i below n
+                          collect (let ((i i))
+                                    (bt2:make-thread
+                                     (lambda ()
+                                       (setf (aref results i) (%holiday-listing c))))))))
+      (mapc #'bt2:join-thread threads)
+      (let ((one (%holiday-listing c)))
+        (ok (and (plusp (length one)) (every (lambda (r) (equal r one)) results))
+            (calendar-name c))))))

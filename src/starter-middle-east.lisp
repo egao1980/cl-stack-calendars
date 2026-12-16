@@ -23,8 +23,8 @@
 ;;;; the Islamic days, named "(estimated)". The gold is
 ;;;; data/tests/<cc>-holiday-gold.sexp (scripts/generate_mena_holiday_gold.py).
 
-(defvar *mena-blocks* (make-hash-table :test #'equal)
-  "Code → the data/<cc>/holidays.sexp blocks (LOAD-SOUTH-ASIA-BLOCKS format).")
+(defvar *mena-blocks* (make-shared-table :test 'equal)
+  "SHARED-TABLE: code → the data/<cc>/holidays.sexp blocks (LOAD-SOUTH-ASIA-BLOCKS format).")
 
 (defparameter *mena-last-list-year*
   '(("KW" . 2026) ("OM" . 2026) ("IQ" . 2026) ("IR" . 2026) ("DZ" . 2026) ("MA" . 2026) ("EG" . 2026)
@@ -34,9 +34,11 @@
 codes here, the others in starter-yearly-lists.lisp).")
 
 (defun mena-blocks (code)
-  (or (gethash code *mena-blocks*)
-      (setf (gethash code *mena-blocks*)
-            (load-south-asia-blocks (data-path (format nil "~(~a~)/holidays.sexp" code))))))
+  (shared-ensure code *mena-blocks*
+                 (lambda ()
+                   (load-south-asia-blocks
+                    (data-path (format nil "~(~a~)/holidays.sexp" code))))
+                 :valid-p #'identity))
 
 (defun mena-estimated-year-p (code year)
   "True when data/<code> has no list for YEAR: the Islamic days are tabular

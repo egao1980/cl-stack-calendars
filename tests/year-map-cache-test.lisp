@@ -35,9 +35,9 @@
            (results (make-array 8 :initial-element nil))
            (threads (loop for i below 8
                           collect (let ((i i))
-                                    (sb-thread:make-thread
+                                    (bt2:make-thread
                                      (lambda () (setf (aref results i) (days cal))))))))
-      (mapc #'sb-thread:join-thread threads)
+      (mapc #'bt2:join-thread threads)
       (ok (> (length expected) 100))
       (ok (every (lambda (r) (equal r expected)) results)))))
 

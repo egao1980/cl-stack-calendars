@@ -16,11 +16,11 @@
 
 (defclass versioned-calendar (holiday-calendar)
   ((name :initarg :name :initform nil :accessor calendar-name)
-   (snapshots :initarg :snapshots :initform nil :accessor versioned-calendar-snapshots
-              :documentation "List of CALENDAR-SNAPSHOT, newest RECORDED-AT first.
-Every write path (the :SNAPSHOTS initarg, SETF, ADD-CALENDAR-SNAPSHOT) keeps it
-sorted; the list itself is never mutated in place, so a reader always sees a
-consistent list."))
+   (snapshots :initarg :snapshots :initform nil
+              :documentation "Atomic reference to the list of CALENDAR-SNAPSHOT,
+newest RECORDED-AT first (the :SNAPSHOTS initarg gives the list). Every write
+path (the initarg, SETF, ADD-CALENDAR-SNAPSHOT) keeps it sorted; the list
+itself is never mutated in place, so a reader always sees a consistent list."))
   (:documentation "Ordered series of immutable calendar snapshots, the
 knowledge-time (recorded-at) axis of a calendar. Updates add a snapshot rather
 than mutate one. CALENDAR-AS-OF selects by :VERSION or by :AS-OF instant, by
@@ -52,24 +52,25 @@ modified; its tail is shared."
 
 (defun %update-snapshots (versioned function)
   "Set VERSIONED's snapshot list to (FUNCALL FUNCTION old-list), atomically:
-on SBCL a compare-and-swap loop, so concurrent updates are never lost.
-FUNCTION must not modify its argument and may be called more than once."
-  #+sbcl
-  (loop
-    (let* ((old (slot-value versioned 'snapshots))
-           (new (funcall function old)))
-      (when (eq old (sb-ext:compare-and-swap (slot-value versioned 'snapshots) old new))
-        (return new))))
-  #-sbcl
-  (setf (slot-value versioned 'snapshots)
-        (funcall function (slot-value versioned 'snapshots))))
+a compare-and-swap loop (atomic-protocol), so concurrent updates are never
+lost. FUNCTION must not modify its argument and may be called more than once."
+  (stack-atomic:atomic-reference-update (slot-value versioned 'snapshots) function))
 
 (defmethod initialize-instance :after ((calendar versioned-calendar) &key)
   (setf (slot-value calendar 'snapshots)
-        (%sort-snapshots (slot-value calendar 'snapshots))))
+        (stack-atomic:make-atomic-reference
+         :value (%sort-snapshots (slot-value calendar 'snapshots)))))
 
-(defmethod (setf versioned-calendar-snapshots) :around (snapshots (calendar versioned-calendar))
-  (call-next-method (%sort-snapshots snapshots) calendar))
+(defgeneric versioned-calendar-snapshots (calendar)
+  (:documentation "CALENDAR's CALENDAR-SNAPSHOT list, newest RECORDED-AT first.")
+  (:method ((calendar versioned-calendar))
+    (stack-atomic:atomic-reference-value (slot-value calendar 'snapshots))))
+
+(defgeneric (setf versioned-calendar-snapshots) (snapshots calendar)
+  (:documentation "Replace CALENDAR's snapshots with SNAPSHOTS, sorted newest first.")
+  (:method (snapshots (calendar versioned-calendar))
+    (setf (stack-atomic:atomic-reference-value (slot-value calendar 'snapshots))
+          (%sort-snapshots snapshots))))
 
 (defun add-calendar-snapshot (versioned calendar &key version-tag recorded-at)
   "Add a snapshot of CALENDAR to VERSIONED at RECORDED-AT (default now) and
