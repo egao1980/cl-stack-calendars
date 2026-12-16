@@ -62,13 +62,13 @@
          (threads (loop for code in codes
                         for i from 0
                         collect (let ((code code) (i i))
-                                  (sb-thread:make-thread
+                                  (bt2:make-thread
                                    (lambda ()
                                      (setf (aref results i)
                                            (length (holidays-between (country-calendar code)
                                                                      (make-date 2024 1 1)
                                                                      (make-date 2024 12 31))))))))))
-    (mapc #'sb-thread:join-thread threads)
+    (mapc #'bt2:join-thread threads)
     (ok (every (lambda (n) (and (integerp n) (plusp n))) results))
     (ok (every #'= results
                (mapcar (lambda (code)
@@ -81,7 +81,7 @@
   (let ((cal (make-instance 'probe-sandwich-from-date)))
     (holiday-p cal (make-date 2000 9 6))
     (let ((before (cl-stack-calendars::%rule-calendar-cache cal)))
-      (ok (plusp (hash-table-count before)))
+      (ok (plusp (cl-stack-calendars::shared-count before)))
       (clear-data-caches)
       (holiday-p cal (make-date 2000 9 6))
       (ok (not (eq before (cl-stack-calendars::%rule-calendar-cache cal)))))))

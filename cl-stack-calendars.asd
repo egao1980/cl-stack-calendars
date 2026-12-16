@@ -1,5 +1,5 @@
 (defsystem "cl-stack-calendars"
-  :version "0.76.1"
+  :version "0.76.2"
   :description "Holiday and trading calendars for cl-stack (business days, sessions, versioned as-of)"
   :author "Nikolai Matiushev"
   :license "MIT"
@@ -7,7 +7,7 @@
                ;; The logic engine (#150 phase 4): observance as Datalog rules.
                (:version "logic-protocol" "0.8.0")
                (:version "logic-backend-datalog" "0.8.0")
-               (:version "atomic-protocol" "0.1.1"))
+               (:version "atomic-protocol" "0.1.2"))
 
   :serial t
   :pathname "src"
@@ -15,6 +15,7 @@
                (:file "logic/package")
                (:file "conditions")
                (:file "data")
+               (:file "shared-table")
                (:file "protocol")
                (:file "weekends")
                (:file "rules")
@@ -69,7 +70,7 @@
   :in-order-to ((test-op (test-op "cl-stack-calendars/tests"))))
 
 (defsystem "cl-stack-calendars/tests"
-  :depends-on ("cl-stack-calendars" "cl-stack-tzdata" "rove")
+  :depends-on ("cl-stack-calendars" "cl-stack-tzdata" "rove" "bordeaux-threads" "atomic-protocol")
   :pathname "tests"
   :serial t
   :components ((:file "package")
@@ -114,7 +115,8 @@
                (:file "cme-calendar-test")
                (:file "data-root-test")
                (:file "engine-switch-test")
-               (:file "list-kinds-test"))
+               (:file "list-kinds-test")
+               (:file "concurrent-caches-test"))
   :perform (test-op (o c)
                     (unless (symbol-call :rove :run c)
                       (error "tests failed for ~A" (component-name c)))))

@@ -30,10 +30,8 @@
 ;;;; :NO-SETTLEMENT-DAY closes early on the calendar's halt days (Globex
 ;;;; holidays, not :UNSETTLED days; :NAMES limits it to some holidays).
 
-(defvar *exchange-hours-cache*
-  #+sbcl (make-hash-table :test #'equal :synchronized t)
-  #-sbcl (make-hash-table :test #'equal)
-  "MIC → EXCHANGE-HOURS. Synchronized for concurrent first use.")
+(defvar *exchange-hours-cache* (make-shared-table :test 'equal)
+  "SHARED-TABLE: MIC → EXCHANGE-HOURS, filled in one step on first use.")
 
 (defstruct (exchange-session-spec (:constructor %make-exchange-session-spec))
   (open nil :type time-of-day)
@@ -182,13 +180,19 @@ entry (:ID keyword plus the keys that differ: :NAME :CALENDAR :ERAS
                  (sp:iterdir (exchanges-data-directory))))
 
 (defun load-all-exchange-hours (&optional (force nil))
-  "Load every data/exchanges/*.sexp into *EXCHANGE-HOURS-CACHE*."
-  (when (or force (zerop (hash-table-count *exchange-hours-cache*)))
-    (clrhash *exchange-hours-cache*)
-    (dolist (path (list-exchange-hours-files))
-      (let ((ex (load-exchange-hours-file path)))
-        (setf (gethash (exchange-hours-mic ex) *exchange-hours-cache*) ex))))
-  *exchange-hours-cache*)
+  "Load every data/exchanges/*.sexp into *EXCHANGE-HOURS-CACHE*, published
+in one step so concurrent readers see all of them or none. Returns the hash
+table of MIC → EXCHANGE-HOURS; do not modify it."
+  (when (or force (zerop (shared-count *exchange-hours-cache*)))
+    (let ((table (make-hash-table :test 'equal)))
+      (dolist (path (list-exchange-hours-files))
+        (let ((ex (load-exchange-hours-file path)))
+          (setf (gethash (exchange-hours-mic ex) table) ex)))
+      (shared-replace *exchange-hours-cache* table)))
+  (shared-table-snapshot *exchange-hours-cache*))
+
+(defun clear-exchange-hours-cache ()
+  (shared-clear *exchange-hours-cache*))
 
 (defun find-exchange (mic &key (errorp t) product-group)
   "Look up EXCHANGE-HOURS by ISO 10383 MIC (e.g. \"XNYS\"). PRODUCT-GROUP
@@ -197,7 +201,7 @@ the hours and calendar of one product group of the MIC; NIL is the MIC's
 headline group (EXCHANGE-HOURS-PRODUCT-GROUP of the result). An unknown
 group signals EXCHANGE-PRODUCT-GROUP-NOT-FOUND (restart USE-VALUE)."
   (load-all-exchange-hours)
-  (let ((ex (gethash (string-upcase mic) *exchange-hours-cache*)))
+  (let ((ex (shared-get (string-upcase mic) *exchange-hours-cache*)))
     (cond ((null ex)
            (when errorp
              (error 'calendar-not-found :calendar-name (string-upcase mic)
@@ -233,8 +237,7 @@ or NIL for a MIC with one schedule."
 
 (defun list-exchanges ()
   (load-all-exchange-hours)
-  (sort (loop for mic being the hash-keys of *exchange-hours-cache*
-              collect mic)
+  (sort (shared-keys *exchange-hours-cache*)
         #'string<))
 
 (defun %era-covers-p (era date)

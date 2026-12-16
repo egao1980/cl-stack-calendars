@@ -106,16 +106,16 @@
       (resolve-data-root *exchanges-data-directory*)
       (data-path "exchanges/")))
 
-(defvar *data-generation* 0
-  "Incremented by CLEAR-DATA-CACHES; caches stamped with an older value are stale.")
+(defvar *data-generation* (stack-atomic:make-atomic-integer)
+  "ATOMIC-INTEGER incremented by CLEAR-DATA-CACHES; caches stamped with an
+older value are stale. Read it with %DATA-GENERATION.")
 
-(defvar *data-generation-lock*
-  #+sbcl (sb-thread:make-mutex :name "cl-stack-calendars data generation")
-  #-sbcl nil)
+(defun %data-generation ()
+  "The current data generation, an integer."
+  (stack-atomic:atomic-integer-value *data-generation*))
 
 (defun %bump-data-generation ()
-  #+sbcl (sb-thread:with-mutex (*data-generation-lock*) (incf *data-generation*))
-  #-sbcl (incf *data-generation*))
+  (stack-atomic:atomic-integer-incf *data-generation*))
 
 (defun clear-data-caches ()
   "Drop every cache that was loaded from *DATA-ROOT*, and bump
@@ -126,9 +126,8 @@ every thread. They are not meant to run while other threads query calendars
 against a different data root."
   (when (fboundp 'clear-country-calendar-cache)
     (clear-country-calendar-cache))
-  (let ((cache (find-symbol "*EXCHANGE-HOURS-CACHE*" :cl-stack-calendars)))
-    (when (and cache (boundp cache) (hash-table-p (symbol-value cache)))
-      (clrhash (symbol-value cache))))
+  (when (fboundp 'clear-exchange-hours-cache)
+    (clear-exchange-hours-cache))
   (dolist (sym '(*formation-years* *population-order*
                  *gb-proclamations* *ru-transfer-decrees*
                  *cn-transfer-notices* *in-dopt-holidays*

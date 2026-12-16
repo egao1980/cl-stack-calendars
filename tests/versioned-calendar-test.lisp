@@ -100,7 +100,6 @@
     (ok (equal "b" (%tag-as-of v2)))
     (ok (equal "V" (calendar-name v2)))))
 
-#+sbcl
 (deftest versioned-concurrent-adds-lose-nothing
   (let* ((v (make-versioned-calendar))
          (threads 8)
@@ -108,14 +107,14 @@
          (workers
            (loop for i below threads
                  collect (let ((i i))
-                           (sb-thread:make-thread
+                           (bt2:make-thread
                             (lambda ()
                               (dotimes (j per-thread)
                                 (add-calendar-snapshot
                                  v (%tagged-calendar "c")
                                  :version-tag (format nil "~d-~d" i j)
                                  :recorded-at (make-instant (+ (* j threads) i))))))))))
-    (mapc #'sb-thread:join-thread workers)
+    (mapc #'bt2:join-thread workers)
     (let ((snaps (versioned-calendar-snapshots v)))
       (ok (= (* threads per-thread) (length snaps)))
       (ok (loop for (a b) on snaps

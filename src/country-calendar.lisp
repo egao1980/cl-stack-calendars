@@ -11,11 +11,10 @@
 (defvar *country-index* nil
   "Cached list of (CODE NAME DAY-COUNT) from index.sexp.")
 
-(defvar *country-calendar-cache*
-  #+sbcl (make-hash-table :test #'equal :synchronized t)
-  #-sbcl (make-hash-table :test #'equal)
-  "(CODE WEEKEND-DAYS STRICT) → COUNTRY-HOLIDAY-CALENDAR. Synchronized: safe
-for concurrent first use; two racing loads build equal calendars.")
+(defvar *country-calendar-cache* (make-shared-table :test 'equal)
+  "SHARED-TABLE: (CODE WEEKEND-DAYS STRICT TYPES) → COUNTRY-HOLIDAY-CALENDAR.
+Safe for concurrent first use: when two loads race, the first one stored
+wins and both callers get it.")
 
 (defclass country-holiday-calendar (engine-cache-mixin weekend-spec-mixin holiday-calendar)
   ((code :initarg :code :reader country-calendar-code)
@@ -566,7 +565,7 @@ target's calendar (\"CD\")."
                (or (calendar-alias-target c) c)))
          (types (%normalize-holiday-types types))
          (key (list cc weekend-days (and strict t) types))
-         (cached (gethash key *country-calendar-cache*)))
+         (cached (shared-get key *country-calendar-cache*)))
     (or cached
         (let* ((plist (%load-country-plist cc))
                (table (make-hash-table :test #'eql))
@@ -596,7 +595,7 @@ target's calendar (\"CD\")."
                            (apply #'make-instance 'attested-country-calendar
                                   :facts-path attested args))
                           (t (apply #'make-instance 'country-holiday-calendar args)))))
-          (setf (gethash key *country-calendar-cache*) cal)
+          (setf cal (shared-ensure key *country-calendar-cache* (lambda () cal)))
           cal))))
 
 (defun country-calendar (code &rest args)
@@ -674,5 +673,5 @@ strongest counted row."
   (or (%calendar-types calendar) (list :public)))
 
 (defun clear-country-calendar-cache ()
-  (clrhash *country-calendar-cache*)
+  (shared-clear *country-calendar-cache*)
   (setf *country-index* nil))

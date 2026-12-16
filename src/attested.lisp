@@ -50,17 +50,14 @@ INVALID-HOLIDAY-RULE for a row without a (Y M D) :DATE, a :NAME, an
                    :confidence (getf row :confidence) :note (getf row :note)
                    :corpus (and corpus (list (%proclaimed-ymd (first corpus) path) (second corpus)))))))
 
-(defvar *attested-facts* (make-hash-table :test 'equal #+sbcl :synchronized #+sbcl t)
-  "PATH → (GENERATION . FACTS).")
+(defvar *attested-facts* (make-shared-table :test 'equal)
+  "SHARED-TABLE: PATH → (GENERATION . FACTS).")
 
 (defun attested-facts (path &optional year)
   "LOAD-ATTESTED-FACTS of PATH, cached until CLEAR-DATA-CACHES; only YEAR's
 when YEAR is given."
-  (let* ((hit (gethash path *attested-facts*))
-         (facts (if (and hit (eql (car hit) *data-generation*))
-                    (cdr hit)
-                    (cdr (setf (gethash path *attested-facts*)
-                               (cons *data-generation* (load-attested-facts (data-path path))))))))
+  (let* ((facts (cdr (%generation-cached path *attested-facts*
+                                         (lambda () (load-attested-facts (data-path path)))))))
     (if year
         (remove-if-not (lambda (f) (= year (date-year (attested-fact-date f)))) facts)
         facts)))

@@ -258,14 +258,14 @@ the constituents' holiday tables (RD → (NAME)), in constituent order."
   (:documentation "A value that changes (under EQUAL) when CALENDAR's answers
 may have changed: its engine cache, its constituents' stamps, or the data
 generation.")
-  (:method (calendar) (declare (ignore calendar)) cal::*data-generation*)
+  (:method (calendar) (declare (ignore calendar)) (cal::%data-generation))
   (:method ((calendar cal:rule-calendar)) (cal::%current-calendar-cache calendar))
   (:method ((calendar cal::composite-calendar))
     (mapcar #'engine-stamp (cal::composite-calendar-calendars calendar)))
   (:method ((calendar cal::versioned-calendar))
     (engine-stamp (cal:calendar-as-of calendar)))
   (:method ((calendar cal::exchange-holiday-calendar))
-    (list cal::*data-generation*
+    (list (cal::%data-generation)
           (let ((r (cal::exchange-calendar-rules calendar))) (and r (engine-stamp r))))))
 
 (defun composite-calendar-year (calendar year)

@@ -101,16 +101,13 @@ without :YEAR, :AUTHORITY or a valid :CONFIDENCE, a row without (Y M D)
                                                   (and d (%proclaimed-ymd d path)))
                                      :confidence (%check-confidence (field :confidence) path))))))))))
 
-(defvar *proclaimed-days* (make-hash-table :test 'equal #+sbcl :synchronized #+sbcl t)
-  "PATH → (GENERATION . BLOCKS).")
+(defvar *proclaimed-days* (make-shared-table :test 'equal)
+  "SHARED-TABLE: PATH → (GENERATION . BLOCKS).")
 
 (defun proclaimed-days (path)
   "LOAD-PROCLAIMED-DAYS of PATH, cached until CLEAR-DATA-CACHES."
-  (let ((hit (gethash path *proclaimed-days*)))
-    (if (and hit (eql (car hit) *data-generation*))
-        (cdr hit)
-        (cdr (setf (gethash path *proclaimed-days*)
-                   (cons *data-generation* (load-proclaimed-days (data-path path))))))))
+  (cdr (%generation-cached path *proclaimed-days*
+                           (lambda () (load-proclaimed-days (data-path path))))))
 
 (defun proclaimed-rows (path &optional year)
   "Every PROCLAIMED-ROW of PATH, or those of YEAR's block."
