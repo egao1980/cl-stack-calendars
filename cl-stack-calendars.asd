@@ -1,5 +1,5 @@
 (defsystem "cl-stack-calendars"
-  :version "0.76.2"
+  :version "0.76.3"
   :description "Holiday and trading calendars for cl-stack (business days, sessions, versioned as-of)"
   :author "Nikolai Matiushev"
   :license "MIT"
@@ -70,7 +70,8 @@
   :in-order-to ((test-op (test-op "cl-stack-calendars/tests"))))
 
 (defsystem "cl-stack-calendars/tests"
-  :depends-on ("cl-stack-calendars" "cl-stack-tzdata" "rove" "bordeaux-threads" "atomic-protocol")
+  :depends-on ("cl-stack-calendars" "cl-stack-tzdata" "rove" "bordeaux-threads" "atomic-protocol"
+               "closer-mop")
   :pathname "tests"
   :serial t
   :components ((:file "package")

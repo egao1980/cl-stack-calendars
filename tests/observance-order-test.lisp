@@ -78,8 +78,8 @@ Christmas Day substitute."
 (defun copy-rule-calendar (calendar rules)
   "A shallow copy of CALENDAR whose rule list is RULES."
   (let ((copy (allocate-instance (class-of calendar))))
-    (dolist (slot (sb-mop:class-slots (class-of calendar)))
-      (let ((name (sb-mop:slot-definition-name slot)))
+    (dolist (slot (closer-mop:class-slots (class-of calendar)))
+      (let ((name (closer-mop:slot-definition-name slot)))
         (when (slot-boundp calendar name)
           (setf (slot-value copy name) (slot-value calendar name)))))
     (setf (calendar-rules copy) rules)
