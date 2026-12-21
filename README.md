@@ -207,7 +207,7 @@ Since 0.36.0 a `versioned-calendar` selects by `recorded-at`, never by insertion
   (add-calendar-snapshot v corrected :version-tag "2025.1"))
 ```
 
-Russian/USSR: `(russian-holidays-calendar)` (and `find-calendar "RU"`) = ТК eras + every decree transfer; `:year 2026` keeps only that year's; `(ussr-holidays-calendar)` for late-Soviet fixed days.
+Russian/USSR: `(russian-holidays-calendar)` (and `find-calendar "RU"`) = ТК eras + every decree transfer; `:year 2026` keeps only that year's; `(ussr-holidays-calendar)` for Soviet fixed days (1 January from 1948, 9 May 1945-1947 and from 1965, Sunday-only week to 1967-03-12).
 
 Since 0.14.0 (#13) RU matches the official production calendar on every day 2000–2027, holiday and business status both (`tests/russian-production-gold-test.lisp`, gold in `data/tests/ru-production-calendar-gold.sexp`):
 
@@ -454,7 +454,7 @@ What changed in 0.75.0 (#249, ER):
 What changed in 0.74.0 (#166, former states, part 3):
 
 - **VDVN** (DR Viet-Nam, 1946 and 1959-1976, alias `VD`): the 1946 list of 18 days (incl. Easter Monday and All Saints) and the 1959 list (7.5 days; the Tết half day is not a holiday). Lunar days at the Vietnamese zone (UTC+7 from 1968).
-- **BYAA** (Byelorussian SSR, 1948-1991): the USSR rules with the BSSR's coverage and week; no republic-level day off was found.
+- **BYAA** (Byelorussian SSR, 1945-1991): the USSR rules with the BSSR's coverage and week; no republic-level day off was found.
 - South Yemen (YDYE) and Sikkim: no usable source, no calendar.
 
 What changed in 0.73.0 (#166, former states, part 2):

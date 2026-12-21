@@ -455,16 +455,16 @@ not read, its list known from the 1971 circular), 1971-1976 :PRIMARY."
 ;;; The BSSR followed USSR law on holidays: no republic-level day off before
 ;;; 1991 was found. BYAA is the USSR calendar's rules inside the BSSR's years.
 ;;; An alias would answer for every year, so this is a thin subclass with its
-;;; own coverage and week. Coverage starts in 1948: the USSR calendar keeps
-;;; 1 January before 1948 and lacks 9 May 1945-1947 (Ukazy of 8.5.1945 and
-;;; 23.12.1947), so 1945-1947 are left out until #282 is fixed.
+;;; own coverage and week. Coverage starts in 1945: 9 May was declared a
+;;; day of rest by the Ukaz of 8.5.1945; earlier BSSR years (occupation,
+;;; pre-1940 weeks) are not covered (#282).
 
 (defclass byelorussian-ssr-holidays-calendar (ussr-holidays-calendar) ()
   (:default-initargs
    :name "BYELORUSSIAN-SSR-HOLIDAYS-CALENDAR"
-   :coverage '(1948 . 1991)
+   :coverage '(1945 . 1991)
    :weekend-days (country-weekend-days "BYAA"))
-  (:documentation "Byelorussian SSR (Беларуская ССР / Белорусская ССР), 1948-1991:
+  (:documentation "Byelorussian SSR (Беларуская ССР / Белорусская ССР), 1945-1991:
 the USSR calendar's holidays (union Ukazy), the BSSR week. Continued by BY
 from 1991-09-19 (Law No. 1085-XII renamed the republic); no automatic
 chaining. Open: the KZoT BSSR 1972 holiday article; 1990-1991 republic acts
@@ -479,7 +479,7 @@ chaining. Open: the KZoT BSSR 1972 holiday article; 1990-1991 republic acts
 (defun byaa-confidence (year)
   "BYAA confidence: :SECONDARY for every covered year (no republic act read;
 the week rests on union acts not fetched), else NIL."
-  (and (<= 1948 year 1991) :secondary))
+  (and (<= 1945 year 1991) :secondary))
 
 (defun byaa-provisional-year-p (year)
   (declare (ignore year))
