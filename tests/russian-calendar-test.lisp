@@ -125,3 +125,19 @@ only as ст. 112 ч. 2 transfers (2012-01-06 for Sunday 1 January, #13)."
     (ok (holiday-p cal (make-date 1965 5 9)))
     (ok (holiday-p cal (make-date 1980 11 7)))
     (ok (holiday-p cal (make-date 1980 10 7))))) ; Constitution Day 1978+
+
+(deftest ussr-1945-1947-ukazy
+  "#282: 1 January non-working only from 1948 (Ukaz 23.12.1947); 9 May
+non-working 1945-1947 (Ukaz 08.05.1945), a working day 1948-1964; Sunday
+the only rest day before the 1967 five-day week."
+  (let ((cal (find-calendar "USSR")))
+    (ng (holiday-p cal (make-date 1946 1 1)) "1 January a working day before 1948")
+    (ok (holiday-p cal (make-date 1948 1 1)))
+    (ok (holiday-p cal (make-date 1945 5 9)))
+    (ok (holiday-p cal (make-date 1947 5 9)))
+    (ng (holiday-p cal (make-date 1948 5 9)))
+    (ng (holiday-p cal (make-date 1964 5 9)))
+    (ok (business-day-p cal (make-date 1950 1 7)) "a Saturday of the six-day week")
+    (ng (business-day-p cal (make-date 1950 1 8)) "Sunday")
+    (ng (business-day-p cal (make-date 1980 1 5)) "a Saturday of the five-day week")
+    (ok (weekend-era-source "USSR"))))

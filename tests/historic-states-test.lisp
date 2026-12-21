@@ -73,7 +73,7 @@ Montenegro) is no alias."
                                       ("CSXX" serbia-and-montenegro-holidays-calendar (2003 . 2006))
                                       ("ANHH" netherlands-antilles-holidays-calendar (1955 . 2010))
                                       ("VDVN" viet-nam-democratic-republic-holidays-calendar ((1946 . 1946) (1959 . 1976)))
-                                      ("BYAA" byelorussian-ssr-holidays-calendar (1948 . 1991)))
+                                      ("BYAA" byelorussian-ssr-holidays-calendar (1945 . 1991)))
         do (let ((cal (find-calendar code)))
              (ok (typep cal type) code)
              (ok (eq :normative (calendar-provenance cal)))
@@ -383,23 +383,25 @@ TT 05-LĐ/TT 1971). Lunar dates at +VIETNAM-LUNISOLAR-ZONE+."
 ;;; --- Byelorussian SSR ----------------------------------------------------------
 
 (deftest byaa-follows-ussr
-  "BYAA answers the USSR rules inside 1948-1991, with the BSSR week."
+  "BYAA answers the USSR rules inside 1945-1991, with the BSSR week."
   (let ((byaa (find-calendar "BYAA"))
         (ussr (find-calendar "USSR")))
     (ok (typep byaa 'ussr-holidays-calendar))
-    (loop for year in '(1948 1965 1966 1977 1980 1991)
+    (loop for year in '(1945 1946 1948 1965 1966 1977 1980 1991)
           do (ok (equal (mapcar (lambda (h) (cl-stack-calendars::date-iso-string (holiday-observance-date h)))
                                 (holidays-between byaa (make-date year 1 1) (make-date year 12 31)))
                         (mapcar (lambda (h) (cl-stack-calendars::date-iso-string (holiday-observance-date h)))
                                 (holidays-between ussr (make-date year 1 1) (make-date year 12 31))))
                  (format nil "BYAA ~d = USSR" year))))
   (%hist-spot "BYAA"
-              '((1948 1 1 :holiday "New Year non-working from 1948 (Ukaz 23.12.1947)")
+              '((1946 1 1 :work "1 January a working day before 1948 (#282)")
+                (1946 5 9 :holiday "9 May non-working 1945-1947 (Ukaz 08.05.1945)")
+                (1948 1 1 :holiday "New Year non-working from 1948 (Ukaz 23.12.1947)")
                 (1950 5 9 :not "9 May a working day 1948-1964")
                 (1950 1 7 :work "six-day week: Saturday worked (secondary)")
                 (1966 5 9 :holiday "9 May again non-working (Ukaz 26.04.1965)")
                 (1975 1 4 :free "five-day week from 1967 (secondary)")
                 (1991 3 8 :holiday "8 March")))
   (ok (eq :secondary (byaa-confidence 1980)))
-  (%hist-uncovered "BYAA" 1947 1 1)
+  (%hist-uncovered "BYAA" 1944 12 31)
   (%hist-uncovered "BYAA" 1992 1 1))
