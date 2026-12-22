@@ -3,12 +3,14 @@
 ;;;; (statutory rule day cancelled) and TO is the appointed substitute/relocation.
 ;;;; Ordinary weekend substitutes are handled by :uk-proclamation-substitute rules.
 ;;;;
-;;;; Coverage 1995–2023: VE Day moves, Jubilees, Coronation, Royal Wedding 2011,
-;;;; State Funeral 2022. Sources: the London Gazette notice of each proclamation
-;;;; (England, Wales and Northern Ireland) and gov.uk bank-holidays.json
-;;;; (2012–2028, live and archived; data/tests/external-gold.sexp).
-;;;; Not yet in this file (#63): the 1973, 1977 and 1981 royal days and the
-;;;; 1999-12-31 Millennium bank holiday.
+;;;; Coverage 1973–2023: VE Day moves, Jubilees, Coronation, Royal Weddings 1973,
+;;;; 1981 and 2011, Millennium 1999, State Funeral 2022. Sources: the London
+;;;; Gazette notice of each proclamation (England, Wales and Northern Ireland)
+;;;; and gov.uk bank-holidays.json (2012–2028, live and archived;
+;;;; data/tests/external-gold.sexp).
+;;;; The 1973-11-14 wedding proclamation is not in the Gazette online archive
+;;;; (searched 1973 London/Edinburgh issues); the UK Parliament record of the
+;;;; wedding day as a national holiday is cited instead.
 
 (
  (:year 2023
@@ -73,6 +75,15 @@
            ((2002 5 27) (2002 6 4) "Spring Bank Holiday relocated for Golden Jubilee")
            ))
 
+ (:year 1999
+  :authority "Royal Proclamation 22 Jun 1999 — Millennium (BFDA 1971 s.1(3)); London Gazette 55541"
+  :uri "https://www.thegazette.co.uk/notice/L-55541-3"
+  :extra (
+           ((1999 12 31) "Millennium bank holiday")
+           )
+  :moved (
+           ))
+
  (:year 1995
   :authority "Royal Proclamation 27 Jun 1994 — VE Day 50th anniversary (BFDA 1971 s.1(2)–(3)); London Gazette 53715 p.9221"
   :uri "https://www.thegazette.co.uk/London/issue/53715/page/9221/data.pdf"
@@ -80,6 +91,34 @@
            )
   :moved (
            ((1995 5 1) (1995 5 8) "Early May Bank Holiday relocated for VE Day 50")
+           ))
+
+ (:year 1981
+  :authority "Royal Proclamation 13 Apr 1981 — Royal Wedding (BFDA 1971 s.1(3)); London Gazette Supplement 48585 p.5533"
+  :uri "https://www.thegazette.co.uk/London/issue/48585/supplement/5533"
+  :extra (
+           ((1981 7 29) "Royal Wedding bank holiday")
+           )
+  :moved (
+           ))
+
+ (:year 1977
+  :authority "Royal Proclamation 17 Jan 1977 — Silver Jubilee (BFDA 1971 s.1(2)–(3)); London Gazette 47129 p.927"
+  :uri "https://www.thegazette.co.uk/London/issue/47129/page/927"
+  :extra (
+           ((1977 6 7) "Silver Jubilee bank holiday")
+           )
+  :moved (
+           ((1977 5 30) (1977 6 6) "Spring Bank Holiday relocated for Silver Jubilee")
+           ))
+
+ (:year 1973
+  :authority "Royal Proclamation — Wedding of Princess Anne (BFDA 1971 s.1(3))"
+  :uri "https://www.parliament.uk/about/living-heritage/evolutionofparliament/parliamentwork/offices-and-ceremonies/collections/parliamentary-collections-royal-weddings/princess-annes-wedding-"
+  :extra (
+           ((1973 11 14) "Royal Wedding bank holiday")
+           )
+  :moved (
            ))
 
 )

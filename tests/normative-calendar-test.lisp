@@ -446,11 +446,30 @@ Wednesday 16 (Cabinet overview 2568). Saturday 12 April is no holiday (#40)."
     (ok (holiday-p cal (make-date 2024 10 3))))) ; 개천절 still
 
 (deftest gb-proclamations-corpus
+  (ok (gb-proclamation-for-year 1973))
+  (ok (gb-proclamation-for-year 1977))
+  (ok (gb-proclamation-for-year 1981))
   (ok (gb-proclamation-for-year 1995))
+  (ok (gb-proclamation-for-year 1999))
   (ok (gb-proclamation-for-year 2011))
   (ok (gb-proclamation-for-year 2022))
   (ok (gb-proclamation-for-year 2023))
-  (ok (= (length (gb-proclamations)) 7)))
+  (ok (= (length (gb-proclamations)) 11)))
+
+(deftest gb-pre-1995-proclamations
+  "1973, 1977, 1981 royal days and the 1999-12-31 Millennium bank holiday (#63)."
+  (let ((cal (uk-bank-holidays-calendar))
+        (bare (make-instance 'uk-bank-holidays-calendar)))
+    (ok (holiday-p cal (make-date 1973 11 14)))
+    (ng (holiday-p bare (make-date 1973 11 14)))
+    (ok (holiday-p cal (make-date 1977 6 7)))
+    (ng (holiday-p cal (make-date 1977 5 30)))
+    (ok (holiday-p bare (make-date 1977 5 30)))
+    (ok (holiday-p cal (make-date 1977 6 6)))
+    (ok (holiday-p cal (make-date 1981 7 29)))
+    (ng (holiday-p bare (make-date 1981 7 29)))
+    (ok (holiday-p cal (make-date 1999 12 31)))
+    (ng (holiday-p bare (make-date 1999 12 31)))))
 
 (deftest gb-platinum-jubilee-2022
   "Spring BH relocated May 30 → Jun 2; extra Jun 3."
