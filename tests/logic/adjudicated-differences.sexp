@@ -30,4 +30,22 @@
   :why "As MY-KUL 2007-01-02 (the :year 2007 calendar)."
   :source "As MY-KUL 2007-01-02"
   :uri "https://web.archive.org/web/20061113151614/http://www.bursamalaysia.com/website/bm/about_us/our_holidays.html"
-  :issue 159))
+  :issue 159)
+ (:calendar "GB" :date "1999-12-31"
+  :engine nil :shadow "Millennium bank holiday" :right :shadow
+  :why "Royal Proclamation 22 Jun 1999 (BFDA 1971 s.1(3)) appointed Friday 31 December 1999 a bank holiday; the old engine's data had no 1999 block."
+  :source "Royal Proclamation 22 Jun 1999 — Millennium bank holiday (London Gazette 55541, notice L-55541-3)"
+  :uri "https://www.thegazette.co.uk/notice/L-55541-3"
+  :issue 63)
+ (:calendar "GBLO" :date "1999-12-31"
+  :engine nil :shadow "Millennium bank holiday" :right :shadow
+  :why "As GB 1999-12-31."
+  :source "As GB 1999-12-31"
+  :uri "https://www.thegazette.co.uk/notice/L-55541-3"
+  :issue 63)
+ (:calendar "uk-bank-holidays-calendar :year" :date "1999-12-31"
+  :engine nil :shadow "Millennium bank holiday" :right :shadow
+  :why "As GB 1999-12-31 (the :year 1999 calendar)."
+  :source "As GB 1999-12-31"
+  :uri "https://www.thegazette.co.uk/notice/L-55541-3"
+  :issue 63))

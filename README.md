@@ -52,7 +52,7 @@ Since 0.12.0 a calendar found by code carries every year of its data file. Befor
 
 | Code | Data file | What it adds |
 |---|---|---|
-| `GB`, `GBLO` | `data/gb/proclamations.sexp` | Royal Proclamations 1995–2023 (London Gazette) |
+| `GB`, `GBLO` | `data/gb/proclamations.sexp` | Royal Proclamations 1973–2023 (London Gazette; 1973 UK Parliament record) |
 | `RU` | `data/ru/transfers.sexp` | Government decree transfers and working Saturdays |
 | `CN` | `data/cn/transfers.sexp` | 国办 放假 notices 2000–2027 (window days named 补休 / 调休 / 休息日) and 上班 days |
 | `IN` | `data/in/dopt-holidays.sexp` | DoPT holiday O.M.s 2002–2027 (Annexure-I, Annexure-II, later O.M.s; with `:issued` / `:published`) |
