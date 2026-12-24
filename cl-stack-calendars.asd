@@ -70,7 +70,7 @@
   :in-order-to ((test-op (test-op "cl-stack-calendars/tests"))))
 
 (defsystem "cl-stack-calendars/tests"
-  :depends-on ("cl-stack-calendars" "cl-stack-tzdata" "rove" "bordeaux-threads" "atomic-protocol")
+  :depends-on ("cl-stack-calendars" "cl-stack-tzdata" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2") "bordeaux-threads" "atomic-protocol")
   :pathname "tests"
   :serial t
   :components ((:file "package")
@@ -133,7 +133,7 @@
 
 (defsystem "cl-stack-calendars/logic/tests"
   :description "Logic engine vs the old engine's frozen answers, RU production-calendar gold, statute probes, proofs; CAL_LOGIC_SWEEP=1 for every calendar"
-  :depends-on ("cl-stack-calendars/logic" "rove")
+  :depends-on ("cl-stack-calendars/logic" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2"))
   :pathname "tests/logic"
   :serial t
   :components ((:file "package")
