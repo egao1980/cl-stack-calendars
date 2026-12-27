@@ -1,9 +1,10 @@
 (defsystem "cl-stack-calendars"
-  :version "0.78.0"
+  :version "0.78.1"
   :description "Holiday and trading calendars for cl-stack (business days, sessions, versioned as-of)"
   :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ((:version "datetime-protocol" "0.5.0") (:version "datetime-protocol/calendars" "0.5.0") "cl-stack-pathlib"
+               (:version "cl-stack-tzdata" "2026.6.0.1")
                ;; The logic engine (#150 phase 4): observance as Datalog rules.
                (:version "logic-protocol" "0.8.0")
                (:version "logic-backend-datalog" "0.8.0")
@@ -70,7 +71,7 @@
   :in-order-to ((test-op (test-op "cl-stack-calendars/tests"))))
 
 (defsystem "cl-stack-calendars/tests"
-  :depends-on ("cl-stack-calendars" "cl-stack-tzdata" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2") "bordeaux-threads" "atomic-protocol")
+  :depends-on ("cl-stack-calendars" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2") "bordeaux-threads" "atomic-protocol")
   :pathname "tests"
   :serial t
   :components ((:file "package")
