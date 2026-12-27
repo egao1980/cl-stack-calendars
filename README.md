@@ -2,7 +2,7 @@
 
 Holiday and trading calendars for [cl-stack](https://github.com/egao1980/cl-stack): business-day arithmetic, rule/data/composite calendars, versioned as-of snapshots, trading sessions with history-aware zone boundaries, and versioned major-exchange cash hours (`data/exchanges/`).
 
-Depends on [`datetime-protocol`](https://github.com/egao1980/datetime-protocol) (+ `/calendars`). Trading-session tests need [`cl-stack-tzdata`](https://github.com/egao1980/cl-stack-tzdata).
+Depends on [`datetime-protocol`](https://github.com/egao1980/datetime-protocol) (+ `/calendars`) and [`cl-stack-tzdata`](https://github.com/egao1980/cl-stack-tzdata) (exchange hours and sessions use named zones).
 
 Holiday rules cite normative **`:authority`** (statute / EO / ECB decision / proclamation) for civil `:from`/`:to` and for observance. See [`docs/AUTHORITIES.md`](docs/AUTHORITIES.md).
 
